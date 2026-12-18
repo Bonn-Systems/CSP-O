@@ -126,7 +126,7 @@ lotfaelle:
 fehlerdaten: $(TBOX)
 	$(PYTHON) -I tests/test_fehlerdaten.py $(TBOX)
 
-# Release-Webseite (Turtle, RDF/XML, Startseite) in build/site und w3id/.htaccess; WIDOCO baut der Pages-Workflow
+# Release-Webseite (Turtle, RDF/XML, Startseite) in build/site und w3id/.htaccess
 site:
 	$(PYTHON) -I tools/build_site.py build/site --w3id
 

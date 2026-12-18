@@ -100,9 +100,9 @@ CritSupPort data warehouse). `make daten` and `make skalierung` run on such a gr
 
 `make site` writes every module, shape file and example as Turtle and RDF/XML (current and under
 `1.0.0/`) to `build/site`, with an index page, and the redirects for `https://w3id.org/csp-o` to
-`w3id/.htaccess` (content negotiation: Turtle, RDF/XML, otherwise the documentation). The workflow
-`.github/workflows/pages.yml` builds the same site with WIDOCO documentation per module and
-publishes it on GitHub Pages when a release is published.
+`w3id/.htaccess` (content negotiation: Turtle, RDF/XML, otherwise the entry on the index page). The workflow
+`.github/workflows/pages.yml` builds the same site and publishes it on GitHub Pages when a release
+is published.
 
 ## Licence
 

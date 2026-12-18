@@ -3,11 +3,8 @@
 Je Modul, Shape-Datei und Beispiel: Turtle (unverändert) und RDF/XML (rdflib, gleiche Tripel), einmal
 unter der aktuellen Fassung (<site>/<name>.ttl) und einmal unter der Version (<site>/<version>/…).
 Dazu der IOF-Import, die SSSOM-Mappings, eine Startseite (index.html) und, mit --w3id, die Datei
-w3id/.htaccess mit Inhaltsaushandlung: text/turtle → .ttl, application/rdf+xml → .owl, sonst die
-Dokumentation (WIDOCO unter doc/<name>/, sonst die Startseite).
-
-Die WIDOCO-Dokumentation baut der Pages-Workflow (.github/workflows/pages.yml) aus den Dateien
-<site>/widoco/<name>.ttl, die dieses Skript ohne owl:imports ablegt.
+w3id/.htaccess mit Inhaltsaushandlung: text/turtle → .ttl, application/rdf+xml → .owl, sonst der
+Eintrag auf der Startseite.
 
 Aufruf: python3 tools/build_site.py <ausgabeordner> [--w3id] [--base https://…]
 """
@@ -66,12 +63,6 @@ def build(out, ver):
             d.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / file, d / f"{name}.ttl")
             g.serialize(d / f"{name}.owl", format="xml")
-        if kind == "module":   # Eingabe für WIDOCO: ohne owl:imports, damit nichts nachgeladen wird
-            w = Graph()
-            w += g
-            w.remove((None, OWL.imports, None))
-            (out / "widoco").mkdir(exist_ok=True)
-            w.serialize(out / "widoco" / f"{name}.ttl", format="turtle")
         rows.append((name, path, kind, title(g), len(g)))
     for sub, files in (("imports", ["imports/iof-import.owl"]), ("mappings", ["csp-o-mappings.sssom.tsv"])):
         (out / sub).mkdir(exist_ok=True)
@@ -91,9 +82,8 @@ def page(rows, ver):
             if k != kind:
                 continue
             iri = "https://w3id.org/csp-o" + (f"/{path}" if path else "")
-            doc = f' · <a href="doc/{name}/index-en.html">documentation</a>' if kind == "module" else ""
             items.append(f'<li id="{name}"><b>{html.escape(t or name)}</b><br><code>{iri}</code><br>'
-                         f'<a href="{name}.ttl">Turtle</a> · <a href="{name}.owl">RDF/XML</a>{doc} · '
+                         f'<a href="{name}.ttl">Turtle</a> · <a href="{name}.owl">RDF/XML</a> · '
                          f'version {ver}: <a href="{ver}/{name}.ttl">Turtle</a>, <a href="{ver}/{name}.owl">RDF/XML</a>'
                          f' <small>({n} triples)</small></li>')
         parts.append(f"<h2>{heading}</h2>\n<ul>\n" + "\n".join(items) + "\n</ul>")
@@ -120,7 +110,7 @@ def htaccess(ver, base):
              "Options +FollowSymLinks", "RewriteEngine on", ""]
 
     def rule(pattern, target, kind, name):
-        html_target = f"{base}/doc/{name}/index-en.html" if kind == "module" else f"{base}/#{name}"
+        html_target = f"{base}/#{name}"
         for accept, ext in (("text/turtle", "ttl"), ("application/rdf\\+xml", "owl")):
             lines.extend([f"RewriteCond %{{HTTP_ACCEPT}} {accept}", f"RewriteRule {pattern} {base}/{target}.{ext} [R=303,L]"])
         lines.extend([f"RewriteRule {pattern} {html_target} [R=303,NE,L]", ""])

@@ -1,4 +1,4 @@
-# CSP-O: release site on GitHub Pages (Turtle, RDF/XML, WIDOCO documentation per module).
+# CSP-O: release site on GitHub Pages (Turtle, RDF/XML, index page).
 # https://w3id.org/csp-o redirects here (w3id/.htaccess, made by tools/build_site.py --w3id).
 # Runs when a release is published, or by hand. Needs Settings → Pages → Source: GitHub Actions.
 name: pages
@@ -17,9 +17,6 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
-env:
-  WIDOCO_VERSION: "1.4.26"
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,23 +27,10 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
       - name: Python packages
         run: python -m venv .venv && .venv/bin/pip install -q -r requirements.txt
       - name: Site (Turtle, RDF/XML, index)
         run: .venv/bin/python tools/build_site.py site
-      - name: WIDOCO
-        run: |
-          curl -sSL -o widoco.jar "https://github.com/dgarijo/Widoco/releases/download/v${WIDOCO_VERSION}/widoco-${WIDOCO_VERSION}-jar-with-dependencies_JDK-17.jar"
-          for f in site/widoco/*.ttl; do
-            name=$(basename "$f" .ttl)
-            java -jar widoco.jar -ontFile "$f" -outFolder "site/doc/$name" -lang en-de \
-              -getOntologyMetadata -includeAnnotationProperties -uniteSections -noPlaceHolderText -rewriteAll
-          done
-          rm -rf site/widoco
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
