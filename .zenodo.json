@@ -10,7 +10,7 @@
     {"name": "Thodeme, Tuhin", "affiliation": "Bonn Systems GmbH", "orcid": "0009-0003-6733-9631"},
     {"name": "Kloke, Peter", "affiliation": "Bonn Systems GmbH", "orcid": "0009-0001-6570-6958"},
     {"name": "Schneider, Marlena", "affiliation": "TH Köln"},
-    {"name": "Fekete, Alexander", "affiliation": "TH Köln"},
+    {"name": "Fekete, Alexander", "affiliation": "TH Köln", "orcid": "0000-0002-8029-6774"},
     {"name": "Bosse, Sebastian", "affiliation": "Fraunhofer HHI"}
   ],
   "notes": "Developed in the project CritSupPort, funded by the German Federal Ministry of Research, Technology and Space (BMFTR) under grant number 13N17742 within the security research programme Research for Civil Security."
