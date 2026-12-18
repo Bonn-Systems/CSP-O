@@ -1,0 +1,42 @@
+# I8, Schritt 1 – Hilfsgraph für die Erreichbarkeit zum Zeitpunkt ?at (U1, CQ6)
+# SPARQL-Pfade können Zwischenknoten nicht filtern. Diese Regel schreibt deshalb je Netz einen
+# Hilfsgraphen, auf dem I8 mit Pfaden rechnet: h:next für jede Relation des Netzes, h:freeNext nur
+# für Relationen, die zum Zeitpunkt ?at weder selbst noch an einem ihrer Knoten betroffen sind, dazu
+# die Ursprünge des Netzes (Knoten ohne Zulauf) als h:origin, die unbetroffenen auch als h:freeOrigin.
+# Hilfsknoten stehen je Netz und Knoten, damit Pfade nicht über fremde Netze laufen.
+# ?outageOnly true: nur Ausfälle (cspo:Outage) zählen als Beeinträchtigung, nicht Kapazitäts-
+# minderungen; so meldet I8 nur Senken, die wirklich abgeschnitten sind.
+# Parameter: ?at, ?outageOnly (VALUES unten). Der Hilfsgraph ist kein Teil der Daten.
+PREFIX cspo: <https://w3id.org/csp-o#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX h: <https://w3id.org/csp-o/helper#>
+CONSTRUCT {
+  ?na h:net ?net ; h:node ?a ; h:next ?nb .
+  ?nb h:net ?net ; h:node ?b .
+  ?fa h:freeNext ?nb .
+  ?no h:origin true .
+  ?fo h:freeOrigin true .
+}
+WHERE {
+  VALUES (?at ?outageOnly) { ("2026-09-13T12:00:00+02:00"^^xsd:dateTime false) }
+  ?net cspo:hasLane ?l . ?l cspo:fromNode ?a ; cspo:toNode ?b .
+  BIND (IRI(CONCAT(STR(h:), ENCODE_FOR_URI(STR(?net)), "/", ENCODE_FOR_URI(STR(?a)))) AS ?na)
+  BIND (IRI(CONCAT(STR(h:), ENCODE_FOR_URI(STR(?net)), "/", ENCODE_FOR_URI(STR(?b)))) AS ?nb)
+  # Relation oder einer ihrer Knoten zum Zeitpunkt ?at betroffen?
+  OPTIONAL {
+    ?imp cspo:impactOn ?hit ; cspo:validFrom ?vf ; a ?impType .
+    OPTIONAL { ?imp cspo:validUntil ?vu }
+    FILTER (?hit IN (?l, ?a, ?b) && ?vf <= ?at && (!BOUND(?vu) || ?at < ?vu)
+            && (!?outageOnly || ?impType = cspo:Outage))
+  }
+  # Ursprung des Netzes: Knoten ohne Zulauf; unbetroffen, wenn ihn zum Zeitpunkt ?at nichts trifft
+  BIND (NOT EXISTS { ?net cspo:hasLane ?l2 . ?l2 cspo:toNode ?a } AS ?isOrigin)
+  OPTIONAL {
+    ?impO cspo:impactOn ?a ; cspo:validFrom ?vfO ; a ?impTypeO .
+    OPTIONAL { ?impO cspo:validUntil ?vuO }
+    FILTER (?vfO <= ?at && (!BOUND(?vuO) || ?at < ?vuO) && (!?outageOnly || ?impTypeO = cspo:Outage))
+  }
+  BIND (IF(BOUND(?imp), ?none, ?na) AS ?fa)
+  BIND (IF(?isOrigin, ?na, ?none) AS ?no)
+  BIND (IF(?isOrigin && !BOUND(?impO), ?na, ?none) AS ?fo)
+}

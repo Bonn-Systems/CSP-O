@@ -1,0 +1,277 @@
+###############################################################################
+#  CritSupPort Ontology (CSP-O) – Resilienzmodul
+#  Version 1.0.0 (2026-12-16) – baut auf csp-o-core auf
+#
+#  Zweck (Paper, R2): strukturelle und ereignisbasierte Resilienzfragen
+#    U1 Betroffenheit von Knoten, Relationen, Aktivitäten und Chargen
+#    U2 strukturelle Verwundbarkeit (fehlende Alternativen gegenüber dem Muster)
+#    U3 Frühindikation aus Ereignisdatensätzen
+#
+#  Inhalt (bewusst klein):
+#    - Störereignis (Prozess, IOF-Event) mit vier Untertypen
+#    - Störungswirkung als beschreibende Informationsentität über Netzwerk-
+#      elemente; Kapazitätsminderung mit Restkapazität und Gültigkeitsintervall
+#    - Kritikalitätseinstufung von Waren und Senken
+#    - abgeleitete Relationen: Ausweichrelation, Exposition (per SPARQL-Regel,
+#      siehe indicators/R1-*.rq und R2-*.rq)
+#
+#  Bewusst NICHT enthalten: Deckungsgrade, Bestände,
+#  Time-to-Survive, Time-to-Recover, Ausweichkapazität als Menge.
+#
+#  Modellierungsentscheidungen
+#  (1) Das Störereignis ist ein Prozess in der Welt; ob und wie stark es ein
+#      Netzwerkelement trifft, ist eine Aussage darüber (cspo:DisruptionImpact).
+#      Knoten und Relationen sind in CSP-O Informationsentitäten; ein Streik
+#      „nimmt“ an keiner Relation „teil“. Daher keine has-participant-Kante
+#      vom Ereignis zur Relation, sondern Aboutness der Wirkungsangabe.
+#  (2) Physische Kapazität ist eine Disposition (iof:Capability) der Anlage;
+#      CSP-O führt Kapazität wie im Kern als Wertausdruck (cspo:hasCapacity).
+#      Die Restkapazität während einer Störung ist entsprechend ein
+#      Wertausdruck an der Wirkungsangabe.
+#  (3) Exposition (cspo:exposedTo) ist ein abgeleitetes Ergebnis, kein
+#      Erfassungsgegenstand; sie wird per SPARQL-CONSTRUCT materialisiert
+#      und mit cspo:derivedBy gekennzeichnet.
+###############################################################################
+
+@prefix cspo:     <https://w3id.org/csp-o#> .
+@prefix iof:     <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix obo:     <http://purl.obolibrary.org/obo/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://w3id.org/csp-o/resilience> a owl:Ontology ;
+    owl:versionIRI <https://w3id.org/csp-o/resilience/1.0.0> ;
+    owl:imports <https://w3id.org/csp-o> ;
+    dcterms:title "CritSupPort Ontology (CSP-O) – Resilienzmodul"@de ,
+                  "CritSupPort Ontology (CSP-O) – resilience module"@en ;
+    dcterms:description "Störereignisse, Störungswirkungen auf Netzwerkelemente, Kapazitätsminderung, Kritikalitätseinstufung und abgeleitete Ausweich- und Expositionsrelationen."@de ,
+        "Disruptive events, their impacts on network elements, capacity reduction, criticality rating and derived alternative-lane and exposure relations."@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:creator "Jan Christian Redlich (Bonn Systems GmbH)" , "Tuhin Thodeme (Bonn Systems GmbH)" , "Peter Kloke (Bonn Systems GmbH)" ,
+        "Marlena Schneider (TH Köln)" , "Alexander Fekete (TH Köln)" , "Sebastian Bosse (Fraunhofer HHI)" ;
+    dcterms:created "2026-10-26" ;
+    owl:versionInfo "1.0.0" .
+
+dcterms:title a owl:AnnotationProperty .
+dcterms:description a owl:AnnotationProperty .
+dcterms:creator a owl:AnnotationProperty .
+dcterms:created a owl:AnnotationProperty .
+dcterms:license a owl:AnnotationProperty .
+skos:definition a owl:AnnotationProperty .
+skos:scopeNote a owl:AnnotationProperty .
+skos:example a owl:AnnotationProperty .
+
+#################################################################
+#    Störereignisse
+#################################################################
+
+cspo:DisruptiveEvent a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000015 , iof:Event ;
+    rdfs:label "Störereignis"@de , "disruptive event"@en ;
+    skos:definition "Prozess, der von Akteuren erkannt und erfasst wird und die Durchführung von Lieferkettenaktivitäten an Anlagen, auf Relationen oder in Gebieten beeinträchtigen kann."@de ,
+        "Process that agents detect and record and that can impair the performance of supply chain activities at facilities, on lanes or in areas."@en ;
+    skos:scopeNote "Das Ereignis selbst trägt keine Mengenangaben. Welche Netzwerkelemente es in welchem Maß und wie lange trifft, steht in cspo:DisruptionImpact."@de ;
+    cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+
+cspo:InfrastructureClosure a owl:Class ; rdfs:subClassOf cspo:DisruptiveEvent ;
+    rdfs:label "Sperrung"@de , "infrastructure closure"@en ;
+    skos:definition "Störereignis, bei dem Verkehrsinfrastruktur oder eine Anlage ganz oder teilweise für den Betrieb gesperrt wird (z. B. Brückensperrung, Streckensperrung)."@de ,
+        "Disruptive event in which transport infrastructure or a facility is closed to operation in whole or in part (e.g., bridge closure, line closure)."@en ;
+    cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+cspo:LabourAction a owl:Class ; rdfs:subClassOf cspo:DisruptiveEvent ;
+    rdfs:label "Arbeitskampf"@de , "labour action"@en ;
+    skos:definition "Störereignis, bei dem Beschäftigte die Arbeitsleistung kollektiv einschränken oder niederlegen (Streik, Warnstreik)."@de ,
+        "Disruptive event in which employees collectively restrict or stop work (strike, warning strike)."@en ;
+    cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+cspo:SevereWeatherEvent a owl:Class ; rdfs:subClassOf cspo:DisruptiveEvent ;
+    rdfs:label "Unwetter"@de , "severe weather event"@en ;
+    skos:definition "Störereignis meteorologischer oder hydrologischer Art (Sturm, Sturmflut, Hochwasser, Niedrigwasser, Eisgang)."@de ,
+        "Disruptive event of a meteorological or hydrological kind (storm, storm surge, flood, low water, ice)."@en ;
+    cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+cspo:CyberIncident a owl:Class ; rdfs:subClassOf cspo:DisruptiveEvent ;
+    rdfs:label "Cybervorfall"@de , "cyber incident"@en ;
+    skos:definition "Störereignis, bei dem Informations- oder Steuerungssysteme so beeinträchtigt werden, dass Lieferkettenaktivitäten nicht oder nur eingeschränkt durchgeführt werden können."@de ,
+        "Disruptive event in which information or control systems are impaired so that supply chain activities cannot be performed, or only to a limited extent."@en ;
+    cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+
+cspo:eventOccursIn a owl:ObjectProperty ; rdfs:subPropertyOf obo:BFO_0000066 ;
+    rdfs:domain cspo:DisruptiveEvent ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( iof:Facility cspo:Location ) ] ;
+    rdfs:label "findet statt in"@de , "event occurs in"@en ;
+    skos:definition "Anlage oder Gebiet, in dem das Störereignis stattfindet."@de ,
+        "Facility or area in which the disruptive event takes place."@en ;
+    skos:scopeNote "Ort des Ereignisses (Anlage oder Gebiet). Ein Ereignis kann Elemente außerhalb seines Ortes treffen; maßgeblich dafür ist cspo:DisruptionImpact."@de ;
+    cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+
+cspo:eventStart a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:DisruptiveEvent ; rdfs:range xsd:dateTime ;
+    rdfs:label "Ereignisbeginn"@de , "event start"@en ;
+    skos:definition "Zeitpunkt, zu dem das Störereignis beginnt."@de ,
+        "Time at which the disruptive event begins."@en ; cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+cspo:eventEnd a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:DisruptiveEvent ; rdfs:range xsd:dateTime ;
+    rdfs:label "Ereignisende"@de , "event end"@en ;
+    skos:definition "Zeitpunkt, zu dem das Störereignis endet."@de ,
+        "Time at which the disruptive event ends."@en ; cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+
+#################################################################
+#    Störungswirkung und Kapazitätsminderung
+#################################################################
+
+cspo:DisruptionImpact a owl:Class ;
+    rdfs:subClassOf iof:DescriptiveInformationContentEntity ,
+        [ a owl:Restriction ; owl:onProperty cspo:impactOf ; owl:someValuesFrom cspo:DisruptiveEvent ] ,
+        [ a owl:Restriction ; owl:onProperty cspo:impactOn ;
+          owl:someValuesFrom [ a owl:Class ; owl:unionOf ( cspo:Node cspo:Lane ) ] ] ;
+    rdfs:label "Störungswirkung"@de , "disruption impact"@en ;
+    skos:definition "Beschreibende Angabe, dass ein Störereignis ein oder mehrere Netzwerkelemente (Knoten, Relationen) in einem Gültigkeitsintervall beeinträchtigt."@de ,
+        "Descriptive statement that a disruptive event impairs one or more network elements (nodes, lanes) within a validity interval."@en ;
+    skos:scopeNote "Gültigkeitsintervall über cspo:validFrom/cspo:validUntil. Fehlt cspo:validUntil, gilt die Wirkung als andauernd. Ob die Angabe beobachtet oder geschätzt ist, hält cspo:impactBasis fest."@de ;
+    cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+
+cspo:CapacityReduction a owl:Class ;
+    rdfs:subClassOf cspo:DisruptionImpact ,
+        [ a owl:Restriction ; owl:onProperty cspo:remainingCapacity ; owl:someValuesFrom cspo:QuantityValue ] ;
+    rdfs:label "Kapazitätsminderung"@de , "capacity reduction"@en ;
+    skos:definition "Störungswirkung, die die verbleibende Kapazität des betroffenen Elements je Bezugsperiode angibt."@de ,
+        "Disruption impact that states the remaining capacity of the affected element per reference period."@en ;
+    skos:scopeNote "Restkapazität in derselben Einheit und Bezugsperiode wie cspo:hasCapacity des Elements (geprüft per SHACL). Mengen- und Zeitmaße der Resilienz (Deckungsgrad, TTS, TTR) sind nicht Teil von CSP-O."@de ;
+    cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+
+cspo:Outage a owl:Class ; rdfs:subClassOf cspo:CapacityReduction ;
+    rdfs:label "Ausfall"@de , "outage"@en ;
+    skos:definition "Kapazitätsminderung auf null."@de ,
+        "Capacity reduction to zero."@en ;
+    cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+
+cspo:impactOf a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf iof:describes ;
+    rdfs:domain cspo:DisruptionImpact ; rdfs:range cspo:DisruptiveEvent ;
+    rdfs:label "Wirkung von"@de , "impact of"@en ;
+    skos:definition "Störereignis, dessen Wirkung die Angabe beschreibt."@de ,
+        "Disruptive event whose impact the statement describes."@en ; cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+cspo:impactOn a owl:ObjectProperty ; rdfs:subPropertyOf iof:isAbout ;
+    rdfs:domain cspo:DisruptionImpact ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( cspo:Node cspo:Lane ) ] ;
+    rdfs:label "wirkt auf"@de , "impact on"@en ;
+    skos:definition "Netzwerkelement (Knoten oder Relation), das die Wirkung betrifft."@de ,
+        "Network element (node or lane) that the impact concerns."@en ; cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+cspo:remainingCapacity a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:CapacityReduction ; rdfs:range cspo:QuantityValue ;
+    rdfs:label "Restkapazität"@de , "remaining capacity"@en ;
+    skos:definition "Kapazität, die dem betroffenen Element während der Wirkung je Bezugsperiode bleibt."@de ,
+        "Capacity that remains to the affected element per reference period during the impact."@en ; cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+
+cspo:ImpactBasis a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Grundlage der Wirkungsangabe"@de , "impact basis"@en ;
+    skos:definition "Grundlage, auf der eine Wirkungsangabe oder ein Strom beruht: beobachtet, geschätzt oder Szenarioannahme."@de ,
+        "Basis of a disruption impact statement or of a flow: observed, estimated or a scenario assumption."@en ;
+    skos:scopeNote "K3 (Vorschlag 17.11.2026): dieselbe Werteliste für Wirkungsangaben (cspo:impactBasis) und Ströme (cspo:flowBasis). Status und Grundlage sind zwei Achsen: Eine Modellschätzung vergangener Ströme hat den Status Ist und die Grundlage geschätzt."@de ; cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+cspo:ObservedImpact a owl:NamedIndividual , cspo:ImpactBasis ;
+    rdfs:label "beobachtet"@de , "observed"@en ;
+    skos:definition "Die Wirkung oder der Strom ist beobachtet, etwa in einer amtlichen Statistik."@de ,
+        "The impact or flow has been observed, e.g. in an official statistic."@en .
+cspo:EstimatedImpact a owl:NamedIndividual , cspo:ImpactBasis ;
+    rdfs:label "geschätzt"@de , "estimated"@en ;
+    skos:definition "Die Wirkung oder der Strom ist geschätzt, etwa mit einem Modell."@de ,
+        "The impact or flow is estimated, e.g. with a model."@en .
+cspo:ScenarioImpact a owl:NamedIndividual , cspo:ImpactBasis ;
+    rdfs:label "Szenarioannahme"@de , "scenario assumption"@en ;
+    skos:definition "Die Wirkung oder der Strom ist eine Annahme eines Szenarios."@de ,
+        "The impact or flow is an assumption of a scenario."@en .
+[ a owl:AllDifferent ; owl:distinctMembers ( cspo:ObservedImpact cspo:EstimatedImpact cspo:ScenarioImpact ) ] .
+
+cspo:impactBasis a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:DisruptionImpact ; rdfs:range cspo:ImpactBasis ;
+    rdfs:label "Grundlage"@de , "impact basis"@en ;
+    skos:definition "Grundlage der Wirkungsangabe."@de ,
+        "Basis of the impact statement."@en ; cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+
+#################################################################
+#    Kritikalitätseinstufung
+#################################################################
+
+cspo:CriticalityRating a owl:Class ;
+    rdfs:subClassOf iof:DescriptiveInformationContentEntity ,
+        [ a owl:Restriction ; owl:onProperty cspo:ratesEntity ;
+          owl:someValuesFrom [ a owl:Class ; owl:unionOf ( cspo:Commodity cspo:Node ) ] ] ,
+        [ a owl:Restriction ; owl:onProperty cspo:hasCriticalityLevel ; owl:someValuesFrom cspo:CriticalityLevel ] ;
+    rdfs:label "Kritikalitätseinstufung"@de , "criticality rating"@en ;
+    skos:definition "Einstufung einer Ware oder eines Senkenknotens nach ihrer Bedeutung für die Versorgung, optional bezogen auf ein Gebiet und durch einen Akteur vorgenommen."@de ,
+        "Rating of a commodity or a sink node by its importance for supply, optionally for an area and made by an agent."@en ;
+    skos:scopeNote "Die dreistufige Skala ist bewusst grob; feinere Kritikalitätsskalen werden über Unterklassen von cspo:CriticalityLevel angeschlossen."@de ;
+    cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+
+cspo:CriticalityLevel a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Kritikalitätsstufe"@de , "criticality level"@en ;
+    skos:definition "Stufe einer Kritikalitätseinstufung; die dreistufige Skala ist bewusst grob (siehe cspo:CriticalityRating)."@de ,
+        "Level of a criticality rating; the three-level scale is deliberately coarse (see cspo:CriticalityRating)."@en ; cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+cspo:CriticalityHigh a owl:NamedIndividual , cspo:CriticalityLevel ; rdfs:label "hoch"@de , "high"@en ;
+    skos:definition "Hohe Bedeutung für die Versorgung."@de ,
+        "High importance for supply."@en .
+cspo:CriticalityMedium a owl:NamedIndividual , cspo:CriticalityLevel ; rdfs:label "mittel"@de , "medium"@en ;
+    skos:definition "Mittlere Bedeutung für die Versorgung."@de ,
+        "Medium importance for supply."@en .
+cspo:CriticalityLow a owl:NamedIndividual , cspo:CriticalityLevel ; rdfs:label "gering"@de , "low"@en ;
+    skos:definition "Geringe Bedeutung für die Versorgung."@de ,
+        "Low importance for supply."@en .
+[ a owl:AllDifferent ; owl:distinctMembers ( cspo:CriticalityHigh cspo:CriticalityMedium cspo:CriticalityLow ) ] .
+
+cspo:ratesEntity a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf iof:describes ;
+    rdfs:domain cspo:CriticalityRating ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( cspo:Commodity cspo:Node ) ] ;
+    rdfs:label "stuft ein"@de , "rates entity"@en ;
+    skos:definition "Ware oder Knoten, den die Einstufung bewertet."@de ,
+        "Commodity or node that the rating assesses."@en ; cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+cspo:hasCriticalityLevel a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:CriticalityRating ; rdfs:range cspo:CriticalityLevel ;
+    rdfs:label "hat Kritikalitätsstufe"@de , "has criticality level"@en ;
+    skos:definition "Stufe, die die Einstufung vergibt."@de ,
+        "Level that the rating assigns."@en ; cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+cspo:ratingForArea a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:CriticalityRating ; rdfs:range cspo:Location ;
+    rdfs:label "gilt für Gebiet"@de , "rating for area"@en ;
+    skos:definition "Gebiet, für das die Einstufung gilt."@de ,
+        "Area for which the rating holds."@en ; cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+cspo:assessedBy a owl:ObjectProperty ;
+    rdfs:domain cspo:CriticalityRating ; rdfs:range iof:Agent ;
+    rdfs:label "eingestuft von"@de , "assessed by"@en ;
+    skos:definition "Akteur, der die Einstufung vorgenommen hat."@de ,
+        "Agent that made the rating."@en ; cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+
+#################################################################
+#    Abgeleitete Relationen (per SPARQL-Regel materialisiert)
+#################################################################
+
+cspo:alternativeLaneTo a owl:ObjectProperty , owl:SymmetricProperty ;
+    rdfs:domain cspo:Lane ; rdfs:range cspo:Lane ;
+    rdfs:label "Ausweichrelation zu"@de , "alternative lane to"@en ;
+    skos:definition "Zwei verschiedene Relationen desselben Netzwerks, die demselben Stufenübergang des Musters entsprechen."@de ,
+        "Two different lanes of the same network that correspond to the same stage transition of the pattern."@en ;
+    skos:scopeNote "Abgeleitet durch indicators/R1-alternative-lanes.rq. Nicht in OWL definierbar (Ungleichheit und gemeinsamer Übergang als Regel), daher Materialisierung."@de ;
+    cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+
+cspo:exposedTo a owl:ObjectProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cspo:SupplyChainActivity cspo:Goods ) ] ;
+    rdfs:range cspo:DisruptiveEvent ;
+    rdfs:label "exponiert gegenüber"@de , "exposed to"@en ;
+    skos:definition "Eine Aktivität ist einem Störereignis exponiert, wenn sie ein betroffenes Netzwerkelement im Gültigkeitsintervall der Wirkung realisiert; ein Gut, wenn es an einer exponierten Aktivität beteiligt ist oder aus einem exponierten Gut abgeleitet wurde."@de ,
+        "An activity is exposed to a disruptive event if it realises an affected network element within the validity interval of the impact; a good, if it takes part in an exposed activity or was derived from an exposed good."@en ;
+    skos:scopeNote "Abgeleitet durch indicators/R2-exposure.rq. Exposition ist keine Schadensaussage, sondern Betroffenheit im Sinne von U1."@de ;
+    cspo:level cspo:CrossCuttingLevel ; rdfs:isDefinedBy <https://w3id.org/csp-o/resilience> .
+
+cspo:derivedBy a owl:AnnotationProperty ;
+    rdfs:label "abgeleitet durch"@de , "derived by"@en ;
+    skos:definition "Verweist von einer materialisierten Aussage (reifiziert oder benannter Graph) auf die Regel, die sie erzeugt hat."@de ,
+        "Points from a materialised statement (reified or a named graph) to the rule that produced it."@en .
+
+#################################################################
+#    Disjunktheit (innerhalb der Informationsentitäten)
+#################################################################
+
+[ a owl:AllDisjointClasses ;
+  owl:members ( cspo:DisruptionImpact cspo:CriticalityRating cspo:CriticalityLevel cspo:ImpactBasis
+                cspo:Node cspo:Lane cspo:Flow cspo:EventRecord cspo:Commodity cspo:QuantityValue ) ] .

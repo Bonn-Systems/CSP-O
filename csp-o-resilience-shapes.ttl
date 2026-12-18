@@ -1,0 +1,110 @@
+###############################################################################
+#  CSP-O – SHACL-Shapes des Resilienzmoduls 1.0.0
+#  Ergänzt csp-o-shapes.ttl. Prüft Pflichtangaben und die Konsistenz
+#  von Störungsangaben (Fehlerklasse „inkonsistente Störungsangaben“ in E2).
+###############################################################################
+
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix shp:  <https://w3id.org/csp-o/shapes#> .
+@prefix cspo:  <https://w3id.org/csp-o#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/csp-o/shapes/resilience> a owl:Ontology ;
+    rdfs:label "CSP-O – SHACL-Shapes Resilienzmodul"@de , "CSP-O – SHACL shapes of the resilience module"@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> .
+
+shp: sh:declare [ sh:prefix "cspo" ; sh:namespace "https://w3id.org/csp-o#"^^xsd:anyURI ] ,
+                [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] .
+
+shp:DisruptiveEventShape a sh:NodeShape ;
+    sh:targetClass cspo:DisruptiveEvent ;
+    sh:property [ sh:path cspo:eventStart ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+                  sh:lessThan cspo:eventEnd ; sh:message "Ereignisbeginn liegt nicht vor Ereignisende."@de ] ;
+    # Ein Katalogereignis (EM-DAT, UCDP, CAMEO) wirkt über seine Gefährdungslage (cspo:includesEvent) und
+    # die Expositionen; es braucht keine eigene Wirkungsangabe (Vorschlag vom 17.11.2026).
+    sh:property [ sh:path [ sh:alternativePath ( [ sh:inversePath cspo:impactOf ] [ sh:inversePath cspo:includesEvent ] ) ] ;
+                  sh:minCount 1 ; sh:severity sh:Warning ;
+                  sh:message "Störereignis ohne Wirkungsangabe und ohne Gefährdungslage: keine Betroffenheit ableitbar."@de ] .
+
+shp:DisruptionImpactShape a sh:NodeShape ;
+    sh:targetClass cspo:DisruptionImpact ;
+    sh:property [ sh:path cspo:impactOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:class cspo:DisruptiveEvent ;
+                  sh:message "Wirkungsangabe braucht genau ein Störereignis."@de ] ;
+    sh:property [ sh:path cspo:impactOn ; sh:minCount 1 ;
+                  sh:or ( [ sh:class cspo:Node ] [ sh:class cspo:Lane ] ) ;
+                  sh:message "Wirkungsangabe muss mindestens einen Knoten oder eine Relation betreffen."@de ] ;
+    sh:property [ sh:path cspo:validFrom ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+                  sh:lessThan cspo:validUntil ;
+                  sh:message "Wirkungsangabe braucht einen Beginn, der vor dem Ende liegt."@de ] ;
+    sh:property [ sh:path cspo:impactBasis ; sh:maxCount 1 ] ;
+    sh:sparql [
+        sh:message "Wirkung beginnt vor dem Störereignis {?e}."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?e WHERE {
+              $this cspo:impactOf ?e ; cspo:validFrom ?vf .
+              ?e cspo:eventStart ?es .
+              FILTER (?vf < ?es)
+            }""" ] .
+
+shp:CapacityReductionShape a sh:NodeShape ;
+    sh:targetClass cspo:CapacityReduction ;
+    sh:property [ sh:path cspo:remainingCapacity ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Kapazitätsminderung ohne Restkapazität."@de ] ;
+    sh:property [ sh:path ( cspo:remainingCapacity cspo:numericValue ) ; sh:minInclusive 0 ;
+                  sh:message "Restkapazität ist negativ."@de ] ;
+    sh:sparql [
+        sh:message "Restkapazität von {?el} in anderer Einheit oder Bezugsperiode als dessen Kapazität."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?el WHERE {
+              $this cspo:impactOn ?el ; cspo:remainingCapacity ?r .
+              ?el cspo:hasCapacity ?c .
+              ?r cspo:hasUnit ?ur . ?c cspo:hasUnit ?uc .
+              OPTIONAL { ?r cspo:perPeriod ?pr } OPTIONAL { ?c cspo:perPeriod ?pc }
+              FILTER ( ?ur != ?uc || (BOUND(?pr) && BOUND(?pc) && ?pr != ?pc) || (BOUND(?pr) != BOUND(?pc)) )
+            }""" ] ;
+    sh:sparql [
+        sh:message "Restkapazität übersteigt die Nennkapazität von {?el}."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?el WHERE {
+              $this cspo:impactOn ?el ; cspo:remainingCapacity/cspo:numericValue ?rv .
+              ?el cspo:hasCapacity ?c . ?c cspo:numericValue ?cv .
+              $this cspo:remainingCapacity/cspo:hasUnit ?u . ?c cspo:hasUnit ?u .
+              FILTER (?rv > ?cv)
+            }""" ] .
+
+shp:OutageShape a sh:NodeShape ;
+    sh:targetClass cspo:Outage ;
+    sh:property [ sh:path ( cspo:remainingCapacity cspo:numericValue ) ; sh:maxInclusive 0 ;
+                  sh:message "Als Ausfall typisierte Kapazitätsminderung hat Restkapazität > 0."@de ] .
+
+shp:CriticalityRatingShape a sh:NodeShape ;
+    sh:targetClass cspo:CriticalityRating ;
+    sh:property [ sh:path cspo:ratesEntity ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:or ( [ sh:class cspo:Commodity ] [ sh:class cspo:Node ] ) ;
+                  sh:message "Kritikalitätseinstufung betrifft genau eine Ware oder einen Knoten."@de ] ;
+    # sh:in statt sh:class: Unter RDFS-Inferenz macht der Wertebereich jedes Ziel zur CriticalityLevel.
+    sh:property [ sh:path cspo:hasCriticalityLevel ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( cspo:CriticalityHigh cspo:CriticalityMedium cspo:CriticalityLow ) ;
+                  sh:message "Kritikalitätseinstufung mit genau einer Stufe aus der Werteliste."@de ] .
+
+# Nur Warnung: Kritikalität ist für Senken gedacht (I6, I8), eine andere Einstufung ist möglich. Eigene
+# Shape, weil SHACL den Schweregrad an der Shape liest, nicht an der SPARQL-Bedingung (bis 24.11.2026
+# stand er dort, und die Bedingung meldete einen Verstoß; E2-Fall K9.9).
+shp:CriticalityRatingSinkShape a sh:NodeShape ;
+    sh:targetClass cspo:CriticalityRating ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        sh:message "Kritikalitätseinstufung eines Knotens, der kein Senkenknoten ist."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this cspo:ratesEntity ?n . ?n a cspo:Node .
+              FILTER NOT EXISTS { ?n a cspo:SinkNode }
+              FILTER NOT EXISTS { ?n cspo:conformsToStage/a cspo:SinkStage }
+            }""" ] .

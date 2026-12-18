@@ -1,0 +1,14 @@
+# C4 (Datenraum-CQ D5): Welche kritischen Wirkstoffe fragt ⟨S⟩ nicht aufschiebbar nach, laut
+# welcher Liste?
+# Parameter: ?S (Bedarfsort)
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+SELECT ?substance ?class ?list WHERE {
+  ?d cspo:hasDependencyType cspo:DemandDependency ; cspo:dependent ?S ; cspo:dependee ?substance ;
+     cspo:nonDeferrable true .
+  OPTIONAL { ?l cspo:lists ?substance ; cspo:hasCriticalityClass ?class ; cspo:accordingTo ?list }
+}
+ORDER BY ?substance

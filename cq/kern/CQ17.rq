@@ -1,0 +1,18 @@
+# CQ17: Aus welchen Erzeugungsstandorten kann eine verpackte Charge stammen?
+# Verpackt: Output einer Verpackung (auch einer Unterklasse). Rückwärts über Output ← Transformation
+# ← Input bis zu einer Charge, die eine Erzeugung (cspo:PrimaryProduction) ausgibt; deren Anlage ist
+# der Erzeugungsstandort. Diese Genealogie ist potenziell: Gehen Chargen zweier Betriebe in eine
+# Transformation, sind beide mögliche Herkunft jeder Ausgabe. ?basis sagt je Standort, ob die
+# Herkunft belegt ist („evidenced“: jeder Schritt cspo:confirmedDerivedFrom, Regel R5) oder nur
+# möglich („possible“). Setzt Regel R5 voraus.
+# Parameter: keine (für eine Charge: VALUES ?lot { … } ergänzen)
+PREFIX cspo: <https://w3id.org/csp-o#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?lot ?site ?originLot ?basis WHERE {
+  ?pack a/rdfs:subClassOf* cspo:PackagingActivity ; cspo:hasMaterialOutput ?lot .
+  ?lot (^cspo:hasMaterialOutput/cspo:hasMaterialInput)* ?originLot .
+  ?production a/rdfs:subClassOf* cspo:PrimaryProduction ;
+              cspo:hasMaterialOutput ?originLot ; cspo:occursAtFacility ?site .
+  BIND (IF(EXISTS { ?lot cspo:confirmedDerivedFrom* ?originLot }, "evidenced", "possible") AS ?basis)
+}
+ORDER BY ?lot ?site

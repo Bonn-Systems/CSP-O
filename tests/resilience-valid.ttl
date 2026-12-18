@@ -1,0 +1,36 @@
+# Gültige Testdaten zum Resilienzmodul: müssen alle Shapes erfüllen (tools/check_shapes.py).
+# Orte real, Ereignisse, Kapazitäten und Einstufungen fiktiv.
+
+@prefix ex:   <https://w3id.org/csp-o/test#> .
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+ex:DE a cspo:Country ; rdfs:label "Deutschland"@de ; cspo:isoCountryCode "DE" .
+ex:DE600 a cspo:AdministrativeRegion ; rdfs:label "Hamburg"@de ; cspo:nutsCode "DE600" ; cspo:nutsLevel 3 ; cspo:locatedIn ex:DE .
+ex:DEA23 a cspo:AdministrativeRegion ; rdfs:label "Köln"@de ; cspo:nutsCode "DEA23" ; cspo:nutsLevel 3 ; cspo:locatedIn ex:DE .
+ex:N_HH a cspo:Node ; rdfs:label "Hamburg (Zone)"@de ; cspo:representsArea ex:DE600 .
+ex:N_K a cspo:SinkNode ; rdfs:label "Köln (Zone)"@de ; cspo:representsArea ex:DEA23 .
+ex:L_HH_K a cspo:Lane ; cspo:fromNode ex:N_HH ; cspo:toNode ex:N_K ; cspo:hasTransportMode cspo:Rail ;
+    cspo:hasCapacity [ a cspo:QuantityValue ; cspo:numericValue 1000.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Month ] .
+ex:NST_04 a cspo:Commodity ; rdfs:label "Nahrungs- und Genussmittel"@de ; cspo:inScheme cspo:NST2007 ; cspo:code "04" .
+
+# Sperrung der Strecke: Restkapazität 400 t je Monat in Einheit und Periode der Nennkapazität
+ex:Closure a cspo:InfrastructureClosure ; rdfs:label "Streckensperrung (fiktiv)"@de ;
+    cspo:eventStart "2026-09-12T00:00:00Z"^^xsd:dateTime ; cspo:eventEnd "2026-09-15T00:00:00Z"^^xsd:dateTime .
+ex:ImpactClosure a cspo:CapacityReduction ; cspo:impactOf ex:Closure ; cspo:impactOn ex:L_HH_K ;
+    cspo:impactBasis cspo:ObservedImpact ;
+    cspo:remainingCapacity [ a cspo:QuantityValue ; cspo:numericValue 400.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Month ] ;
+    cspo:validFrom "2026-09-12T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2026-09-15T00:00:00Z"^^xsd:dateTime .
+
+# Ausfall eines Knotens (ohne Nennkapazität), offen: andauernd
+ex:Strike a cspo:LabourAction ; rdfs:label "Warnstreik (fiktiv)"@de ;
+    cspo:eventStart "2026-09-17T06:00:00Z"^^xsd:dateTime .
+ex:ImpactStrike a cspo:Outage ; cspo:impactOf ex:Strike ; cspo:impactOn ex:N_HH ; cspo:impactBasis cspo:EstimatedImpact ;
+    cspo:remainingCapacity [ a cspo:QuantityValue ; cspo:numericValue 0.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Day ] ;
+    cspo:validFrom "2026-09-17T06:00:00Z"^^xsd:dateTime .
+
+# Einstufungen einer Ware und eines Senkenknotens
+ex:RatingGoods a cspo:CriticalityRating ; cspo:ratesEntity ex:NST_04 ; cspo:hasCriticalityLevel cspo:CriticalityHigh ;
+    cspo:ratingForArea ex:DE600 .
+ex:RatingSink a cspo:CriticalityRating ; cspo:ratesEntity ex:N_K ; cspo:hasCriticalityLevel cspo:CriticalityMedium .

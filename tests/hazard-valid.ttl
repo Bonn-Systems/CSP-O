@@ -1,0 +1,36 @@
+# Gültige Testdaten zum Gefährdungsmodul: müssen alle Shapes erfüllen (tools/check_shapes.py).
+# Orte real, Ereignisse, Zahlen und Zustände fiktiv.
+
+@prefix ex:   <https://w3id.org/csp-o/test#> .
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+ex:DE a cspo:Country ; rdfs:label "Deutschland"@de ; cspo:isoCountryCode "DE" .
+ex:DE600 a cspo:AdministrativeRegion ; rdfs:label "Hamburg"@de ; cspo:nutsCode "DE600" ; cspo:nutsLevel 3 ; cspo:locatedIn ex:DE .
+ex:Elbe a cspo:WaterBody ; rdfs:label "Elbe"@de .
+ex:Gauge a cspo:GaugingStation ; rdfs:label "Pegel Hamburg (Beispiel)"@de ; cspo:locatedIn ex:DE600 ;
+    cspo:onWaterBody ex:Elbe ; cspo:riverKm 623.1 .
+ex:SrcPegel a cspo:DataSource ; rdfs:label "Pegeldienst (Beispiel)"@de ; cspo:hasSovereignty cspo:EUSovereign .
+ex:EMDAT_Flood a cspo:EventType ; rdfs:label "Hochwasser"@de ; cspo:code "Flood" ; cspo:inScheme cspo:EMDATTypes .
+
+# Ereignisse: Katastrophe mit Zahlen, Niedrigwasser ohne Ende (andauernd)
+ex:Flood a cspo:DisasterEvent ; rdfs:label "Hochwasser (fiktiv)"@de ;
+    cspo:eventStart "2024-06-01T00:00:00Z"^^xsd:dateTime ; cspo:eventEnd "2024-06-10T00:00:00Z"^^xsd:dateTime ;
+    cspo:eventOccursIn ex:DE ; cspo:fatalities 3 ; cspo:damageUSD 1000000.0 ; cspo:hasEventType ex:EMDAT_Flood .
+ex:LowWaterElbe a cspo:LowWaterEvent ; rdfs:label "Niedrigwasser Elbe (fiktiv)"@de ;
+    cspo:eventStart "2024-08-20T00:00:00Z"^^xsd:dateTime ; cspo:eventOccursIn ex:DE600 ; cspo:hasEventType cspo:LowWater .
+
+# Gefährdungslage Deutschlands 2024 mit dem Hochwasser
+ex:HS_DE_2024 a cspo:HazardSituation ; cspo:hazardIn ex:DE ; cspo:includesEvent ex:Flood ;
+    cspo:validFrom "2024-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2025-01-01T00:00:00Z"^^xsd:dateTime .
+
+# Knotenzustand eines Pegels, belegt durch eine Beobachtung, zu einem Zeitpunkt beobachtet (ohne Ende)
+ex:ObsLevel a cspo:Observation ; sosa:observedProperty cspo:WaterLevel ; sosa:hasFeatureOfInterest ex:Gauge ;
+    sosa:hasResult ex:ObsLevelValue ; sosa:resultTime "2024-08-21T06:00:00Z"^^xsd:dateTime ; cspo:fromSource ex:SrcPegel .
+ex:ObsLevelValue a cspo:QuantityValue ; cspo:numericValue 95.0 ; cspo:hasUnit cspo:Centimetre .
+ex:StateGauge a cspo:NodeStateRecord ; cspo:stateOf ex:Gauge ; cspo:hasNodeStatus cspo:BelowMeanLowWater ;
+    cspo:evidencedBy ex:ObsLevel ; cspo:validFrom "2024-08-21T06:00:00Z"^^xsd:dateTime .
+ex:StateGauge2 a cspo:NodeStateRecord ; cspo:stateOf ex:Gauge ; cspo:hasNodeStatus cspo:NormalWater ;
+    cspo:validFrom "2024-08-20T06:00:00Z"^^xsd:dateTime ; cspo:validUntil "2024-08-21T06:00:00Z"^^xsd:dateTime .

@@ -1,0 +1,187 @@
+###############################################################################
+#  CSP-O – Statistikmodul 1.0.0
+#
+#  Güterströme aus amtlicher Statistik und Modellschätzungen, ihre Methoden,
+#  Gewichtsbasis und Verkehrsbeziehung, beobachtete Netze, Produktionsknoten.
+#
+#  Ein Statistikstrom ist ein cspo:MaterialFlow und cspo:ODFlow mit Status
+#  cspo:Actual, gemäß einer cspo:FlowMethod (cspo:accordingTo), mit
+#  Verkehrsträger (cspo:flowMode), Rate in Tonnen je Jahr (cspo:flowRate) und
+#  optional Tonnenkilometern (cspo:transportPerformance).
+#
+#  Additiv zum Kern (die Datei bleibt unverändert):
+#  - cspo:flowMode statt cspo:hasTransportMode: dessen Domäne (Abschnitt ⊔
+#    Relation) macht einen Strom inkonsistent (Änderungsantrag K1).
+#  - cspo:Network als Oberklasse von cspo:SupplyNetwork (Plan) und
+#    cspo:ObservedNetwork (Auswahl aus Statistikdaten); Mitgliedschaft über
+#    cspo:includesNode ⊒ cspo:hasNode und cspo:belongsToNetwork ⊒
+#    cspo:withinNetwork. Damit ist K2 ohne Änderung der Domänen gelöst.
+#
+#  Knoten der Statistik (Vorschlag): ein cspo:Node je Ort, den die Statistik
+#  nennt (NUTS-Region, Hafen- oder Flughafenort), über cspo:representsArea.
+#  Die Anlagen der operativen Ebene (Terminals, Hafen als cspo:Seaport) liegen
+#  in diesen Orten (cspo:locatedIn, cspo:partOfFacility).
+###############################################################################
+
+@prefix cspo:    <https://w3id.org/csp-o#> .
+@prefix iof:     <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://w3id.org/csp-o/statistics> a owl:Ontology ;
+    owl:versionIRI <https://w3id.org/csp-o/statistics/1.0.0> ;
+    owl:imports <https://w3id.org/csp-o/provenance> , <https://w3id.org/csp-o/resilience> ;
+    dcterms:title "CSP-O – Statistikmodul"@de , "CSP-O – statistics module"@en ;
+    dcterms:description "Güterströme aus amtlicher Statistik und Modellschätzungen, ihre Methoden und beobachtete Netze."@de ,
+        "Goods flows from official statistics and model estimates, their methods and observed networks."@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    owl:versionInfo "1.0.0" .
+
+#################################################################
+#  Netze: Plan und beobachtete Auswahl
+#################################################################
+
+cspo:Network a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Netz"@de , "network"@en ;
+    skos:definition "A set of nodes and the flows or lanes between them, either planned (cspo:SupplyNetwork) or selected from observed data (cspo:ObservedNetwork)."@en ;
+    cspo:level cspo:NetworkLevel .
+cspo:SupplyNetwork rdfs:subClassOf cspo:Network .
+
+cspo:ObservedNetwork a owl:Class ; rdfs:subClassOf cspo:Network ; owl:disjointWith cspo:SupplyNetwork ;
+    rdfs:label "Untersuchungsnetz"@de , "observed network"@en ;
+    skos:definition "A selection of nodes and flows from observed or estimated data considered together, e.g. all flows into and out of a focus region in one year. Unlike a supply network it prescribes nothing."@en ;
+    skos:scopeNote "Ein Untersuchungsnetz hat Knoten und Ströme, keine Relationen (cspo:hasLane hat die Domäne cspo:SupplyNetwork). Die vorschreibenden Relationen cspo:executesLane, cspo:executesNode und cspo:conformsToNetwork (⊑ iof:prescribedBy) verbinden Ausführungen nur mit geplanten Netzen: HermiT findet ein Untersuchungsnetz mit Relation und eine Ausführung, die einem Untersuchungsnetz folgt, inkonsistent (tests/lot-cases), shp:ExecutesPlannedNodeShape meldet eine Aktivität an einem Knoten nur eines Untersuchungsnetzes. Beschreibend verbindet ein Ist-Strom das Untersuchungsnetz mit den Aktivitäten, die er zählt (cspo:summarizes ⊑ iof:describes)."@de ;
+    cspo:level cspo:NetworkLevel .
+
+cspo:includesNode a owl:ObjectProperty ;
+    rdfs:domain cspo:Network ; rdfs:range cspo:Node ;
+    rdfs:label "umfasst Knoten"@de , "includes node"@en ;
+    skos:definition "Relates a network, planned or observed, to a node in it."@en ;
+    cspo:level cspo:NetworkLevel .
+cspo:hasNode rdfs:subPropertyOf cspo:includesNode .
+
+cspo:belongsToNetwork a owl:ObjectProperty ;
+    rdfs:domain cspo:Flow ; rdfs:range cspo:Network ;
+    rdfs:label "gehört zu Netz"@de , "belongs to network"@en ;
+    skos:definition "Relates a flow to a network, planned or observed, it belongs to."@en ;
+    cspo:level cspo:FlowLevel .
+cspo:withinNetwork rdfs:subPropertyOf cspo:belongsToNetwork .
+
+cspo:focusRegion a owl:ObjectProperty ;
+    rdfs:domain cspo:ObservedNetwork ; rdfs:range cspo:Location ;
+    rdfs:label "hat Fokusregion"@de , "has focus region"@en ;
+    skos:definition "Relates an observed network to a region whose supply it describes."@en ;
+    cspo:level cspo:NetworkLevel .
+
+cspo:ProductionNode a owl:Class ; rdfs:subClassOf cspo:Node ;
+    rdfs:label "Produktionsknoten"@de , "production node"@en ;
+    skos:definition "A node that represents an industrial facility in a focus region where goods are produced."@en ;
+    skos:scopeNote "Nicht cspo:ProcessingNode: dort ist die Stufe eine Transformation des Musters; hier genügt eine gemeldete Industrieanlage (E-PRTR), zu der es kein Muster gibt."@de ;
+    cspo:level cspo:NetworkLevel .
+
+cspo:NodeRoleRule a owl:NamedIndividual , cspo:DerivationRule ;
+    rdfs:label "Knotenklassen aus Strömen"@de , "node classes from flows"@en ;
+    cspo:ruleFile "rules/node-roles.rq" ;
+    skos:definition "Classifies the nodes of an observed network as source, transshipment, sink or production node from its flows, focus regions and facilities, and creates the nodes of focus regions and facilities that are not yet a flow end."@en ;
+    cspo:level cspo:NetworkLevel .
+
+#################################################################
+#  Verkehrsträger, Verkehrsbeziehung, Tonnenkilometer am Strom
+#################################################################
+
+cspo:flowMode a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:Flow ; rdfs:range cspo:TransportMode ;
+    rdfs:label "Verkehrsträger des Stroms"@de , "flow mode"@en ;
+    skos:definition "Relates a flow to the transport mode it moves by, also when no lane is given, as in transport statistics."@en ;
+    skos:scopeNote "Bei einem Relationsstrom gleich dem Verkehrsträger der Relation (Shape)."@de ;
+    cspo:level cspo:FlowLevel .
+
+cspo:FlowRelation a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Verkehrsbeziehung"@de , "flow relation"@en ;
+    skos:definition "Direction of a flow relative to Germany: domestic, outbound, inbound or transit."@en ;
+    cspo:level cspo:FlowLevel .
+cspo:Domestic a owl:NamedIndividual , cspo:FlowRelation ; rdfs:label "Binnenverkehr"@de , "domestic"@en ;
+    skos:definition "Both ends of the flow lie in Germany."@en .
+cspo:Outbound a owl:NamedIndividual , cspo:FlowRelation ; rdfs:label "Versand"@de , "outbound"@en ;
+    skos:definition "The flow starts in Germany and ends abroad."@en .
+cspo:Inbound a owl:NamedIndividual , cspo:FlowRelation ; rdfs:label "Empfang"@de , "inbound"@en ;
+    skos:definition "The flow starts abroad and ends in Germany."@en .
+cspo:Transit a owl:NamedIndividual , cspo:FlowRelation ; rdfs:label "Durchgang"@de , "transit"@en ;
+    skos:definition "Both ends of the flow lie outside Germany."@en .
+[ a owl:AllDifferent ; owl:distinctMembers ( cspo:Domestic cspo:Outbound cspo:Inbound cspo:Transit ) ] .
+
+cspo:hasFlowRelation a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:Flow ; rdfs:range cspo:FlowRelation ;
+    rdfs:label "hat Verkehrsbeziehung"@de , "has flow relation"@en ;
+    skos:definition "Relates a flow to its direction relative to Germany: domestic, outbound, inbound or transit."@en ;
+    cspo:level cspo:FlowLevel .
+
+cspo:transportPerformance a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:Flow ; rdfs:range cspo:QuantityValue ;
+    rdfs:label "Transportleistung"@de , "transport performance"@en ;
+    skos:definition "The tonnes carried times the distance they were carried, per reference period, in tonne-kilometres."@en ;
+    skos:scopeNote "Eigene Property, weil cspo:flowRate funktional ist und die Menge in Tonnen trägt."@de ;
+    cspo:level cspo:FlowLevel .
+cspo:TonneKilometre a owl:NamedIndividual , cspo:UnitOfMeasure ;
+    rdfs:label "Tonnenkilometer"@de , "tonne-kilometre"@en ; cspo:uneceRec20Code "TKM" .
+[ a owl:AllDifferent ; owl:distinctMembers ( cspo:Tonne cspo:Kilogram cspo:Piece cspo:TEU cspo:Centimetre
+                                             cspo:CubicMetrePerSecond cspo:One cspo:DefinedDailyDose cspo:TonneKilometre ) ] .
+
+cspo:referenceYear a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:range xsd:integer ;
+    rdfs:label "Berichtsjahr"@de , "reference year"@en ;
+    skos:definition "Shortcut for the calendar year of cspo:validFrom of a yearly statement."@en ;
+    skos:scopeNote "xsd:integer, weil xsd:gYear nicht in der OWL-2-Datentypliste steht."@de ;
+    cspo:level cspo:CrossCuttingLevel .
+
+#################################################################
+#  Methoden der Ströme
+#################################################################
+
+cspo:FlowMethod a owl:Class ; rdfs:subClassOf iof:PlanSpecification ;
+    rdfs:label "Strom-Methode"@de , "flow method"@en ;
+    skos:definition "The survey that reported a flow or the model that estimated it; one individual per source table. A flow refers to it with cspo:accordingTo."@en ;
+    cspo:level cspo:FlowLevel .
+cspo:StatisticalSurvey a owl:Class ; rdfs:subClassOf cspo:FlowMethod ;
+    rdfs:label "Statistische Erhebung"@de , "statistical survey"@en ;
+    skos:definition "An official statistic, e.g. the German rail freight statistics."@en ;
+    cspo:level cspo:FlowLevel .
+cspo:EstimationModel a owl:Class ; rdfs:subClassOf cspo:FlowMethod ; owl:disjointWith cspo:StatisticalSurvey ;
+    rdfs:label "Schätzmodell"@de , "estimation model"@en ;
+    skos:definition "A model that estimates flows. Official and modelled flows must not be added up."@en ;
+    cspo:level cspo:FlowLevel .
+
+cspo:flowBasis a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:Flow ; rdfs:range cspo:ImpactBasis ;
+    rdfs:label "Grundlage des Stroms"@de , "flow basis"@en ;
+    skos:definition "Relates a flow to the basis it rests on: observed (e.g. an official statistic), estimated (e.g. a model) or a scenario assumption; the same value list as for disruption impacts."@en ;
+    skos:scopeNote "Die Grundlage muss zur Art der Methode passen (shp:StatisticalFlowShape)."@de ;
+    cspo:level cspo:FlowLevel .
+
+cspo:documentedIn a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:FlowMethod ; rdfs:range cspo:DataSource ;
+    rdfs:label "dokumentiert in"@de , "documented in"@en ;
+    skos:definition "Relates a flow method to the data source that documents it, e.g. the table of a survey."@en ;
+    cspo:level cspo:FlowLevel .
+
+cspo:WeightBasis a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Gewichtsbasis"@de , "weight basis"@en ;
+    skos:definition "What a reported weight includes; tonnes of different weight bases are not strictly comparable."@en ;
+    cspo:level cspo:FlowLevel .
+cspo:GoodsWeight a owl:NamedIndividual , cspo:WeightBasis ; rdfs:label "Gütergewicht"@de , "weight of goods"@en ;
+    skos:definition "Weight of the goods including packaging, without containers or vehicles."@en .
+cspo:GrossWeightInclContainer a owl:NamedIndividual , cspo:WeightBasis ;
+    rdfs:label "Bruttogewicht einschließlich Container-Eigengewicht"@de , "gross weight including container tare"@en ;
+    skos:definition "As in the German maritime transport statistics."@en .
+cspo:CargoAndMailWeight a owl:NamedIndividual , cspo:WeightBasis ; rdfs:label "Fracht und Post"@de , "cargo and mail"@en ;
+    skos:definition "As in the German air transport statistics."@en .
+[ a owl:AllDifferent ; owl:distinctMembers ( cspo:GoodsWeight cspo:GrossWeightInclContainer cspo:CargoAndMailWeight ) ] .
+
+cspo:weightBasis a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:range cspo:WeightBasis ;
+    rdfs:label "hat Gewichtsbasis"@de , "has weight basis"@en ;
+    skos:definition "Relates a flow method, or a loss computed from its flows, to what its tonnes include."@en ;
+    cspo:level cspo:FlowLevel .
+
+[ a owl:AllDisjointClasses ; owl:members ( cspo:Network cspo:Node cspo:Lane cspo:Flow cspo:FlowRelation cspo:WeightBasis cspo:FlowMethod ) ] .

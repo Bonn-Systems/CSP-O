@@ -1,0 +1,34 @@
+CSP-O is distributed under two licences:
+
+- Ontology modules (*.ttl), SHACL shapes, SSSOM mappings, SPARQL rules, indicators and competency
+  questions (rules/, indicators/, cq/, eval/), example and test data (tests/, eval/) and
+  documentation (docs/, README files): Creative Commons Attribution 4.0 International
+  (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/legalcode; full text in
+  LICENSES/CC-BY-4.0.txt. Attribution: cite CSP-O as given in CITATION.cff.
+- Code (tools/, tests/*.py, Makefile, build.sh, .github/): MIT License, below.
+
+Imported third-party ontologies keep their own licences; see NOTICE.
+
+-------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 The CSP-O authors (see CITATION.cff)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

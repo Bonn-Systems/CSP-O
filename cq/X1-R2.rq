@@ -1,0 +1,19 @@
+# X1 (Datenraum-CQ R2): Welche Güter, Knoten und Ströme sind der Gefährdungslage ⟨H⟩ ausgesetzt
+# (beziehen aus dem betroffenen Land oder kommen von dort), über welche Abhängigkeit, mit welchem
+# Anteil und welcher Stärke (Anteil × Ereignisrisiko)?
+# Die Expositionen leitet rules/exposure.rq ab. Der Teil aus CSP-O 0.2.0 (CQ1: Knoten und
+# Relationen, die ein Ereignis trifft, mit Zeitraum und Restkapazität) fehlt hier noch.
+# Parameter: ?H (Gefährdungslage, cspo:HazardSituation)
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+SELECT ?item ?via ?share ?level ?rule WHERE {
+  ?e a cspo:Exposure ; cspo:exposedItem ?item ; cspo:exposureSource ?H ; cspo:exposureLevel ?level ;
+     cspo:accordingTo ?rule .
+  ?rule a cspo:ExposureRule .
+  OPTIONAL { ?e cspo:exposureVia ?via }
+  OPTIONAL { ?e cspo:share ?share }
+}
+ORDER BY DESC(?level)

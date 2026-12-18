@@ -1,0 +1,17 @@
+# F2 (Datenraum-CQ N3): Aus welchen Herkunftsländern erreicht Ware den Knoten ⟨K⟩, mit welcher
+# Menge je Land (amtliche Werte)? Anteile: Menge / Summe aller Zeilen.
+# Parameter: ?K (Knoten, z. B. der Knoten des Hafens)
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+SELECT ?country (SUM(?t) AS ?tonnes) WHERE {
+  ?f a cspo:MaterialFlow ; cspo:toNode ?K ; cspo:fromNode ?o ; cspo:flowRate ?q ; cspo:accordingTo ?m .
+  ?m a cspo:StatisticalSurvey .
+  ?q cspo:numericValue ?t .
+  ?o cspo:representsArea|cspo:representsFacility ?op .
+  ?op cspo:locatedIn* ?country . ?country a cspo:Country .
+}
+GROUP BY ?country
+ORDER BY DESC(?tonnes)

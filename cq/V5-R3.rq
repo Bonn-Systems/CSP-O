@@ -1,0 +1,18 @@
+# V5 (Datenraum-CQ R3): Wie hoch ist das importgewichtete Herkunftsrisiko von ⟨G⟩, und welches
+# Land trägt am meisten bei?
+# Parameter: ?G (Warenkategorie, CPA)
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+SELECT ?country ?share ?countryRisk ?weighted ?total WHERE {
+  ?d cspo:hasDependencyType cspo:ImportOriginDependency ; cspo:dependent ?G ; cspo:dependee ?country ;
+     cspo:share ?share .
+  ?ra cspo:assesses ?d ; cspo:hasIndicatorValue ?v1 , ?v2 .
+  ?v1 cspo:ofIndicator cspo:WeightedOriginRisk ; cspo:numericValue ?weighted .
+  ?v2 cspo:ofIndicator cspo:EventRiskScore ; cspo:numericValue ?countryRisk .
+  OPTIONAL { ?rt cspo:assesses ?G ; cspo:hasIndicatorValue ?vt .
+             ?vt cspo:ofIndicator cspo:WeightedOriginRisk ; cspo:numericValue ?total }
+}
+ORDER BY DESC(?weighted)

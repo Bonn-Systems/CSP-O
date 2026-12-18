@@ -1,0 +1,37 @@
+# E1, SCRO + EPCIS – CQ4: Welche Chargen sind aus einer exponierten Charge potenziell abgeleitet und
+# damit potenziell exponiert (Genealogie vorwärts)?
+# Teilantwort. Auch zusammen haben SCRO und EPCIS keinen Begriff für eine Wirkung auf eine Route mit
+# Gültigkeit (F2). Route und Intervall der Wirkung kommen deshalb von außen (VALUES). Ab da:
+# Abschnitte auf der Route mit überlappendem Intervall und ihre Chargen (SCRO), Genealogie vorwärts
+# über TransformationEvents (EPCIS); verbunden über dieselbe Chargen-IRI (K1). Wie R2 zählt der erste
+# Ableitungsschritt nur, wenn die Transformation nach Beginn des Abschnitts und der Wirkung endete
+# (eventTime; K7).
+# Inferenz: rdfs:subClassOf* für Klassen.
+# E1-Felder: source lot
+# E1-Zusatzparameter: ?route, ?vf, ?vu – betroffene Route und Gültigkeit der Wirkung (weder in SCRO noch in EPCIS darstellbar)
+# E1-Fehlt: event – keine Wirkung, kein Störereignis an einer Route; Schritt „Wirkung → Abschnitt“ nur mit Route und Intervall von außen
+# E1-Kurz: Wirkung von außen (Route, Intervall); SCRO-Abschnitt → Charge (K1) → EPCIS-Transformationen vorwärts
+PREFIX iof:   <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX bfo:   <http://purl.obolibrary.org/obo/>
+PREFIX epcis: <https://ref.gs1.org/epcis/>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+PREFIX se:    <https://w3id.org/csp-o/example/e1/scro-epcis#>
+SELECT DISTINCT ?source ?lot WHERE {
+  VALUES (?route ?vf ?vu) {
+    (se:L_Bonded_Roastery "2026-09-12T00:00:00+02:00"^^xsd:dateTime "2026-09-15T00:00:00+02:00"^^xsd:dateTime)
+  }
+  ?leg a/rdfs:subClassOf* iof:TransportProcess ; iof:occursAt ?route ; bfo:BFO_0000057 ?source ;
+       bfo:BFO_0000199 ?legTime .
+  ?source a/rdfs:subClassOf* iof:Lot .
+  ?legTime bfo:BFO_0000222/iof:hasValueExpressionAtAllTimes/iof:hasDateTimeInstantValue ?as .
+  ?first a/rdfs:subClassOf* epcis:TransformationEvent ;
+         epcis:inputQuantityList/epcis:epcClass ?source ;          # K1
+         epcis:outputQuantityList/epcis:epcClass ?g2 ;
+         epcis:eventTime ?t1 .
+  ?g2 (^(epcis:inputQuantityList/epcis:epcClass)/(epcis:outputQuantityList/epcis:epcClass))* ?lot .
+  OPTIONAL { ?legTime bfo:BFO_0000224/iof:hasValueExpressionAtAllTimes/iof:hasDateTimeInstantValue ?ae }
+  FILTER (?as < ?vu && (!BOUND(?ae) || ?ae > ?vf))
+  FILTER (STRDT(STR(?t1), xsd:dateTime) > ?as && STRDT(STR(?t1), xsd:dateTime) > ?vf)
+}
+ORDER BY ?source ?lot

@@ -1,0 +1,174 @@
+###############################################################################
+#  E1 – Konfiguration SCRO + EPCIS/CBV mit dokumentierten Korrespondenzen
+#
+#  Wie ein kundiger Nutzer beide Ressourcen zusammensetzt: IOF SCRO für Chargen,
+#  Orte, Routen und Abschnitte (iof:TransportProcess), EPCIS/CBV für die
+#  Ereignisse (Datensätze mit Ereignis- und Erfassungszeit, Transformationen,
+#  Inbetriebnahme). Jedes Faktum steht nur einmal, in der Ressource, die es
+#  ausdrücken kann. Verbunden sind beide über die Korrespondenzen K1–K7 in
+#  eval/e1/README.md:
+#    K1  dieselbe IRI (GS1 Digital Link, LGTIN) ist iof:Lot und epcis:epcClass
+#    K2  dieselbe IRI (GS1 Digital Link, GLN) ist iof:SupplyChainNode und
+#        epcis:readPoint / epcis:bizLocation
+#    K3  epcis:transformationID nennt den Prozess, den die Ereignisse melden; er
+#        ist zugleich epcis:Transformation und eine IOF-Prozessklasse
+#    K4–K7 werden in den Abfragen angewandt (Datensatz ↔ Beginn/Ende eines
+#        Abschnitts, Inbetriebnahme ↔ Herkunft, eventTime ↔ Zeitpunkt).
+#  Fakten-IDs (F1 …) wie in eval/e1/README.md; Kennungen in eval/e1/ids.tsv.
+###############################################################################
+
+@prefix se:    <https://w3id.org/csp-o/example/e1/scro-epcis#> .
+@prefix iof:   <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix bfo:   <http://purl.obolibrary.org/obo/> .
+@prefix epcis: <https://ref.gs1.org/epcis/> .
+@prefix cbv:   <https://ref.gs1.org/cbv/> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+
+# --- F13 Chargen (K1) und Sendung ------------------------------------------------
+<https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4711>   a iof:Lot .   # LotGC4711
+<https://id.gs1.org/01/00614141100026/10/RRR-2026-0815>     a iof:Lot .   # LotRC0815
+<https://id.gs1.org/01/00614141100033/10/RRR-2026-0815-P>   a iof:Lot .   # LotRCPack
+<https://id.gs1.org/01/00614141100026/10/BR-MG-2026-4711-M> a iof:Lot .   # LotSample4711
+<https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4710>   a iof:Lot .   # LotGC4710
+<https://id.gs1.org/01/00614141100026/10/RRR-2026-0814>     a iof:Lot .   # LotRC0814
+<https://id.gs1.org/01/00614141100057/10/EC-2026-088>       a iof:Lot .   # LotBan88
+<https://id.gs1.org/01/00614141100057/10/EC-2026-077>       a iof:Lot .   # LotBan77
+<https://id.gs1.org/01/00614141100064/10/EC-2026-077-A>     a iof:Lot .   # LotBan77A
+se:ConsignmentGC a iof:Shipment .
+
+# --- Orte (K2) und Routen ----------------------------------------------------------
+<https://id.gs1.org/414/0614141000012> a iof:SupplyChainNode .   # FarmBV
+<https://id.gs1.org/414/0614141000029> a iof:SupplyChainNode .   # TerminalSantos
+<https://id.gs1.org/414/0614141000036> a iof:SupplyChainNode .   # CTHamburg
+<https://id.gs1.org/414/0614141000043> a iof:SupplyChainNode .   # BondedWHHamburg
+<https://id.gs1.org/414/0614141000050> a iof:SupplyChainNode .   # RoasteryDuisburg
+<https://id.gs1.org/414/0614141000074> a iof:SupplyChainNode .   # CTB
+<https://id.gs1.org/414/0614141000081> a iof:SupplyChainNode .   # RipeningCenterKoeln
+se:L_Bonded_Roastery a iof:ShippingRoute .
+se:L_Santos_CTH      a iof:ShippingRoute .
+se:LB_CTB_Koeln      a iof:ShippingRoute .
+
+# --- F1, F3 Störereignisse (SCRO, wie in eval/e1/scro/data.ttl); Wirkungen (F2) fehlen beiden
+se:ClosureRailHHRuhr a iof:Event ;
+    bfo:BFO_0000199 [ a bfo:BFO_0000202 ;
+        bfo:BFO_0000222 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-12T00:00:00+02:00"^^xsd:dateTime ] ] ;
+        bfo:BFO_0000224 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-15T00:00:00+02:00"^^xsd:dateTime ] ] ] .
+se:StrikeCTB a iof:Event ;
+    iof:occursAt <https://id.gs1.org/414/0614141000074> ;
+    bfo:BFO_0000199 [ a bfo:BFO_0000202 ;
+        bfo:BFO_0000222 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-17T06:00:00+02:00"^^xsd:dateTime ] ] ;
+        bfo:BFO_0000224 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-19T06:00:00+02:00"^^xsd:dateTime ] ] ] .
+
+# --- F4, F5, F21 Abschnitte (SCRO) ---------------------------------------------------
+se:Leg3 a iof:TransportProcess ;
+    iof:occursAt se:L_Bonded_Roastery ;
+    iof:startsAt <https://id.gs1.org/414/0614141000043> ; iof:endsAt <https://id.gs1.org/414/0614141000050> ;
+    bfo:BFO_0000057 <https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4711> ;
+    bfo:BFO_0000199 [ a bfo:BFO_0000202 ;
+        bfo:BFO_0000222 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-11T20:00:00+02:00"^^xsd:dateTime ] ] ;
+        bfo:BFO_0000224 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-12T16:00:00+02:00"^^xsd:dateTime ] ] ] .
+se:Leg3b a iof:TransportProcess ;
+    iof:occursAt se:L_Bonded_Roastery ;
+    iof:startsAt <https://id.gs1.org/414/0614141000043> ; iof:endsAt <https://id.gs1.org/414/0614141000050> ;
+    bfo:BFO_0000057 <https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4710> ;
+    bfo:BFO_0000199 [ a bfo:BFO_0000202 ;
+        bfo:BFO_0000222 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-10T20:00:00+02:00"^^xsd:dateTime ] ] ;
+        bfo:BFO_0000224 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-11T16:00:00+02:00"^^xsd:dateTime ] ] ] .
+se:Leg1 a iof:TransportProcess ;
+    iof:occursAt se:L_Santos_CTH ;
+    iof:startsAt <https://id.gs1.org/414/0614141000029> ; iof:endsAt <https://id.gs1.org/414/0614141000036> ;
+    bfo:BFO_0000057 se:ConsignmentGC , <https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4711> ;
+    bfo:BFO_0000199 [ a bfo:BFO_0000202 ;
+        bfo:BFO_0000222 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-08-03T10:00:00-03:00"^^xsd:dateTime ] ] ;
+        bfo:BFO_0000224 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-08-24T07:00:00+02:00"^^xsd:dateTime ] ] ] .
+se:LegB88_2 a iof:TransportProcess ;
+    iof:occursAt se:LB_CTB_Koeln ;
+    iof:startsAt <https://id.gs1.org/414/0614141000074> ; iof:endsAt <https://id.gs1.org/414/0614141000081> ;
+    bfo:BFO_0000057 <https://id.gs1.org/01/00614141100057/10/EC-2026-088> ;
+    bfo:BFO_0000199 [ a bfo:BFO_0000202 ;
+        bfo:BFO_0000222 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-19T05:00:00+02:00"^^xsd:dateTime ] ] ] .
+
+# --- F6 Umschlag am CTB (SCRO, wie in eval/e1/scro/data.ttl) ------------------------
+se:TSB88 a iof:MaterialLocationChangeProcess ;
+    iof:occursAt <https://id.gs1.org/414/0614141000074> ;
+    bfo:BFO_0000057 <https://id.gs1.org/01/00614141100057/10/EC-2026-088> ;
+    bfo:BFO_0000199 [ a bfo:BFO_0000202 ;
+        bfo:BFO_0000222 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-17T06:00:00+02:00"^^xsd:dateTime ] ] ;
+        bfo:BFO_0000224 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-19T05:00:00+02:00"^^xsd:dateTime ] ] ] .
+
+# --- F19, F20 Ereignisdatensätze (EPCIS) -------------------------------------------
+se:EvtLeg1Departing a epcis:ObjectEvent ;
+    epcis:action "OBSERVE" ; epcis:bizStep cbv:BizStep-departing ;
+    epcis:eventTime  "2026-08-03T10:05:00-03:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "-03:00" ;
+    epcis:recordTime "2026-08-03T10:07:00-03:00"^^xsd:dateTimeStamp ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000029> ;
+    epcis:quantityList [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4711> ] .
+se:EvtLeg1Arriving a epcis:ObjectEvent ;
+    epcis:action "OBSERVE" ; epcis:bizStep cbv:BizStep-arriving ;
+    epcis:eventTime  "2026-08-24T06:55:00+02:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "+02:00" ;
+    epcis:recordTime "2026-08-24T07:02:00+02:00"^^xsd:dateTimeStamp ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000036> ;
+    epcis:quantityList [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4711> ] .
+se:EvtB88Departing a epcis:ObjectEvent ;
+    epcis:action "OBSERVE" ; epcis:bizStep cbv:BizStep-departing ;
+    epcis:eventTime "2026-09-19T05:10:00+02:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "+02:00" ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000074> ;
+    epcis:quantityList [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100057/10/EC-2026-088> ] .
+
+# --- F12 Ernte (EPCIS, Inbetriebnahme am Standort; K6 in den Abfragen) -------------
+se:EvtHarvest a epcis:ObjectEvent ;
+    epcis:action "ADD" ; epcis:bizStep cbv:BizStep-commissioning ;
+    epcis:eventTime "2026-07-10T18:00:00-03:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "-03:00" ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000012> ; epcis:bizLocation <https://id.gs1.org/414/0614141000012> ;
+    epcis:quantityList [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4711> ] .
+
+# --- F7–F11 Transformationen: EPCIS-Ereignis meldet den IOF-Prozess (K3) -----------
+se:Roast1          a epcis:Transformation , iof:ManufacturingProcess .
+se:Pack1           a epcis:Transformation , iof:PackagingProcess .
+se:SampleRoast4711 a epcis:Transformation , iof:ManufacturingProcess .
+se:Roast0          a epcis:Transformation , iof:ManufacturingProcess .
+se:SortPack1       a epcis:Transformation , iof:PackagingProcess .
+
+se:EvtRoast1 a epcis:TransformationEvent ; epcis:transformationID se:Roast1 ;
+    epcis:bizStep cbv:BizStep-commissioning ;
+    epcis:eventTime "2026-09-14T22:00:00+02:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "+02:00" ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000050> ; epcis:bizLocation <https://id.gs1.org/414/0614141000050> ;
+    epcis:inputQuantityList  [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4711> ] ;
+    epcis:outputQuantityList [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100026/10/RRR-2026-0815> ] .
+se:EvtPack1 a epcis:TransformationEvent ; epcis:transformationID se:Pack1 ;
+    epcis:bizStep cbv:BizStep-commissioning ;
+    epcis:eventTime "2026-09-15T20:00:00+02:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "+02:00" ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000050> ; epcis:bizLocation <https://id.gs1.org/414/0614141000050> ;
+    epcis:inputQuantityList  [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100026/10/RRR-2026-0815> ] ;
+    epcis:outputQuantityList [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100033/10/RRR-2026-0815-P> ] .
+se:EvtSampleRoast4711 a epcis:TransformationEvent ; epcis:transformationID se:SampleRoast4711 ;
+    epcis:bizStep cbv:BizStep-sampling ;
+    epcis:eventTime "2026-09-08T10:30:00+02:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "+02:00" ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000043> ; epcis:bizLocation <https://id.gs1.org/414/0614141000043> ;
+    epcis:inputQuantityList  [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4711> ] ;
+    epcis:outputQuantityList [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100026/10/BR-MG-2026-4711-M> ] .
+se:EvtRoast0 a epcis:TransformationEvent ; epcis:transformationID se:Roast0 ;
+    epcis:bizStep cbv:BizStep-commissioning ;
+    epcis:eventTime "2026-09-11T23:00:00+02:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "+02:00" ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000050> ; epcis:bizLocation <https://id.gs1.org/414/0614141000050> ;
+    epcis:inputQuantityList  [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4710> ] ;
+    epcis:outputQuantityList [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100026/10/RRR-2026-0814> ] .
+se:EvtSortPack1 a epcis:TransformationEvent ; epcis:transformationID se:SortPack1 ;
+    epcis:bizStep cbv:BizStep-creating_class_instance ;
+    epcis:eventTime "2026-09-23T14:00:00+02:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "+02:00" ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000081> ; epcis:bizLocation <https://id.gs1.org/414/0614141000081> ;
+    epcis:inputQuantityList  [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100057/10/EC-2026-077> ] ;
+    epcis:outputQuantityList [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100064/10/EC-2026-077-A> ] .

@@ -1,0 +1,15 @@
+# CQ12: Welche Übergänge bedienen nur Relationen eines einzigen Anbieters?
+# Gezählt werden nur Übergänge, deren Relationen alle einen Anbieter nennen (cspo:providedBy); fehlt
+# er an einer Relation, ist die Frage für den Übergang nicht beantwortbar.
+# Parameter: keine
+PREFIX cspo: <https://w3id.org/csp-o#>
+SELECT ?net ?transition (SAMPLE(?provider) AS ?onlyProvider) (COUNT(DISTINCT ?l) AS ?lanes) WHERE {
+  ?net cspo:hasLane ?l . ?l cspo:conformsToTransition ?transition ; cspo:providedBy ?provider .
+  FILTER NOT EXISTS {
+    ?net cspo:hasLane ?l2 . ?l2 cspo:conformsToTransition ?transition .
+    FILTER NOT EXISTS { ?l2 cspo:providedBy ?anyone }
+  }
+}
+GROUP BY ?net ?transition
+HAVING (COUNT(DISTINCT ?provider) = 1)
+ORDER BY ?net ?transition

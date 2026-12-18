@@ -1,0 +1,145 @@
+# Fehlerhafte Testdaten zum Statistikmodul (tools/check_shapes.py).
+# Jeder Knoten ex:bad_… nennt mit ex:violates die Shapes, die ihn melden müssen,
+# und keine anderen; die Knoten ex:ok_… sind gültige Helfer und dürfen nichts auslösen.
+
+@prefix ex:   <https://w3id.org/csp-o/test#> .
+@prefix shp:  <https://w3id.org/csp-o/shapes#> .
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# --- gültige Helfer ---
+ex:ok_DE a cspo:Country ; rdfs:label "Deutschland"@de ; cspo:isoCountryCode "DE" .
+ex:ok_BE a cspo:Country ; rdfs:label "Belgien"@de ; cspo:isoCountryCode "BE" .
+ex:ok_DEA23 a cspo:AdministrativeRegion ; rdfs:label "Köln"@de ; cspo:nutsCode "DEA23" ; cspo:nutsLevel 3 ; cspo:locatedIn ex:ok_DE .
+ex:ok_BE211 a cspo:AdministrativeRegion ; rdfs:label "Antwerpen"@de ; cspo:nutsCode "BE211" ; cspo:nutsLevel 3 ; cspo:locatedIn ex:ok_BE .
+ex:ok_N_K a cspo:Node ; rdfs:label "Köln"@de ; cspo:representsArea ex:ok_DEA23 .
+ex:ok_N_A a cspo:Node ; rdfs:label "Antwerpen"@de ; cspo:representsArea ex:ok_BE211 .
+ex:ok_N_DE a cspo:Node ; rdfs:label "Deutschland"@de ; cspo:representsArea ex:ok_DE .
+ex:ok_Hospital a cspo:Hospital ; rdfs:label "Klinikum (fiktiv)"@de ; cspo:locatedIn ex:ok_DEA23 .
+ex:ok_Src a cspo:DataSource ; rdfs:label "Statistik (Beispiel)"@de ; cspo:hasSovereignty cspo:EUSovereign .
+ex:ok_Survey a cspo:StatisticalSurvey ; rdfs:label "Erhebung (Beispiel)"@de ; cspo:weightBasis cspo:GoodsWeight ; cspo:documentedIn ex:ok_Src .
+ex:ok_NST a cspo:Commodity ; rdfs:label "Mineralölerzeugnisse"@de ; cspo:inScheme cspo:NST2007 ; cspo:code "07" .
+ex:ok_Lane a cspo:Lane ; cspo:fromNode ex:ok_N_A ; cspo:toNode ex:ok_N_K ; cspo:hasTransportMode cspo:InlandWaterway .
+ex:ok_N_H a cspo:Node ; rdfs:label "Klinikum (Knoten)"@de ; cspo:representsFacility ex:ok_Hospital .
+
+# --- Statistikströme ---
+# Statistikstrom (Berichtsjahr) ohne Methode, mit einer Datenquelle als Methode, mit negativer Menge, ohne Zeitraum
+ex:bad_StatFlowNoMethod a cspo:MaterialFlow , cspo:ODFlow ; cspo:fromNode ex:ok_N_A ; cspo:toNode ex:ok_N_K ;
+    cspo:flowMode cspo:Rail ; cspo:ofCommodity ex:ok_NST ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 10.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Year ] ;
+    cspo:hasFlowStatus cspo:Actual ; cspo:fromSource ex:ok_Src ; cspo:referenceYear 2024 ;
+    cspo:validFrom "2024-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2025-01-01T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:StatisticalFlowShape .
+ex:bad_StatFlowSourceAsMethod a cspo:MaterialFlow , cspo:ODFlow ; cspo:fromNode ex:ok_N_A ; cspo:toNode ex:ok_N_K ;
+    cspo:flowMode cspo:Rail ; cspo:ofCommodity ex:ok_NST ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 10.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Year ] ;
+    cspo:hasFlowStatus cspo:Actual ; cspo:accordingTo ex:ok_Src ; cspo:fromSource ex:ok_Src ; cspo:referenceYear 2024 ;
+    cspo:validFrom "2024-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2025-01-01T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:StatisticalFlowShape .
+ex:bad_StatFlowNegative a cspo:MaterialFlow , cspo:ODFlow ; cspo:fromNode ex:ok_N_A ; cspo:toNode ex:ok_N_K ;
+    cspo:flowMode cspo:Rail ; cspo:ofCommodity ex:ok_NST ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue -5.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Year ] ;
+    cspo:hasFlowStatus cspo:Actual ; cspo:accordingTo ex:ok_Survey ; cspo:fromSource ex:ok_Src ; cspo:referenceYear 2024 ;
+    cspo:validFrom "2024-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2025-01-01T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:StatisticalFlowShape .
+ex:bad_StatFlowNoPeriod a cspo:MaterialFlow , cspo:ODFlow ; cspo:fromNode ex:ok_N_A ; cspo:toNode ex:ok_N_K ;
+    cspo:flowMode cspo:Rail ; cspo:ofCommodity ex:ok_NST ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 10.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Year ] ;
+    cspo:hasFlowStatus cspo:Actual ; cspo:accordingTo ex:ok_Survey ; cspo:fromSource ex:ok_Src ; cspo:referenceYear 2024 ;
+    ex:violates shp:StatisticalFlowShape .
+# Quelle = Ziel an einem Standortknoten (K7: nur bei Zonenknoten zulässig)
+ex:bad_FlowSameFacility a cspo:MaterialFlow ; cspo:fromNode ex:ok_N_H ; cspo:toNode ex:ok_N_H ; cspo:ofCommodity ex:ok_NST ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 5.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Month ] ;
+    cspo:hasFlowStatus cspo:Planned ;
+    ex:violates shp:FlowShape .
+ex:bad_FlowTwoModes a cspo:MaterialFlow , cspo:ODFlow ; cspo:fromNode ex:ok_N_A ; cspo:toNode ex:ok_N_K ;
+    cspo:flowMode cspo:Rail , cspo:Road ; cspo:ofCommodity ex:ok_NST ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 10.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Year ] ;
+    cspo:hasFlowStatus cspo:Actual ; cspo:accordingTo ex:ok_Survey ; cspo:flowBasis cspo:ObservedImpact ; cspo:fromSource ex:ok_Src ; cspo:referenceYear 2024 ;
+    cspo:validFrom "2024-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2025-01-01T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:FlowModeShape .
+ex:bad_StatFlowPlanned a cspo:MaterialFlow , cspo:ODFlow ; cspo:fromNode ex:ok_N_A ; cspo:toNode ex:ok_N_K ;
+    cspo:flowMode cspo:Rail ; cspo:ofCommodity ex:ok_NST ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 10.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Year ] ;
+    cspo:hasFlowStatus cspo:Planned ; cspo:accordingTo ex:ok_Survey ; cspo:fromSource ex:ok_Src ; cspo:referenceYear 2024 ;
+    cspo:validFrom "2024-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2025-01-01T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:StatisticalFlowShape .
+ex:bad_StatFlowNoMode a cspo:MaterialFlow , cspo:ODFlow ; cspo:fromNode ex:ok_N_A ; cspo:toNode ex:ok_N_K ;
+    cspo:ofCommodity ex:ok_NST ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 10.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Year ] ;
+    cspo:hasFlowStatus cspo:Actual ; cspo:accordingTo ex:ok_Survey ; cspo:fromSource ex:ok_Src ; cspo:referenceYear 2024 ;
+    cspo:validFrom "2024-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2025-01-01T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:StatisticalFlowShape .
+ex:bad_StatFlowKg a cspo:MaterialFlow , cspo:ODFlow ; cspo:fromNode ex:ok_N_A ; cspo:toNode ex:ok_N_K ;
+    cspo:flowMode cspo:Rail ; cspo:ofCommodity ex:ok_NST ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 10000.0 ; cspo:hasUnit cspo:Kilogram ; cspo:perPeriod cspo:Year ] ;
+    cspo:hasFlowStatus cspo:Actual ; cspo:accordingTo ex:ok_Survey ; cspo:fromSource ex:ok_Src ; cspo:referenceYear 2024 ;
+    cspo:validFrom "2024-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2025-01-01T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:StatisticalFlowShape .
+
+# --- geplante Ströme ohne Methode ---
+ex:bad_FlowModeVsLane a cspo:MaterialFlow ; cspo:fromNode ex:ok_N_A ; cspo:toNode ex:ok_N_K ; cspo:viaLane ex:ok_Lane ;
+    cspo:flowMode cspo:Road ; cspo:ofCommodity ex:ok_NST ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 10.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Month ] ;
+    cspo:hasFlowStatus cspo:Planned ;
+    ex:violates shp:FlowModeShape .
+ex:bad_TkmUnit a cspo:MaterialFlow ; cspo:fromNode ex:ok_N_A ; cspo:toNode ex:ok_N_K ; cspo:ofCommodity ex:ok_NST ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 10.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Month ] ;
+    cspo:transportPerformance [ a cspo:QuantityValue ; cspo:numericValue 2000.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Month ] ;
+    cspo:hasFlowStatus cspo:Planned ;
+    ex:violates shp:TransportPerformanceShape .
+ex:bad_RelationDomestic a cspo:MaterialFlow ; cspo:fromNode ex:ok_N_A ; cspo:toNode ex:ok_N_K ; cspo:ofCommodity ex:ok_NST ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 10.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Month ] ;
+    cspo:hasFlowStatus cspo:Planned ; cspo:hasFlowRelation cspo:Domestic ;
+    ex:violates shp:FlowRelationShape .
+ex:bad_ReferenceYear a cspo:MaterialFlow ; cspo:fromNode ex:ok_N_A ; cspo:toNode ex:ok_N_K ; cspo:ofCommodity ex:ok_NST ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 10.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Year ] ;
+    cspo:hasFlowStatus cspo:Forecast ; cspo:referenceYear 2023 ;
+    cspo:validFrom "2024-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2025-01-01T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:ReferenceYearShape .
+
+# --- Methoden, Netze, Knoten ---
+ex:bad_MethodNoWeight a cspo:StatisticalSurvey ; rdfs:label "Erhebung ohne Gewichtsbasis"@de ; cspo:documentedIn ex:ok_Src ;
+    ex:violates shp:FlowMethodShape .
+ex:bad_NetworkNoFocus a cspo:ObservedNetwork ; rdfs:label "Netz ohne Fokusregion"@de ; cspo:includesNode ex:ok_N_DE ;
+    ex:violates shp:ObservedNetworkShape .
+ex:bad_ProductionNodeHospital a cspo:ProductionNode ; rdfs:label "Krankenhaus als Produktionsknoten"@de ;
+    cspo:representsFacility ex:ok_Hospital ;
+    ex:violates shp:ProductionNodeShape .
+ex:bad_StatFlowNoSource a cspo:MaterialFlow , cspo:ODFlow ; cspo:fromNode ex:ok_N_A ; cspo:toNode ex:ok_N_K ;
+    cspo:flowMode cspo:Rail ; cspo:ofCommodity ex:ok_NST ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 10.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Year ] ;
+    cspo:hasFlowStatus cspo:Actual ; cspo:accordingTo ex:ok_Survey ; cspo:referenceYear 2024 ;
+    cspo:validFrom "2024-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2025-01-01T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:StatisticalFlowShape .
+ex:bad_StatFlowNoYear a cspo:MaterialFlow , cspo:ODFlow ; cspo:fromNode ex:ok_N_A ; cspo:toNode ex:ok_N_K ;
+    cspo:flowMode cspo:Rail ; cspo:ofCommodity ex:ok_NST ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 10.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Year ] ;
+    cspo:hasFlowStatus cspo:Actual ; cspo:accordingTo ex:ok_Survey ; cspo:fromSource ex:ok_Src ;
+    cspo:validFrom "2024-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2025-01-01T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:StatisticalFlowShape .
+
+# K3: Grundlage passt nicht zur Methode (Erhebung, aber geschätzt)
+ex:bad_StatFlowBasisMismatch a cspo:MaterialFlow , cspo:ODFlow ; cspo:fromNode ex:ok_N_A ; cspo:toNode ex:ok_N_K ;
+    cspo:flowMode cspo:Rail ; cspo:ofCommodity ex:ok_NST ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 10.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Year ] ;
+    cspo:hasFlowStatus cspo:Actual ; cspo:accordingTo ex:ok_Survey ; cspo:flowBasis cspo:EstimatedImpact ;
+    cspo:fromSource ex:ok_Src ; cspo:referenceYear 2024 ;
+    cspo:validFrom "2024-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2025-01-01T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:StatisticalFlowShape .
+# K3: Szenarioannahme ist keine Grundlage eines Statistikstroms
+ex:bad_StatFlowBasisScenario a cspo:MaterialFlow , cspo:ODFlow ; cspo:fromNode ex:ok_N_A ; cspo:toNode ex:ok_N_K ;
+    cspo:flowMode cspo:Rail ; cspo:ofCommodity ex:ok_NST ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 10.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Year ] ;
+    cspo:hasFlowStatus cspo:Actual ; cspo:accordingTo ex:ok_Survey ; cspo:flowBasis cspo:ScenarioImpact ;
+    cspo:fromSource ex:ok_Src ; cspo:referenceYear 2024 ;
+    cspo:validFrom "2024-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2025-01-01T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:StatisticalFlowShape .
+
+# Aktivität an einem Knoten, der nur zu einem Untersuchungsnetz gehört (cspo:executesNode ⊑ iof:prescribedBy)
+ex:ok_N_Obs a cspo:Node ; rdfs:label "Köln, nur beobachtet"@de ; cspo:representsArea ex:ok_DEA23 .
+ex:ok_NetObs a cspo:ObservedNetwork ; rdfs:label "Beobachtete Ströme Köln (Test)"@de ;
+    cspo:focusRegion ex:ok_DEA23 ; cspo:includesNode ex:ok_N_Obs .
+ex:bad_ActivityAtObservedNode cspo:executesNode ex:ok_N_Obs ;
+    ex:violates shp:ExecutesPlannedNodeShape .

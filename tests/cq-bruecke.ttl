@@ -1,0 +1,28 @@
+# Testdaten für die Brücken-CQs (cq/X8.rq, Störungswirkungen in cq/L2-P3.rq), zusammen mit
+# csp-o-examples.ttl und csp-o-resilience-examples.ttl: Statistikknoten für Orte der Beispiele und
+# Statistikströme (fiktive Mengen). Erwartungen in tests/test_cq.py.
+
+@prefix ex:   <https://w3id.org/csp-o/example#> .
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+ex:SN_Santos a cspo:Node ; cspo:representsArea ex:Santos .
+ex:SN_Hamburg a cspo:Node ; cspo:representsArea ex:Hamburg .
+ex:SN_NRW a cspo:Node ; cspo:representsArea ex:NRW .
+ex:SN_Koeln a cspo:Node ; cspo:representsArea ex:Koeln .
+ex:SN_Dortmund a cspo:Node ; cspo:representsArea ex:Dortmund .
+ex:Survey a cspo:StatisticalSurvey .
+ex:S_Sea a cspo:MaterialFlow , cspo:ODFlow ; cspo:fromNode ex:SN_Santos ; cspo:toNode ex:SN_Hamburg ; cspo:flowMode cspo:Maritime ;
+    cspo:accordingTo ex:Survey ; cspo:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2027-01-01T00:00:00Z"^^xsd:dateTime ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 50000.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Year ] .
+ex:S_Rail a cspo:MaterialFlow , cspo:ODFlow ; cspo:fromNode ex:SN_Hamburg ; cspo:toNode ex:SN_NRW ; cspo:flowMode cspo:Rail ;
+    cspo:accordingTo ex:Survey ; cspo:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2027-01-01T00:00:00Z"^^xsd:dateTime ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 8000.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Year ] .
+ex:S_Road a cspo:MaterialFlow , cspo:ODFlow ; cspo:fromNode ex:SN_Hamburg ; cspo:toNode ex:SN_NRW ; cspo:flowMode cspo:Road ;
+    cspo:accordingTo ex:Survey ; cspo:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2027-01-01T00:00:00Z"^^xsd:dateTime ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 3000.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Year ] .
+ex:S_Rail2025 a cspo:MaterialFlow , cspo:ODFlow ; cspo:fromNode ex:SN_Hamburg ; cspo:toNode ex:SN_NRW ; cspo:flowMode cspo:Rail ;
+    cspo:accordingTo ex:Survey ; cspo:validFrom "2025-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2026-01-01T00:00:00Z"^^xsd:dateTime ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 7000.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Year ] .
+ex:S_KoelnDortmund a cspo:MaterialFlow , cspo:ODFlow ; cspo:fromNode ex:SN_Koeln ; cspo:toNode ex:SN_Dortmund ; cspo:flowMode cspo:Rail ;
+    cspo:accordingTo ex:Survey ; cspo:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2027-01-01T00:00:00Z"^^xsd:dateTime ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 900.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Year ] .

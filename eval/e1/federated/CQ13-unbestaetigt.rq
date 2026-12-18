@@ -1,0 +1,47 @@
+# E1, FEDeRATED 0.3.0 – CQ13: Welche Abschnitte sind zum Auswertungszeitpunkt t gegenüber der
+# Regellaufzeit ihrer Relation überfällig?
+# Bewertet für den Status „unbestätigt“ (bis t keine Ankunftsmeldung); den Status „verspätet
+# angekommen“ begründet ohne-abfrage.tsv (CQ13-verspaetet).
+# Teilantwort. FEDeRATED hat Ereignisse mit tatsächlichem Zeitstempel, Fracht und Ort, aber weder
+# Abschnitt noch Relation noch Regellaufzeit, also keine Fälligkeit D. Abfahrt und Ankunft sind nur
+# über die freie Ortsrolle unterscheidbar (Konvention dieser Übersetzung, siehe data.ttl); eine
+# Erfassungszeit gibt es nicht. Ein Abschnitt lässt sich nur als Paar aus Abfahrt und der nächsten
+# Ankunft derselben Fracht vor deren nächster Abfahrt nachbilden. Die Abfrage liefert Abfahrten ohne
+# solche Ankunft bis t.
+# Parameter: ?now (t, Teil der Frage). Die Toleranz von I7 entfällt mit der Regellaufzeit.
+# Inferenz: rdfs:subClassOf* für Klassen.
+# E1-Felder: dep arr
+# E1-Zeigen: departure cargo
+# E1-Fehlt: leg, lane, due, status – kein Abschnitt, keine Relation, keine Regellaufzeit; Abfahrt/Ankunft nur über freie Ortsrolle
+# E1-Obermenge: Ohne Fälligkeit meldet die Abfrage jede Abfahrt ohne Ankunft, auch eine, die noch in der Regellaufzeit liegt (Variante t = 12:00).
+# E1-Kurz: Abfahrtsereignis (Ortsrolle als Freitext) ohne Ankunft bis t, ohne Abschnitt und Fälligkeit
+PREFIX fedevt: <https://ontology.tno.nl/logistics/federated/Event#>
+PREFIX fedloc: <https://ontology.tno.nl/logistics/federated/Location#>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+SELECT ?departure ?cargo ?place ?dep ?arr ?status WHERE {
+  VALUES ?now { "2026-09-19T18:00:00+02:00"^^xsd:dateTime }
+  ?departure a/rdfs:subClassOf* fedevt:Event ; fedevt:involvesCargo ?cargo ;
+             fedevt:involvesLocation ?depLoc ; fedevt:involvesTimestamp ?depStamp .
+  ?depLoc fedloc:locationRole "Place of departure" ; fedloc:involvesPlace ?place .
+  ?depStamp fedevt:involvesTimeClassification "actual" ; fedevt:involvesTimestampDateTime ?depTs .
+  OPTIONAL {
+    ?arrival a/rdfs:subClassOf* fedevt:Event ; fedevt:involvesCargo ?cargo ;
+             fedevt:involvesLocation/fedloc:locationRole "Place of arrival" ;
+             fedevt:involvesTimestamp ?arrStamp .
+    ?arrStamp fedevt:involvesTimeClassification "actual" ; fedevt:involvesTimestampDateTime ?arrTs .
+    FILTER (STRDT(STR(?arrTs), xsd:dateTime) >= STRDT(STR(?depTs), xsd:dateTime)
+            && STRDT(STR(?arrTs), xsd:dateTime) <= ?now
+            && NOT EXISTS {
+                 ?next fedevt:involvesCargo ?cargo ;
+                       fedevt:involvesLocation/fedloc:locationRole "Place of departure" ;
+                       fedevt:involvesTimestamp/fedevt:involvesTimestampDateTime ?nextTs .
+                 FILTER (STRDT(STR(?nextTs), xsd:dateTime) > STRDT(STR(?depTs), xsd:dateTime)
+                         && STRDT(STR(?nextTs), xsd:dateTime) < STRDT(STR(?arrTs), xsd:dateTime)) })
+  }
+  FILTER (STRDT(STR(?depTs), xsd:dateTime) <= ?now && !BOUND(?arrTs))
+  BIND (STRDT(STR(?depTs), xsd:dateTime) AS ?dep)
+  BIND (?arrTs AS ?arr)
+  BIND ("ohne Ankunftsereignis bis t" AS ?status)
+}
+ORDER BY ?departure

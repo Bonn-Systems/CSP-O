@@ -1,0 +1,36 @@
+# L2 (Datenraum-CQ P3): Welche Aussagen beruhen auf Heuristiken oder Modellschätzungen, und auf
+# welchen? Heuristische Methoden (Bedarf je Bedarfsort, regionalisierter Bedarf) und
+# Modellströme (Straße mit NST-Näherung).
+# Ein Modellstrom ist ein Strom, dessen Methode ein cspo:EstimationModel ist, solange die
+# Werteliste der Grundlage offen ist (K3).
+# Dazu aus dem Resilienzmodul: Störungswirkungen, die geschätzt oder als Szenario angenommen sind
+# (cspo:impactBasis), nicht beobachtet. Der zweite Teil von L2 (welche Bewertungen davon abhängen)
+# fehlt noch.
+# Parameter: keine
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+SELECT DISTINCT ?kind ?basis ?statement WHERE {
+  {
+    ?statement prov:wasDerivedFrom ?basis .
+    ?basis cspo:accordingTo ?m .
+    ?m a cspo:EstimationModel .
+    BIND ("Modellstrom" AS ?kind)
+  } UNION {
+    ?statement cspo:assesses ?item ; cspo:accordingTo ?basis .
+    ?basis cspo:isHeuristic true .
+    BIND ("heuristische Bewertungsmethode" AS ?kind)
+  } UNION {
+    ?statement cspo:exposureVia ?dep2 .
+    ?dep2 cspo:accordingTo ?basis .
+    ?basis cspo:isHeuristic true .
+    BIND ("heuristische Abhängigkeitsmethode" AS ?kind)
+  } UNION {
+    ?statement cspo:impactBasis ?basis .
+    FILTER (?basis IN (cspo:EstimatedImpact, cspo:ScenarioImpact))
+    BIND (IF(?basis = cspo:EstimatedImpact, "geschätzte Störungswirkung", "angenommene Störungswirkung") AS ?kind)
+  }
+}
+ORDER BY ?kind ?statement

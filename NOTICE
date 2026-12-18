@@ -1,0 +1,18 @@
+CSP-O 1.0.0
+Copyright (c) 2026 The CSP-O authors (see CITATION.cff)
+
+This release contains material from third parties:
+
+- imports/bfo-2020.owl: Basic Formal Ontology (BFO) 2020, release 2024-01-29, variant
+  "temporalized relations" (https://github.com/BFO-ontology/BFO-2020). Licensed under
+  CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), as stated in the file.
+- imports/iof-import.owl: a module of IOF Core and IOF Supply Chain, release 202603
+  (https://github.com/iofoundry/ontology), extracted with ROBOT from the seed terms in
+  imports/iof-seeds.txt (see build.sh). Licensed under the MIT License,
+  Copyright (c) 2022 Industrial Ontologies Foundry; full text in LICENSES/MIT-IOF.txt.
+
+GS1 CBV, PROV-O, GeoSPARQL, SOSA, SKOS and DCMI terms are referenced by IRI only, not copied.
+
+CSP-O was developed in the project CritSupPort, funded by the German Federal Ministry of Research,
+Technology and Space (BMFTR) under grant number 13N17742 within the security research programme
+"Research for Civil Security".

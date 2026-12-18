@@ -1,0 +1,13 @@
+# Fall 2 zur IOF-Charge (Paper, Diskussion): eine als Rohware verkaufte Charge, deren Teilnahme an
+# einem Herstellungsprozess ausdrücklich ausgeschlossen ist. Erwartet: konsistent. iof:LotRole
+# verlangt nur, dass irgendein Träger an einem iof:ManufacturingProcess teilnimmt; BFO inheres in
+# ist im importierten Modul nicht funktional, also muss es nicht die Charge selbst sein.
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix ex: <https://w3id.org/csp-o/example#> .
+@prefix iof: <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+ex:RawLot a cspo:MaterialLot , [ a owl:Class ; owl:complementOf [ a owl:Restriction ;
+        owl:onProperty obo:BFO_0000056 ; owl:someValuesFrom iof:ManufacturingProcess ] ] ;
+    cspo:lotNumber "RAW-2026-0001" .
+ex:SaleRaw a cspo:TradeTransaction ; cspo:transfersOwnershipOf ex:RawLot .

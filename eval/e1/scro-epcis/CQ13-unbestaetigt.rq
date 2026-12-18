@@ -1,0 +1,51 @@
+# E1, SCRO + EPCIS – CQ13: Welche Abschnitte sind zum Auswertungszeitpunkt t gegenüber der
+# Regellaufzeit ihrer Relation überfällig?
+# Bewertet für den Status „unbestätigt“ (bis t keine Ankunftsmeldung); den Status „verspätet
+# angekommen“ begründet ohne-abfrage.tsv (CQ13-verspaetet).
+# Teilantwort. EPCIS liefert die Datensätze (Abfahrt/Ankunft, Ereignis- und Erfassungszeit), SCRO den
+# Abschnitt und seine Route. Ein Abfahrtsdatensatz gehört zu dem Abschnitt, der am Lesepunkt beginnt
+# (iof:startsAt, K2) und an dem ein Objekt des Datensatzes teilnimmt (K1, K4); bleibt nicht genau ein
+# Abschnitt, bleibt der Datensatz ohne Zuordnung (wie docs/epcis-profile.md, Regeln 2–4). Ankunft
+# entsprechend am Endort (iof:endsAt, K5). Es zählen nur Datensätze, die bis t erfasst waren.
+# Die Regellaufzeit der Route fehlt in beiden Ressourcen (F22): keine Fälligkeit D, kein „überfällig“.
+# Parameter: ?now (t, Teil der Frage). Die Toleranz von I7 entfällt mit der Regellaufzeit.
+# Inferenz: rdfs:subClassOf* für Klassen.
+# E1-Felder: leg lane dep arr
+# E1-Zeigen: departure
+# E1-Fehlt: due, status – keine Regellaufzeit einer Route, daher keine Fälligkeit und kein „überfällig“
+# E1-Obermenge: Ohne Fälligkeit meldet die Abfrage jeden Abschnitt ohne Ankunft, auch einen, der noch in der Regellaufzeit liegt (Variante t = 12:00).
+# E1-Kurz: Abschnitt (SCRO) mit bis t erfasster Abfahrtsmeldung (EPCIS), ohne Ankunft, ohne Fälligkeit
+PREFIX iof:   <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX bfo:   <http://purl.obolibrary.org/obo/>
+PREFIX epcis: <https://ref.gs1.org/epcis/>
+PREFIX cbv:   <https://ref.gs1.org/cbv/>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+SELECT ?leg ?lane ?departure ?dep ?arr ?status WHERE {
+  VALUES ?now { "2026-09-19T18:00:00+02:00"^^xsd:dateTime }
+  ?departure a/rdfs:subClassOf* epcis:ObjectEvent ; epcis:bizStep cbv:BizStep-departing ;
+             epcis:eventTime ?depTs ; epcis:readPoint ?site ;
+             epcis:quantityList/epcis:epcClass|epcis:epcList ?object .
+  ?leg a/rdfs:subClassOf* iof:TransportProcess ; iof:startsAt ?site ; bfo:BFO_0000057 ?object ;   # K4
+       iof:occursAt ?lane ; iof:endsAt ?end .
+  ?lane a/rdfs:subClassOf* iof:ShippingRoute .
+  OPTIONAL { ?departure epcis:recordTime ?depRec }
+  OPTIONAL {
+    ?arrival a/rdfs:subClassOf* epcis:ObjectEvent ; epcis:bizStep cbv:BizStep-arriving ;
+             epcis:eventTime ?arrTs ; epcis:readPoint ?end ;                                       # K5
+             epcis:quantityList/epcis:epcClass|epcis:epcList ?object .
+    OPTIONAL { ?arrival epcis:recordTime ?arrRec }
+    FILTER (STRDT(STR(?arrTs), xsd:dateTime) >= STRDT(STR(?depTs), xsd:dateTime)
+            && STRDT(STR(COALESCE(?arrRec, ?arrTs)), xsd:dateTime) <= ?now)
+  }
+  # genau ein Abschnitt passt zum Datensatz, sonst bleibt er ohne Zuordnung
+  FILTER NOT EXISTS {
+    ?other a/rdfs:subClassOf* iof:TransportProcess ; iof:startsAt ?site ; bfo:BFO_0000057 ?object .
+    FILTER (?other != ?leg)
+  }
+  FILTER (STRDT(STR(COALESCE(?depRec, ?depTs)), xsd:dateTime) <= ?now && !BOUND(?arrTs))
+  BIND (STRDT(STR(?depTs), xsd:dateTime) AS ?dep)
+  BIND (?arrTs AS ?arr)
+  BIND ("ohne Ankunftsmeldung bis t" AS ?status)
+}
+ORDER BY ?leg

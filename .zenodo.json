@@ -1,0 +1,17 @@
+{
+  "title": "CSP-O: An IOF-Aligned Ontology and Validation Suite for Resilience-Oriented Supply Chain Knowledge Graphs",
+  "version": "1.0.0",
+  "upload_type": "software",
+  "description": "CSP-O is a modular OWL 2 DL ontology for resilience-oriented supply chain knowledge graphs, aligned with BFO 2020 and IOF Core and Supply Chain. It links reference patterns, supply networks, aggregated flows and lot-level executions, adds modules for disruptive events, hazards, dependencies, criticality and provenance, and comes with SHACL shapes, SPARQL rules and indicators, competency questions with expected answers, SSSOM mappings, an EPCIS application profile and example data. Ontology, shapes, mappings, queries and data: CC BY 4.0; code: MIT.",
+  "license": "cc-by-4.0",
+  "keywords": ["ontology", "supply chain", "resilience", "BFO", "IOF", "SHACL", "knowledge graph"],
+  "creators": [
+    {"name": "Redlich, Jan Christian", "affiliation": "Bonn Systems GmbH", "orcid": "0000-0002-3935-4119"},
+    {"name": "Thodeme, Tuhin", "affiliation": "Bonn Systems GmbH", "orcid": "0009-0003-6733-9631"},
+    {"name": "Kloke, Peter", "affiliation": "Bonn Systems GmbH", "orcid": "0009-0001-6570-6958"},
+    {"name": "Schneider, Marlena", "affiliation": "TH Köln"},
+    {"name": "Fekete, Alexander", "affiliation": "TH Köln"},
+    {"name": "Bosse, Sebastian", "affiliation": "Fraunhofer HHI"}
+  ],
+  "notes": "Developed in the project CritSupPort, funded by the German Federal Ministry of Research, Technology and Space (BMFTR) under grant number 13N17742 within the security research programme Research for Civil Security."
+}

@@ -1,0 +1,29 @@
+# Gültige Testdaten zum Herkunftsmodul: müssen alle Shapes erfüllen (tools/check_shapes.py).
+# Personen und Werte sind fiktiv.
+
+@prefix ex:   <https://w3id.org/csp-o/test#> .
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix iof:  <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+ex:SrcWarehouse a cspo:DataSource ; rdfs:label "Warehouse von csp-ds (Beispiel)"@de ; cspo:hasSovereignty cspo:OpenReplicable .
+ex:Warehouse a prov:Entity ; rdfs:label "Warehouse-Datei (Beispiel)"@de .
+
+ex:ExportRun a cspo:LossyTransformation ; rdfs:label "export/export_case.py --case hamburg" ;
+    prov:used ex:Warehouse ; cspo:lossKind cspo:Truncation ;
+    prov:startedAtTime "2026-11-01T10:00:00Z"^^xsd:dateTime .
+
+ex:RuleNodeRoles a cspo:DerivationRule ; rdfs:label "Knotenrollen aus Strömen"@de ; cspo:ruleFile "rules/node-roles.rq" .
+ex:RuleRun1 a cspo:DeductiveInference ; rdfs:label "rules/node-roles.rq" ; rdfs:comment "csp-o 29e763d" ;
+    prov:wasInformedBy ex:ExportRun ; prov:startedAtTime "2026-11-01T10:05:00Z"^^xsd:dateTime .
+
+ex:PersonA a iof:Person ; rdfs:label "Person A (fiktiv)"@de .
+ex:Fix1 a cspo:ManualCorrection ; prov:wasAssociatedWith ex:PersonA ;
+    prov:startedAtTime "2026-11-02T09:00:00Z"^^xsd:dateTime ;
+    cspo:reasonCode "source-error" ; cspo:reasonText "Tonnen in der Quelle um den Faktor 1000 zu hoch (Beispiel)." .
+
+ex:Value1 cspo:valueProvenance "corrected" ; cspo:correction ex:Fix1 ; cspo:evidenceClass "attested" ;
+    cspo:fromSource ex:SrcWarehouse .
+ex:Value2 cspo:valueProvenance "source" ; cspo:evidenceClass "replayable" ; cspo:fromSource ex:SrcWarehouse .

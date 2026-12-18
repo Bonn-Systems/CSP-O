@@ -1,0 +1,64 @@
+# X8 ★ (Brücken-CQ zwischen Ausführungs- und Stromebene): Welche Ströme laufen über ein betroffenes
+# Terminal oder eine betroffene Relation, und welche Orte und Regionen erhalten sie?
+#
+# Betroffen ist ein Knoten oder eine Relation mit einer cspo:DisruptionImpact. Ein Strom zählt,
+# wenn sich sein Gültigkeitszeitraum mit dem der Wirkung überschneidet (offenes Ende = andauernd).
+# Er läuft über das Element:
+#   "über die Relation": Der Strom nennt die Relation (cspo:viaLane).
+#   "am Knoten":         Der Strom beginnt oder endet am Knoten.
+#   "am Ort" (möglich):  Der Knoten stellt eine Anlage dar, etwa ein Terminal. Der Strom beginnt
+#                        oder endet an einem Knoten für den Ort, in dem die Anlage liegt
+#                        (cspo:locatedIn), etwa ein Hafenstrom der Statistik.
+#   "zwischen den Orten" (möglich): Die Relation verbindet zwei Anlagen. Der Strom führt mit
+#                        demselben Verkehrsträger von einem Ort, in dem die erste liegt, zu einem
+#                        Ort, in dem die zweite liegt (cspo:locatedIn*), etwa ein Schienenstrom
+#                        der Statistik zwischen zwei Regionen.
+# Die beiden möglichen Fälle sind Kandidaten: Die Statistik sagt nicht, über welches Terminal
+# oder welche Strecke ein Strom läuft.
+# Ziel: der Ort, den der Zielknoten darstellt, bei einer Anlage der Ort, in dem sie liegt (leer,
+# wenn er fehlt). Die Menge steht mit Einheit und Zeitbezug da (?per).
+# Parameter: keine
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+SELECT ?event ?element ?link ?flow ?origin ?destination ?mode ?quantity ?unit ?per WHERE {
+  {
+    SELECT ?event ?element ?iFrom ?iUntil WHERE {
+      ?impact cspo:impactOf ?event ; cspo:impactOn ?element ; cspo:validFrom ?iFrom .
+      OPTIONAL { ?impact cspo:validUntil ?iUntil }
+    }
+  }
+  {
+    ?flow cspo:viaLane ?element .
+    BIND ("über die Relation" AS ?link)
+  } UNION {
+    ?flow cspo:fromNode|cspo:toNode ?element .
+    BIND ("am Knoten" AS ?link)
+  } UNION {
+    ?element cspo:representsFacility ?facility .
+    ?facility cspo:locatedIn ?place .
+    ?placeNode cspo:representsArea ?place .
+    ?flow cspo:fromNode|cspo:toNode ?placeNode .
+    BIND ("am Ort" AS ?link)
+  } UNION {
+    ?element a cspo:Lane ; cspo:fromNode ?a ; cspo:toNode ?b ; cspo:hasTransportMode ?laneMode .
+    ?a cspo:representsFacility ?fa .
+    ?b cspo:representsFacility ?fb .
+    ?flow cspo:fromNode ?on ; cspo:toNode ?dn ; cspo:flowMode ?laneMode .
+    ?on cspo:representsArea ?o .
+    ?dn cspo:representsArea ?d .
+    ?fa cspo:locatedIn+ ?o .
+    ?fb cspo:locatedIn+ ?d .
+    BIND ("zwischen den Orten" AS ?link)
+  }
+  FILTER NOT EXISTS { ?flow a cspo:Lane }   # auch Relationen haben Anfangs- und Endknoten
+  ?flow cspo:fromNode ?fromNode ; cspo:toNode ?toNode ; cspo:validFrom ?fFrom .
+  OPTIONAL { ?flow cspo:validUntil ?fUntil }
+  FILTER ((!BOUND(?iUntil) || ?fFrom < ?iUntil) && (!BOUND(?fUntil) || ?iFrom < ?fUntil))
+  OPTIONAL { { ?fromNode cspo:representsArea ?origin } UNION { ?fromNode cspo:representsFacility ?of . ?of cspo:locatedIn ?origin } }
+  OPTIONAL { { ?toNode cspo:representsArea ?destination } UNION { ?toNode cspo:representsFacility ?df . ?df cspo:locatedIn ?destination } }
+  OPTIONAL { ?flow cspo:flowMode ?flowMode }
+  OPTIONAL { ?flow cspo:viaLane/cspo:hasTransportMode ?viaMode }
+  BIND (COALESCE(?flowMode, ?viaMode) AS ?mode)
+  OPTIONAL { ?flow cspo:flowRate ?q . ?q cspo:numericValue ?quantity ; cspo:hasUnit ?unit . OPTIONAL { ?q cspo:perPeriod ?per } }
+}
+ORDER BY ?event ?link ?flow

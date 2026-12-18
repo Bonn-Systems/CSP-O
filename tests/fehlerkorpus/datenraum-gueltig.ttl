@@ -1,0 +1,517 @@
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix ex: <urn:example:> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+@prefix iof: <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/csp-o/data/case-hamburg> a owl:Ontology ;
+    owl:imports <https://w3id.org/csp-o/assessment> .
+
+ex:corr-a10a-300431 a cspo:CodeCorrespondence ;
+    cspo:accordingTo ex:xwalk-atc-hs ;
+    cspo:confidence 0.5 ;
+    cspo:fromCode ex:atc-a10a ;
+    cspo:toCode ex:hs-300431 .
+
+ex:crit-cpa20 a cspo:CriticalityAssessment ;
+    prov:wasGeneratedBy ex:scoring-run ;
+    cspo:accordingTo ex:scoring ;
+    cspo:assesses ex:cpa-20 ;
+    cspo:forRegion ex:de ;
+    cspo:hasIndicatorValue ex:crit-cpa20-cas .
+
+ex:dep-demand-klinikum-a-a10a a cspo:Dependency ;
+    cspo:accordingTo ex:method-site-demand ;
+    cspo:dependee ex:atc-a10a ;
+    cspo:dependent ex:klinikum-a ;
+    cspo:fromSource ex:src-kba-ve7 ;
+    cspo:hasDependencyType cspo:DemandDependency ;
+    cspo:nonDeferrable true .
+
+ex:dep-import-21-cn a cspo:Dependency ;
+    cspo:accordingTo ex:method-imports ;
+    cspo:dependee ex:cn ;
+    cspo:dependent ex:cpa-21 ;
+    cspo:forRegion ex:de ;
+    cspo:fromSource ex:src-comtrade ;
+    cspo:hasDependencyType cspo:ImportOriginDependency ;
+    cspo:share 0.3 .
+
+ex:dep-input-21-20 a cspo:Dependency ;
+    cspo:accordingTo ex:method-io ;
+    cspo:dependee ex:cpa-20 ;
+    cspo:dependent ex:cpa-21 ;
+    cspo:forRegion ex:de ;
+    cspo:fromSource ex:src-io ;
+    cspo:hasDependencyType cspo:InputDependency ;
+    cspo:inputCoefficient 0.12 ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:flood-2021 a cspo:DisasterEvent ;
+    rdfs:label "Flood 2021 (Germany)"@en ;
+    cspo:damageUSD 40000000000.0 ;
+    cspo:eventEnd "2021-07-21T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:eventOccursIn ex:de ;
+    cspo:eventStart "2021-07-12T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:fatalities 180 ;
+    cspo:hasEventType ex:emdat-flood .
+
+ex:flow-road-be-de600-2024 a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:method-road ;
+    cspo:belongsToNetwork ex:net-hamburg-2024 ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:flow-road-be-de600-2024/rate> ;
+    cspo:fromNode <urn:example:be-unknown/node> ;
+    cspo:fromSource ex:src-kba-ve7 ;
+    cspo:hasFlowRelation cspo:Inbound ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:de600/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:flow-road-de600-dea23-2024 a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:method-road ;
+    cspo:belongsToNetwork ex:net-hamburg-2024 ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:flow-road-de600-dea23-2024/rate> ;
+    cspo:fromNode <urn:example:de600/node> ;
+    cspo:fromSource ex:src-kba-ve7 ;
+    cspo:hasFlowRelation cspo:Domestic ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:dea23/node> ;
+    cspo:transportPerformance <urn:example:flow-road-de600-dea23-2024/tkm> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:flow-road-de600-klinikum-a-2024 a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:method-road-model ;
+    cspo:belongsToNetwork ex:net-hamburg-2024 ;
+    cspo:flowBasis cspo:EstimatedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:flow-road-de600-klinikum-a-2024/rate> ;
+    cspo:fromNode <urn:example:de600/node> ;
+    cspo:fromSource ex:src-model ;
+    cspo:hasFlowRelation cspo:Domestic ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity ex:atc-a10a ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:klinikum-a/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:flow-sea-cnsha-deham-2024 a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:method-sea ;
+    cspo:belongsToNetwork ex:net-hamburg-2024 ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Maritime ;
+    cspo:flowRate <urn:example:flow-sea-cnsha-deham-2024/rate> ;
+    cspo:fromNode <urn:example:cnsha/node> ;
+    cspo:fromSource ex:src-destatis-46331 ;
+    cspo:hasFlowRelation cspo:Inbound ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity ex:nst-gt04 ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:deham/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:hazard-cn a cspo:HazardSituation ;
+    rdfs:label "Gefährdungslage China 2024"@de ;
+    cspo:hazardIn ex:cn .
+
+ex:listing-a10a a cspo:CriticalityListing ;
+    cspo:accordingTo ex:list-ema ;
+    cspo:hasCriticalityClass cspo:CriticalClass ;
+    cspo:lists ex:atc-a10a ;
+    cspo:nonDeferrable true .
+
+ex:nis2 a cspo:LegalText ;
+    rdfs:label "Directive (EU) 2022/2555 (NIS 2)"@en .
+
+ex:obs-debrv-2024 a cspo:Observation ;
+    sosa:hasFeatureOfInterest ex:debrv ;
+    sosa:hasResult <urn:example:obs-debrv-2024/result> ;
+    sosa:observedProperty cspo:PortThroughput ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:obs-pegel-koeln-1 a cspo:Observation ;
+    sosa:hasFeatureOfInterest ex:pegel-koeln ;
+    sosa:hasResult <urn:example:obs-pegel-koeln-1/result> ;
+    sosa:observedProperty cspo:WaterLevel ;
+    sosa:resultTime "2026-06-10T14:00:00+00:00"^^xsd:dateTime .
+
+ex:operator-status a cspo:StatusAssertion ;
+    cspo:hasStatusType cspo:InfrastructureOperator ;
+    cspo:statusOf ex:operator1 ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:refinery a cspo:IndustrialFacility ;
+    rdfs:label "Raffinerie X"@de ;
+    cspo:locatedIn ex:de600 .
+
+ex:req-a10a a cspo:AvailabilityRequirement ;
+    cspo:accordingTo ex:regime-ema ;
+    cspo:hasIndicatorValue ex:req-a10a-level ;
+    cspo:isModelAssumption false ;
+    cspo:requirementFor ex:atc-a10a .
+
+ex:risk-cn a cspo:RiskAssessment ;
+    prov:wasGeneratedBy ex:risk-run ;
+    cspo:accordingTo ex:risk-method ;
+    cspo:assesses ex:cn ;
+    cspo:eventWindowStart 2015 ;
+    cspo:hasIndicatorValue ex:risk-cn-conflicts,
+        ex:risk-cn-score .
+
+ex:risk-cpa21 a cspo:RiskAssessment ;
+    prov:wasGeneratedBy ex:risk-run ;
+    cspo:accordingTo ex:risk-method ;
+    cspo:assesses ex:cpa-21 ;
+    cspo:considersCriticality ex:crit-a10a ;
+    cspo:forRegion ex:de ;
+    cspo:hasIndicatorValue ex:risk-cpa21-wor .
+
+ex:src-xwalk a cspo:DataSource ;
+    rdfs:label "Umsteigeschlüssel ATC ↔ HS" ;
+    cspo:hasSovereignty cspo:EUSovereign .
+
+ex:be a cspo:Country ;
+    rdfs:label "Belgien"@de ;
+    cspo:isoCountryCode "BE" .
+
+ex:be-unknown a cspo:UnspecifiedPlace ;
+    rdfs:label "Region unbekannt in BE"@de ;
+    cspo:locatedIn ex:be .
+
+ex:cnsha a cspo:PortLocation ;
+    rdfs:label "Shanghai"@en ;
+    cspo:locatedIn ex:cn ;
+    cspo:unlocode "CNSHA" .
+
+ex:crit-a10a a cspo:CriticalityAssessment ;
+    prov:wasGeneratedBy ex:scoring-run ;
+    cspo:accordingTo ex:scoring ;
+    cspo:assesses ex:atc-a10a ;
+    cspo:forRegion ex:de ;
+    cspo:hasIndicatorValue ex:crit-a10a-di,
+        ex:crit-a10a-hhi,
+        ex:crit-a10a-imp,
+        ex:crit-a10a-sub .
+
+ex:crit-a10a-di a cspo:IndicatorValue ;
+    cspo:hasUnit cspo:One ;
+    cspo:numericValue 0.9 ;
+    cspo:ofIndicator cspo:DemandIntensity .
+
+ex:crit-a10a-hhi a cspo:IndicatorValue ;
+    cspo:numericValue 0.4 ;
+    cspo:ofIndicator cspo:SourceConcentration .
+
+ex:crit-a10a-imp a cspo:IndicatorValue ;
+    cspo:numericValue 0.55 ;
+    cspo:ofIndicator cspo:ImportDependencyDimension .
+
+ex:crit-a10a-sub a cspo:IndicatorValue ;
+    cspo:numericValue 0.15 ;
+    cspo:ofIndicator cspo:Substitutability .
+
+ex:crit-cpa20-cas a cspo:IndicatorValue ;
+    cspo:numericValue 1.8 ;
+    cspo:ofIndicator cspo:CascadeRelevance .
+
+ex:debrv a cspo:PortLocation ;
+    rdfs:label "Bremerhaven"@de ;
+    cspo:locatedIn ex:de ;
+    cspo:unlocode "DEBRV" .
+
+ex:emdat-flood a cspo:EventType ;
+    skos:prefLabel "Flood"@en ;
+    cspo:code "nat-hyd-flo" ;
+    cspo:inScheme cspo:EMDATTypes .
+
+<urn:example:flow-road-be-de600-2024/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 400.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:flow-road-de600-dea23-2024/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 8000.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:flow-road-de600-dea23-2024/tkm> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:TonneKilometre ;
+    cspo:numericValue 3400000.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:flow-road-de600-klinikum-a-2024/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 2.5 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:flow-sea-cnsha-deham-2024/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 123456.0 ;
+    cspo:perPeriod cspo:Year .
+
+ex:gauge-st-pauli a cspo:GaugingStation ;
+    rdfs:label "Hamburg St. Pauli"@de ;
+    cspo:locatedIn ex:de600 ;
+    cspo:onWaterBody ex:elbe ;
+    cspo:recordIdentifier "csp:asset/pegel/st-pauli" ;
+    cspo:riverKm 623.1 .
+
+ex:hs-300431 a cspo:Commodity ;
+    skos:prefLabel "Insulin, dosiert"@de ;
+    cspo:code "300431" ;
+    cspo:inScheme cspo:HS .
+
+ex:list-ema a cspo:CriticalProductList ;
+    rdfs:label "EMA/HMA Union List of Critical Medicines" ;
+    cspo:fromSource ex:src-ema-list .
+
+ex:method-imports a cspo:DependencyMethod ;
+    rdfs:label "Import shares by origin (Comtrade)" ;
+    cspo:isHeuristic false .
+
+ex:method-io a cspo:DependencyMethod ;
+    rdfs:label "Leontief direct coefficients" ;
+    cspo:isHeuristic false .
+
+ex:method-road-model a cspo:EstimationModel ;
+    rdfs:label "Straßen-NST-Näherung" ;
+    cspo:documentedIn ex:src-model ;
+    cspo:weightBasis cspo:GoodsWeight .
+
+ex:method-sea a cspo:StatisticalSurvey ;
+    rdfs:label "Seeverkehrsstatistik (EVAS 46331)" ;
+    cspo:documentedIn ex:src-destatis-46331 ;
+    cspo:weightBasis cspo:GrossWeightInclContainer .
+
+ex:method-site-demand a cspo:DependencyMethod ;
+    rdfs:label "Every clinical demand site demands the critical product list" ;
+    cspo:isHeuristic true .
+
+ex:nst-gt04 a cspo:Commodity ;
+    skos:prefLabel "Nahrungs- und Genussmittel"@de ;
+    cspo:code "GT04" ;
+    cspo:inScheme cspo:NST2007 .
+
+<urn:example:obs-debrv-2024/result> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 200000.0 .
+
+<urn:example:obs-pegel-koeln-1/result> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Centimetre ;
+    cspo:numericValue 312.0 .
+
+ex:obs-st-pauli a cspo:Observation ;
+    sosa:hasFeatureOfInterest ex:state-st-pauli ;
+    sosa:hasResult <urn:example:obs-st-pauli/result> ;
+    sosa:observedProperty cspo:WaterLevel ;
+    sosa:resultTime "2024-08-15T06:00:00+00:00"^^xsd:dateTime .
+
+<urn:example:obs-st-pauli/result> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Centimetre ;
+    cspo:numericValue 480.0 .
+
+ex:operator1 a iof:Organization ;
+    rdfs:label "Example Port Operator AG" ;
+    cspo:lei "529900T8BM49AURSDO55" ;
+    cspo:operates ex:terminal1 .
+
+ex:pegel-koeln a cspo:GaugingStation ;
+    rdfs:label "KÖLN"@de ;
+    cspo:locatedIn ex:dea23 .
+
+ex:regime-ema a cspo:Regime ;
+    rdfs:label "EMA-Union-List-Empfehlung" ;
+    cspo:fromSource ex:src-thresholds .
+
+ex:req-a10a-level a cspo:IndicatorValue ;
+    cspo:hasUnit cspo:MonthUnit ;
+    cspo:numericValue 2.0 ;
+    cspo:ofIndicator cspo:MinimumStockCoverage .
+
+ex:risk-cn-conflicts a cspo:IndicatorValue ;
+    cspo:numericValue 40.0 ;
+    cspo:ofIndicator cspo:ConflictEventCount .
+
+ex:risk-cn-score a cspo:IndicatorValue ;
+    cspo:numericValue 0.62 ;
+    cspo:ofIndicator cspo:EventRiskScore .
+
+ex:risk-cpa21-wor a cspo:IndicatorValue ;
+    cspo:numericValue 0.19 ;
+    cspo:ofIndicator cspo:WeightedOriginRisk .
+
+ex:src-comtrade a cspo:DataSource ;
+    rdfs:label "UN Comtrade" ;
+    cspo:hasSovereignty cspo:OpenReplicable .
+
+ex:src-ema-list a cspo:DataSource ;
+    rdfs:label "EMA/HMA Union List of Critical Medicines" ;
+    cspo:hasSovereignty cspo:EUSovereign .
+
+ex:src-io a cspo:DataSource ;
+    rdfs:label "Eurostat naio_10_cp1700 (Input-Output DE)" ;
+    cspo:hasSovereignty cspo:EUSovereign .
+
+ex:src-thresholds a cspo:DataSource ;
+    rdfs:label "Mindestverfügbarkeit nach ALBVVG, EMA Union List und Verbrauchs-Perzentil" ;
+    cspo:hasSovereignty cspo:EUSovereign .
+
+ex:state-st-pauli a cspo:NodeStateRecord ;
+    cspo:evidencedBy ex:obs-st-pauli ;
+    cspo:hasNodeStatus cspo:NormalWater ;
+    cspo:stateOf ex:gauge-st-pauli ;
+    cspo:validFrom "2024-08-15T06:00:00+00:00"^^xsd:dateTime .
+
+ex:terminal1 a cspo:Terminal ;
+    rdfs:label "Example Terminal"@de ;
+    cspo:locatedIn ex:deham .
+
+ex:xwalk-atc-hs a cspo:CorrespondenceTable ;
+    rdfs:label "ATC ↔ HS6 heuristic (chapter 30)" ;
+    cspo:isHeuristic true .
+
+<urn:example:be-unknown/node> a cspo:Node ;
+    rdfs:label "Region unbekannt in BE"@de ;
+    cspo:representsArea ex:be-unknown .
+
+<urn:example:cnsha/node> a cspo:Node ;
+    rdfs:label "Shanghai"@en ;
+    cspo:representsArea ex:cnsha .
+
+ex:cpa-20 a cspo:Commodity ;
+    skos:prefLabel "Chemische Erzeugnisse"@de ;
+    cspo:code "20" ;
+    cspo:inScheme cspo:CPA21 .
+
+ex:de6 a cspo:AdministrativeRegion ;
+    rdfs:label "Hamburg (NUTS 1)"@de ;
+    cspo:locatedIn ex:de ;
+    cspo:nutsCode "DE6" ;
+    cspo:nutsLevel 1 .
+
+ex:dea23 a cspo:AdministrativeRegion ;
+    rdfs:label "Köln, Kreisfreie Stadt"@de ;
+    cspo:locatedIn ex:de ;
+    cspo:nutsCode "DEA23" ;
+    cspo:nutsLevel 3 .
+
+<urn:example:dea23/node> a cspo:Node ;
+    rdfs:label "Köln, Kreisfreie Stadt"@de ;
+    cspo:representsArea ex:dea23 .
+
+ex:deham a cspo:PortLocation ;
+    rdfs:label "Hamburg"@de ;
+    cspo:locatedIn ex:de600 ;
+    cspo:onWaterBody ex:elbe ;
+    cspo:unlocode "DEHAM" .
+
+<urn:example:deham/node> a cspo:Node ;
+    rdfs:label "Hamburg"@de ;
+    cspo:representsArea ex:deham .
+
+ex:elbe a cspo:WaterBody ;
+    rdfs:label "Elbe"@de .
+
+ex:method-road a cspo:StatisticalSurvey ;
+    rdfs:label "KBA Verkehrsverflechtung VE 7" ;
+    cspo:documentedIn ex:src-kba-ve7 ;
+    cspo:weightBasis cspo:GoodsWeight .
+
+ex:risk-method a cspo:AssessmentMethod ;
+    rdfs:label "Ereignisrisiko je Land" .
+
+ex:risk-run a cspo:Derivation ;
+    rdfs:label "Ereignisrisiko je Land" .
+
+ex:scoring a cspo:AssessmentMethod ;
+    rdfs:label "Kritikalitäts-Scoring" .
+
+ex:scoring-run a cspo:Derivation ;
+    rdfs:label "Kritikalitäts-Scoring" .
+
+ex:src-destatis-46331 a cspo:DataSource ;
+    rdfs:label "Destatis Open Data 46331 (Seeverkehr)" ;
+    dcterms:license <https://www.govdata.de/dl-de/by-2-0> ;
+    cspo:hasSovereignty cspo:EUSovereign .
+
+ex:src-model a cspo:DataSource ;
+    rdfs:label "Straßen-Näherung (ETISplus)" ;
+    cspo:hasSovereignty cspo:EUSovereign .
+
+ex:klinikum-a a cspo:Hospital ;
+    rdfs:label "Klinikum A"@de ;
+    geo:hasGeometry [ a geo:Geometry ;
+            geo:asWKT "POINT(10.0 53.6)"^^geo:wktLiteral ] ;
+    cspo:locatedIn ex:de600 .
+
+<urn:example:klinikum-a/node> a cspo:Node ;
+    rdfs:label "Klinikum A"@de ;
+    cspo:representsFacility ex:klinikum-a .
+
+ex:cpa-21 a cspo:Commodity ;
+    skos:prefLabel "Pharmazeutische Erzeugnisse"@de ;
+    cspo:code "21" ;
+    cspo:inScheme cspo:CPA21 .
+
+ex:cn a cspo:Country ;
+    rdfs:label "China"@de ;
+    cspo:isoCountryCode "CN" .
+
+<urn:example:de600/node> a cspo:Node ;
+    rdfs:label "Hamburg"@de ;
+    cspo:representsArea ex:de600 .
+
+ex:net-hamburg-2024 a cspo:ObservedNetwork ;
+    rdfs:label "Versorgungsnetz Hamburg 2024"@de ;
+    cspo:focusRegion ex:de6 ;
+    cspo:includesNode <urn:example:be-unknown/node>,
+        <urn:example:cnsha/node>,
+        <urn:example:de600/node>,
+        <urn:example:dea23/node>,
+        <urn:example:deham/node>,
+        <urn:example:klinikum-a/node> .
+
+ex:src-kba-ve7 a cspo:DataSource ;
+    rdfs:label "KBA PUF VE 7" ;
+    dcterms:license <https://www.govdata.de/dl-de/by-2-0> ;
+    cspo:hasSovereignty cspo:EUSovereign .
+
+ex:de600 a cspo:AdministrativeRegion ;
+    rdfs:label "Hamburg"@de ;
+    cspo:locatedIn ex:de6 ;
+    cspo:nutsCode "DE600" ;
+    cspo:nutsLevel 3 .
+
+ex:atc-a10a a cspo:Commodity ;
+    skos:prefLabel "Insuline und Analoga"@de ;
+    cspo:code "A10A" ;
+    cspo:inScheme cspo:ATC .
+
+ex:de a cspo:Country ;
+    rdfs:label "Deutschland"@de ;
+    cspo:isoCountryCode "DE" .
+

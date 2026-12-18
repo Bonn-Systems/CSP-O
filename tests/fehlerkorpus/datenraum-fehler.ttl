@@ -1,0 +1,2352 @@
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix ex: <urn:example:> .
+@prefix iof: <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/csp-o/data/case-hamburg> a owl:Ontology ;
+    owl:imports <https://w3id.org/csp-o/assessment> .
+
+ex:bad-actor-no-label a iof:Agent .
+
+ex:bad-actor-seat-not-place a iof:Organization ;
+    rdfs:label "Firma" ;
+    cspo:registeredIn ex:ok-cat .
+
+ex:bad-actor-two-seats a iof:Organization ;
+    rdfs:label "Firma" ;
+    cspo:registeredIn ex:ok-de600,
+        ex:ok-dea23 .
+
+ex:bad-airport-lang-code a cspo:AirportLocation ;
+    rdfs:label "X" ;
+    cspo:iataCode "HAM"@de ;
+    cspo:locatedIn ex:ok-de .
+
+ex:bad-airport-long-code a cspo:AirportLocation ;
+    rdfs:label "X" ;
+    cspo:iataCode "HAMB" ;
+    cspo:locatedIn ex:ok-de .
+
+ex:bad-airport-two-codes a cspo:AirportLocation ;
+    rdfs:label "X" ;
+    cspo:iataCode "BRE",
+        "HAM" ;
+    cspo:locatedIn ex:ok-de .
+
+ex:bad-amethod-no-label a cspo:AssessmentMethod .
+
+ex:bad-ass-duplicate-indicator a cspo:CriticalityAssessment ;
+    prov:wasGeneratedBy ex:ok-run ;
+    cspo:accordingTo ex:ok-amethod ;
+    cspo:assesses ex:ok-cat ;
+    cspo:hasIndicatorValue ex:ok-iv,
+        ex:ok-iv3 .
+
+ex:bad-ass-literal-item a cspo:CriticalityAssessment ;
+    prov:wasGeneratedBy ex:ok-run ;
+    cspo:accordingTo ex:ok-amethod ;
+    cspo:assesses "Insulin" ;
+    cspo:hasIndicatorValue ex:ok-iv .
+
+ex:bad-ass-literal-provenance a cspo:CriticalityAssessment ;
+    prov:wasGeneratedBy "SQL" ;
+    cspo:accordingTo ex:ok-amethod ;
+    cspo:assesses ex:ok-cat ;
+    cspo:hasIndicatorValue ex:ok-iv .
+
+ex:bad-ass-method-not-method a cspo:CriticalityAssessment ;
+    prov:wasGeneratedBy ex:ok-run ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:assesses ex:ok-cat ;
+    cspo:hasIndicatorValue ex:ok-iv .
+
+ex:bad-ass-no-item a cspo:CriticalityAssessment ;
+    prov:wasGeneratedBy ex:ok-run ;
+    cspo:accordingTo ex:ok-amethod ;
+    cspo:hasIndicatorValue ex:ok-iv .
+
+ex:bad-ass-no-method a cspo:CriticalityAssessment ;
+    prov:wasGeneratedBy ex:ok-run ;
+    cspo:assesses ex:ok-cat ;
+    cspo:hasIndicatorValue ex:ok-iv .
+
+ex:bad-ass-no-provenance a cspo:CriticalityAssessment ;
+    cspo:accordingTo ex:ok-amethod ;
+    cspo:assesses ex:ok-cat ;
+    cspo:hasIndicatorValue ex:ok-iv .
+
+ex:bad-ass-no-values a cspo:CriticalityAssessment ;
+    prov:wasGeneratedBy ex:ok-run ;
+    cspo:accordingTo ex:ok-amethod ;
+    cspo:assesses ex:ok-cat .
+
+ex:bad-ass-region-not-place a cspo:CriticalityAssessment ;
+    prov:wasGeneratedBy ex:ok-run ;
+    cspo:accordingTo ex:ok-amethod ;
+    cspo:assesses ex:ok-cat ;
+    cspo:forRegion ex:ok-station ;
+    cspo:hasIndicatorValue ex:ok-iv .
+
+ex:bad-ass-two-items a cspo:CriticalityAssessment ;
+    prov:wasGeneratedBy ex:ok-run ;
+    cspo:accordingTo ex:ok-amethod ;
+    cspo:assesses ex:ok-cat,
+        ex:ok-cat2 ;
+    cspo:hasIndicatorValue ex:ok-iv .
+
+ex:bad-ass-two-methods a cspo:CriticalityAssessment ;
+    prov:wasGeneratedBy ex:ok-run ;
+    cspo:accordingTo ex:ok-amethod,
+        ex:ok-amethod2 ;
+    cspo:assesses ex:ok-cat ;
+    cspo:hasIndicatorValue ex:ok-iv .
+
+ex:bad-ass-two-periods a cspo:CriticalityAssessment ;
+    prov:wasGeneratedBy ex:ok-run ;
+    cspo:accordingTo ex:ok-amethod ;
+    cspo:assesses ex:ok-cat ;
+    cspo:hasIndicatorValue ex:ok-iv ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2024-07-01T00:00:00+00:00"^^xsd:dateTime,
+        "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-ass-two-regions a cspo:CriticalityAssessment ;
+    prov:wasGeneratedBy ex:ok-run ;
+    cspo:accordingTo ex:ok-amethod ;
+    cspo:assesses ex:ok-cat ;
+    cspo:forRegion ex:ok-cn,
+        ex:ok-de ;
+    cspo:hasIndicatorValue ex:ok-iv .
+
+ex:bad-ass-value-not-value a cspo:CriticalityAssessment ;
+    prov:wasGeneratedBy ex:ok-run ;
+    cspo:accordingTo ex:ok-amethod ;
+    cspo:assesses ex:ok-cat ;
+    cspo:hasIndicatorValue ex:ok-cat .
+
+ex:bad-code-no-notation a cspo:Commodity ;
+    cspo:inScheme cspo:NST2007 .
+
+ex:bad-code-no-scheme a cspo:EventType ;
+    cspo:code "x" .
+
+ex:bad-code-scheme-not-scheme a cspo:Commodity ;
+    cspo:code "GT04" ;
+    cspo:inScheme ex:ok-src .
+
+ex:bad-code-two-notations a cspo:Commodity ;
+    cspo:code "GT04",
+        "GT05" ;
+    cspo:inScheme cspo:NST2007 .
+
+ex:bad-code-two-schemes a cspo:Commodity ;
+    cspo:code "GT04" ;
+    cspo:inScheme cspo:CPA21,
+        cspo:NST2007 .
+
+ex:bad-corr-confidence-above-1 a cspo:CodeCorrespondence ;
+    cspo:accordingTo ex:ok-xwalk ;
+    cspo:confidence 1.5 ;
+    cspo:fromCode ex:ok-cat ;
+    cspo:toCode ex:ok-cat-cpa .
+
+ex:bad-corr-decimal-confidence a cspo:CodeCorrespondence ;
+    cspo:accordingTo ex:ok-xwalk ;
+    cspo:confidence 0.5 ;
+    cspo:fromCode ex:ok-cat ;
+    cspo:toCode ex:ok-cat-cpa .
+
+ex:bad-corr-from-not-code a cspo:CodeCorrespondence ;
+    cspo:accordingTo ex:ok-xwalk ;
+    cspo:confidence 0.5 ;
+    cspo:fromCode ex:ok-etype ;
+    cspo:toCode ex:ok-cat-cpa .
+
+ex:bad-corr-negative-confidence a cspo:CodeCorrespondence ;
+    cspo:accordingTo ex:ok-xwalk ;
+    cspo:confidence -0.5 ;
+    cspo:fromCode ex:ok-cat ;
+    cspo:toCode ex:ok-cat-cpa .
+
+ex:bad-corr-no-confidence a cspo:CodeCorrespondence ;
+    cspo:accordingTo ex:ok-xwalk ;
+    cspo:fromCode ex:ok-cat ;
+    cspo:toCode ex:ok-cat-cpa .
+
+ex:bad-corr-no-from a cspo:CodeCorrespondence ;
+    cspo:accordingTo ex:ok-xwalk ;
+    cspo:confidence 0.5 ;
+    cspo:toCode ex:ok-cat-cpa .
+
+ex:bad-corr-no-table a cspo:CodeCorrespondence ;
+    cspo:confidence 0.5 ;
+    cspo:fromCode ex:ok-cat ;
+    cspo:toCode ex:ok-cat-cpa .
+
+ex:bad-corr-no-to a cspo:CodeCorrespondence ;
+    cspo:accordingTo ex:ok-xwalk ;
+    cspo:confidence 0.5 ;
+    cspo:fromCode ex:ok-cat .
+
+ex:bad-corr-same-scheme a cspo:CodeCorrespondence ;
+    cspo:accordingTo ex:ok-xwalk ;
+    cspo:confidence 0.5 ;
+    cspo:fromCode ex:ok-cat ;
+    cspo:toCode ex:ok-cat2 .
+
+ex:bad-corr-table-not-table a cspo:CodeCorrespondence ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:confidence 0.5 ;
+    cspo:fromCode ex:ok-cat ;
+    cspo:toCode ex:ok-cat-cpa .
+
+ex:bad-corr-to-not-code a cspo:CodeCorrespondence ;
+    cspo:accordingTo ex:ok-xwalk ;
+    cspo:confidence 0.5 ;
+    cspo:fromCode ex:ok-cat ;
+    cspo:toCode ex:ok-etype .
+
+ex:bad-corr-two-confidences a cspo:CodeCorrespondence ;
+    cspo:accordingTo ex:ok-xwalk ;
+    cspo:confidence 0.5,
+        0.6 ;
+    cspo:fromCode ex:ok-cat ;
+    cspo:toCode ex:ok-cat-cpa .
+
+ex:bad-corr-two-from a cspo:CodeCorrespondence ;
+    cspo:accordingTo ex:ok-xwalk ;
+    cspo:confidence 0.5 ;
+    cspo:fromCode ex:ok-cat,
+        ex:ok-cat2 ;
+    cspo:toCode ex:ok-cat-cpa .
+
+ex:bad-corr-two-tables a cspo:CodeCorrespondence ;
+    cspo:accordingTo ex:ok-xwalk,
+        ex:ok-xwalk2 ;
+    cspo:confidence 0.5 ;
+    cspo:fromCode ex:ok-cat ;
+    cspo:toCode ex:ok-cat-cpa .
+
+ex:bad-corr-two-to a cspo:CodeCorrespondence ;
+    cspo:accordingTo ex:ok-xwalk ;
+    cspo:confidence 0.5 ;
+    cspo:fromCode ex:ok-cat ;
+    cspo:toCode ex:ok-cat-cpa,
+        ex:ok-cat-cpa2 .
+
+ex:bad-country-iso3 a cspo:Country ;
+    rdfs:label "X" ;
+    cspo:isoCountryCode "DEU" .
+
+ex:bad-country-lang-code a cspo:Country ;
+    rdfs:label "X" ;
+    cspo:isoCountryCode "DE"@de .
+
+ex:bad-country-no-code a cspo:Country ;
+    rdfs:label "X" .
+
+ex:bad-country-two-codes a cspo:Country ;
+    rdfs:label "X" ;
+    cspo:isoCountryCode "AT",
+        "DE" .
+
+ex:bad-dep-decimal-coefficient a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-deham ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:TransportDependency ;
+    cspo:inputCoefficient 0.1 .
+
+ex:bad-dep-decimal-share a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-deham ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:TransportDependency ;
+    cspo:share 0.2 .
+
+ex:bad-dep-demand-of-place a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-deham ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:DemandDependency .
+
+ex:bad-dep-import-from-region a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-dea23 ;
+    cspo:dependent ex:ok-cat-cpa ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:ImportOriginDependency ;
+    cspo:share 0.3 .
+
+ex:bad-dep-import-of-place a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-cn ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:ImportOriginDependency ;
+    cspo:share 0.3 .
+
+ex:bad-dep-import-without-share a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-cn ;
+    cspo:dependent ex:ok-cat-cpa ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:ImportOriginDependency .
+
+ex:bad-dep-input-of-place a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-cat-cpa2 ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:InputDependency ;
+    cspo:inputCoefficient 0.1 .
+
+ex:bad-dep-input-on-place a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-de600 ;
+    cspo:dependent ex:ok-cat-cpa ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:InputDependency ;
+    cspo:inputCoefficient 0.1 .
+
+ex:bad-dep-input-without-coefficient a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-cat-cpa2 ;
+    cspo:dependent ex:ok-cat-cpa ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:InputDependency .
+
+ex:bad-dep-literal-dependee a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee "Hafen" ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:TransportDependency .
+
+ex:bad-dep-literal-dependent a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-deham ;
+    cspo:dependent "Hamburg" ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:TransportDependency .
+
+ex:bad-dep-method-not-method a cspo:Dependency ;
+    cspo:accordingTo ex:ok-amethod ;
+    cspo:dependee ex:ok-deham ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:TransportDependency .
+
+ex:bad-dep-negative-coefficient a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-deham ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:TransportDependency ;
+    cspo:inputCoefficient -0.1 .
+
+ex:bad-dep-negative-share a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-deham ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:TransportDependency ;
+    cspo:share -0.1 .
+
+ex:bad-dep-no-dependee a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:TransportDependency .
+
+ex:bad-dep-no-dependent a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-deham ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:TransportDependency .
+
+ex:bad-dep-no-method a cspo:Dependency ;
+    cspo:dependee ex:ok-deham ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:TransportDependency .
+
+ex:bad-dep-no-source a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-deham ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:hasDependencyType cspo:TransportDependency .
+
+ex:bad-dep-no-type a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-deham ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:fromSource ex:ok-src .
+
+ex:bad-dep-region-not-place a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-deham ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:forRegion ex:ok-station ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:TransportDependency .
+
+ex:bad-dep-share-above-1 a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-deham ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:TransportDependency ;
+    cspo:share 1.5 .
+
+ex:bad-dep-string-deferrable a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-deham ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:TransportDependency ;
+    cspo:nonDeferrable "true" .
+
+ex:bad-dep-two-coefficients a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-deham ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:TransportDependency ;
+    cspo:inputCoefficient 0.1,
+        0.2 .
+
+ex:bad-dep-two-deferrable a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-deham ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:TransportDependency ;
+    cspo:nonDeferrable false,
+        true .
+
+ex:bad-dep-two-dependees a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-cn,
+        ex:ok-deham ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:TransportDependency .
+
+ex:bad-dep-two-dependents a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-deham ;
+    cspo:dependent ex:ok-de600,
+        ex:ok-dea23 ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:TransportDependency .
+
+ex:bad-dep-two-methods a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod,
+        ex:ok-depmethod2 ;
+    cspo:dependee ex:ok-deham ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:TransportDependency .
+
+ex:bad-dep-two-periods a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-deham ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:TransportDependency ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2024-07-01T00:00:00+00:00"^^xsd:dateTime,
+        "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-dep-two-regions a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-deham ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:forRegion ex:ok-cn,
+        ex:ok-de ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:TransportDependency .
+
+ex:bad-dep-two-shares a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-deham ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:TransportDependency ;
+    cspo:share 0.2,
+        0.3 .
+
+ex:bad-dep-two-types a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-deham ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType cspo:OperatorDependency,
+        cspo:TransportDependency .
+
+ex:bad-dep-type-token a cspo:Dependency ;
+    cspo:accordingTo ex:ok-depmethod ;
+    cspo:dependee ex:ok-deham ;
+    cspo:dependent ex:ok-de600 ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasDependencyType "Transport" .
+
+ex:bad-depmethod-no-label a cspo:DependencyMethod .
+
+ex:bad-depmethod-two-heuristic-flags a cspo:DependencyMethod ;
+    rdfs:label "X" ;
+    cspo:isHeuristic false,
+        true .
+
+ex:bad-document-no-label a cspo:LegalText .
+
+ex:bad-event-classified-as-goods a cspo:PoliticalEvent ;
+    cspo:hasEventType ex:ok-cat .
+
+ex:bad-event-date-end a cspo:ConflictEvent ;
+    cspo:eventEnd "2021-07-12"^^xsd:date .
+
+ex:bad-event-date-start a cspo:DisasterEvent ;
+    cspo:eventStart "2021-07-12"^^xsd:date .
+
+ex:bad-event-decimal-damage a cspo:DisasterEvent ;
+    cspo:damageUSD 1.0 .
+
+ex:bad-event-end-before-start a cspo:DisasterEvent ;
+    cspo:eventEnd "2021-07-13T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:eventStart "2021-07-20T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-event-negative-damage a cspo:DisasterEvent ;
+    cspo:damageUSD -1.0 .
+
+ex:bad-event-negative-fatalities a cspo:DisasterEvent ;
+    cspo:fatalities -3 .
+
+ex:bad-event-occurs-in-facility a cspo:PoliticalEvent ;
+    cspo:eventOccursIn ex:ok-station .
+
+ex:bad-event-string-fatalities a cspo:DisasterEvent ;
+    cspo:fatalities "12" .
+
+ex:bad-event-two-damages a cspo:DisasterEvent ;
+    cspo:damageUSD 1.0,
+        2.0 .
+
+ex:bad-event-two-ends a cspo:ConflictEvent ;
+    cspo:eventEnd "2021-07-12T00:00:00+00:00"^^xsd:dateTime,
+        "2021-07-13T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-event-two-fatality-counts a cspo:DisasterEvent ;
+    cspo:fatalities 1,
+        2 .
+
+ex:bad-event-two-starts a cspo:DisasterEvent ;
+    cspo:eventStart "2021-07-12T00:00:00+00:00"^^xsd:dateTime,
+        "2021-07-13T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-exp-confidence-above-1 a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:confidence 1.2 ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureSource ex:ok-hazard .
+
+ex:bad-exp-decimal-confidence a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:confidence 0.2 ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureSource ex:ok-hazard .
+
+ex:bad-exp-decimal-level a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureLevel 0.2 ;
+    cspo:exposureSource ex:ok-hazard .
+
+ex:bad-exp-decimal-share a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureSource ex:ok-hazard ;
+    cspo:share 0.2 .
+
+ex:bad-exp-level-above-1 a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureLevel 1.2 ;
+    cspo:exposureSource ex:ok-hazard .
+
+ex:bad-exp-literal-hazard a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureSource "China" .
+
+ex:bad-exp-literal-item a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:exposedItem "Insulin" ;
+    cspo:exposureSource ex:ok-hazard .
+
+ex:bad-exp-literal-via a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureSource ex:ok-hazard ;
+    cspo:exposureVia "Strom" .
+
+ex:bad-exp-negative-confidence a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:confidence -0.2 ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureSource ex:ok-hazard .
+
+ex:bad-exp-negative-level a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureLevel -0.2 ;
+    cspo:exposureSource ex:ok-hazard .
+
+ex:bad-exp-negative-share a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureSource ex:ok-hazard ;
+    cspo:share -0.2 .
+
+ex:bad-exp-no-hazard a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:exposedItem ex:ok-cat .
+
+ex:bad-exp-no-item a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:exposureSource ex:ok-hazard .
+
+ex:bad-exp-no-rule a cspo:Exposure ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureSource ex:ok-hazard .
+
+ex:bad-exp-rule-not-rule a cspo:Exposure ;
+    cspo:accordingTo ex:ok-amethod ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureSource ex:ok-hazard .
+
+ex:bad-exp-share-above-1 a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureSource ex:ok-hazard ;
+    cspo:share 1.2 .
+
+ex:bad-exp-step-0 a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureSource ex:ok-hazard ;
+    cspo:propagationStep 0 .
+
+ex:bad-exp-string-bound a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureSource ex:ok-hazard ;
+    cspo:isUpperBound "true" .
+
+ex:bad-exp-string-step a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureSource ex:ok-hazard ;
+    cspo:propagationStep "1" .
+
+ex:bad-exp-to-assessment a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureSource ex:bad-hz-assessment .
+
+ex:bad-exp-two-bounds a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureSource ex:ok-hazard ;
+    cspo:isUpperBound false,
+        true .
+
+ex:bad-exp-two-confidences a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:confidence 0.2,
+        0.3 ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureSource ex:ok-hazard .
+
+ex:bad-exp-two-hazards a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureSource ex:ok-hazard,
+        ex:ok-hazard2 .
+
+ex:bad-exp-two-items a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:exposedItem ex:ok-cat,
+        ex:ok-cat2 ;
+    cspo:exposureSource ex:ok-hazard .
+
+ex:bad-exp-two-levels a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureLevel 0.2,
+        0.3 ;
+    cspo:exposureSource ex:ok-hazard .
+
+ex:bad-exp-two-rules a cspo:Exposure ;
+    cspo:accordingTo cspo:FlowOriginExposureRule,
+        cspo:ImportOriginExposureRule ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureSource ex:ok-hazard .
+
+ex:bad-exp-two-shares a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureSource ex:ok-hazard ;
+    cspo:share 0.2,
+        0.3 .
+
+ex:bad-exp-two-steps a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureSource ex:ok-hazard ;
+    cspo:propagationStep 1,
+        2 .
+
+ex:bad-exp-two-vias a cspo:Exposure ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    cspo:exposedItem ex:ok-cat ;
+    cspo:exposureSource ex:ok-hazard ;
+    cspo:exposureVia ex:ok-flow,
+        ex:ok-net .
+
+ex:bad-facility-no-label a cspo:Lock ;
+    cspo:locatedIn ex:ok-de600 .
+
+ex:bad-facility-not-located a cspo:Hospital ;
+    rdfs:label "Klinik" .
+
+ex:bad-flow-decimal-tkm a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:transportPerformance <urn:example:bad-flow-decimal-tkm/tkm> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-decimal-tonnes a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-decimal-tonnes/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-destination-not-node a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-destination-not-node/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-src/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-goods-not-goods a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-goods-not-goods/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity ex:ok-etype ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-method-not-method a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-src ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-method-not-method/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-mode-token a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode "road" ;
+    cspo:flowRate <urn:example:bad-flow-mode-token/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-modelled-by-survey a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:EstimatedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-modelled-by-survey/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-negative-tkm a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:transportPerformance <urn:example:bad-flow-negative-tkm/tkm> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-negative-tonnes a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-negative-tonnes/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-no-destination a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-no-destination/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-no-method a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-no-method/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-no-mode a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowRate <urn:example:bad-flow-no-mode/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-no-origin a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-no-origin/rate> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-no-period a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-no-period/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> .
+
+ex:bad-flow-no-quantity a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-no-source a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-no-source/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-no-value-basis a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-no-value-basis/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-no-year a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-no-year/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-origin-not-node a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-origin-not-node/rate> ;
+    cspo:fromNode <urn:example:ok-cat/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-relation-token a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-relation-token/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowRelation "Binnenverkehr" ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-string-year a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-string-year/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear "2024" ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-two-destinations a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-two-destinations/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node>,
+        <urn:example:ok-deham/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-two-goods a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-two-goods/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity ex:ok-cat,
+        ex:ok-cat2 ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-two-methods a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey,
+        ex:ok-survey2 ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-two-methods/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-two-modes a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Rail,
+        cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-two-modes/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-two-origins a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-two-origins/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node>,
+        <urn:example:ok-deham/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-two-periods a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-two-periods/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2024-07-01T00:00:00+00:00"^^xsd:dateTime,
+        "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-two-relations a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-two-relations/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowRelation cspo:Domestic,
+        cspo:Transit ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-two-tkm a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:transportPerformance <urn:example:bad-flow-two-tkm/tkm>,
+        <urn:example:bad-flow-two-tkm/tkm2> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-two-tonnes a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-two-tonnes/rate>,
+        <urn:example:bad-flow-two-tonnes/rate2> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-two-value-bases a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:EstimatedImpact,
+        cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-two-value-bases/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-two-years a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-two-years/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024,
+        2025 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-value-basis-token a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis "amtlich" ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-value-basis-token/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-year-1800 a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-year-1800/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 1800 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "1800-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "1801-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-year-2200 a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-year-2200/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2200 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2200-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2201-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-flow-year-mismatch a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:bad-flow-year-mismatch/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2023 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-from-source-not-source cspo:fromSource ex:ok-de .
+
+ex:bad-gauge-on-region a cspo:GaugingStation ;
+    rdfs:label "Pegel" ;
+    cspo:locatedIn ex:ok-de600 ;
+    cspo:onWaterBody ex:ok-de600 .
+
+ex:bad-gauge-string-km a cspo:GaugingStation ;
+    rdfs:label "Pegel" ;
+    cspo:locatedIn ex:ok-de600 ;
+    cspo:onWaterBody ex:ok-rhein ;
+    cspo:riverKm "688" .
+
+ex:bad-gauge-two-km a cspo:GaugingStation ;
+    rdfs:label "Pegel" ;
+    cspo:locatedIn ex:ok-de600 ;
+    cspo:onWaterBody ex:ok-rhein ;
+    cspo:riverKm 688.0,
+        689.0 .
+
+ex:bad-hz-event-not-event a cspo:HazardSituation ;
+    cspo:hazardIn ex:ok-cn ;
+    cspo:includesEvent ex:ok-cat .
+
+ex:bad-hz-no-place a cspo:HazardSituation .
+
+ex:bad-hz-place-not-place a cspo:HazardSituation ;
+    cspo:hazardIn ex:ok-cat .
+
+ex:bad-hz-two-periods a cspo:HazardSituation ;
+    cspo:hazardIn ex:ok-cn ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2024-07-01T00:00:00+00:00"^^xsd:dateTime,
+        "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-hz-two-places a cspo:HazardSituation ;
+    cspo:hazardIn ex:ok-cn,
+        ex:ok-de .
+
+ex:bad-iv-cascade-below-1 a cspo:IndicatorValue ;
+    cspo:numericValue 0.5 ;
+    cspo:ofIndicator cspo:CascadeRelevance .
+
+ex:bad-iv-decimal-value a cspo:IndicatorValue ;
+    cspo:numericValue 5.0 ;
+    cspo:ofIndicator cspo:DemandVolume .
+
+ex:bad-iv-indicator-not-indicator a cspo:IndicatorValue ;
+    cspo:numericValue 5.0 ;
+    cspo:ofIndicator cspo:CriticalClass .
+
+ex:bad-iv-intensity-above-1 a cspo:IndicatorValue ;
+    cspo:numericValue 1.2 ;
+    cspo:ofIndicator cspo:DemandIntensity .
+
+ex:bad-iv-intensity-negative a cspo:IndicatorValue ;
+    cspo:numericValue -0.2 ;
+    cspo:ofIndicator cspo:DemandIntensity .
+
+ex:bad-iv-negative-count a cspo:IndicatorValue ;
+    cspo:numericValue -1.0 ;
+    cspo:ofIndicator cspo:ConflictEventCount .
+
+ex:bad-iv-no-indicator a cspo:IndicatorValue ;
+    cspo:numericValue 5.0 .
+
+ex:bad-iv-no-value a cspo:IndicatorValue ;
+    cspo:ofIndicator cspo:DemandVolume .
+
+ex:bad-iv-risk-above-1 a cspo:IndicatorValue ;
+    cspo:numericValue 1.5 ;
+    cspo:ofIndicator cspo:EventRiskScore .
+
+ex:bad-iv-risk-negative a cspo:IndicatorValue ;
+    cspo:numericValue -0.5 ;
+    cspo:ofIndicator cspo:EventRiskScore .
+
+ex:bad-iv-two-indicators a cspo:IndicatorValue ;
+    cspo:numericValue 5.0 ;
+    cspo:ofIndicator cspo:DemandVolume,
+        cspo:DependentBranchCount .
+
+ex:bad-iv-two-units a cspo:IndicatorValue ;
+    cspo:hasUnit cspo:Kilogram,
+        cspo:Tonne ;
+    cspo:numericValue 5.0 ;
+    cspo:ofIndicator cspo:DemandVolume .
+
+ex:bad-iv-two-values a cspo:IndicatorValue ;
+    cspo:numericValue 5.0,
+        6.0 ;
+    cspo:ofIndicator cspo:DemandVolume .
+
+ex:bad-lei-lang a iof:Organization ;
+    rdfs:label "X" ;
+    cspo:lei "529900T8BM49AURSDO55"@en .
+
+ex:bad-lei-short a iof:Organization ;
+    rdfs:label "X" ;
+    cspo:lei "12345" .
+
+ex:bad-lei-two a iof:Organization ;
+    rdfs:label "X" ;
+    cspo:lei "529900ABCDEF12345678",
+        "529900T8BM49AURSDO55" .
+
+ex:bad-list-no-source a cspo:CriticalProductList ;
+    rdfs:label "Liste" .
+
+ex:bad-listing-class-token a cspo:CriticalityListing ;
+    cspo:accordingTo ex:ok-list ;
+    cspo:hasCriticalityClass "high" ;
+    cspo:lists ex:ok-cat .
+
+ex:bad-listing-item-not-code a cspo:CriticalityListing ;
+    cspo:accordingTo ex:ok-list ;
+    cspo:hasCriticalityClass cspo:HighClass ;
+    cspo:lists ex:ok-etype .
+
+ex:bad-listing-list-not-list a cspo:CriticalityListing ;
+    cspo:accordingTo ex:ok-regime ;
+    cspo:hasCriticalityClass cspo:HighClass ;
+    cspo:lists ex:ok-cat .
+
+ex:bad-listing-no-class a cspo:CriticalityListing ;
+    cspo:accordingTo ex:ok-list ;
+    cspo:lists ex:ok-cat .
+
+ex:bad-listing-no-item a cspo:CriticalityListing ;
+    cspo:accordingTo ex:ok-list ;
+    cspo:hasCriticalityClass cspo:HighClass .
+
+ex:bad-listing-no-list a cspo:CriticalityListing ;
+    cspo:hasCriticalityClass cspo:HighClass ;
+    cspo:lists ex:ok-cat .
+
+ex:bad-listing-string-deferrable a cspo:CriticalityListing ;
+    cspo:accordingTo ex:ok-list ;
+    cspo:hasCriticalityClass cspo:HighClass ;
+    cspo:lists ex:ok-cat ;
+    cspo:nonDeferrable "true" .
+
+ex:bad-listing-two-classes a cspo:CriticalityListing ;
+    cspo:accordingTo ex:ok-list ;
+    cspo:hasCriticalityClass cspo:CriticalClass,
+        cspo:HighClass ;
+    cspo:lists ex:ok-cat .
+
+ex:bad-listing-two-deferrable a cspo:CriticalityListing ;
+    cspo:accordingTo ex:ok-list ;
+    cspo:hasCriticalityClass cspo:HighClass ;
+    cspo:lists ex:ok-cat ;
+    cspo:nonDeferrable false,
+        true .
+
+ex:bad-listing-two-items a cspo:CriticalityListing ;
+    cspo:accordingTo ex:ok-list ;
+    cspo:hasCriticalityClass cspo:HighClass ;
+    cspo:lists ex:ok-cat,
+        ex:ok-cat2 .
+
+ex:bad-listing-two-lists a cspo:CriticalityListing ;
+    cspo:accordingTo ex:ok-list,
+        ex:ok-list2 ;
+    cspo:hasCriticalityClass cspo:HighClass ;
+    cspo:lists ex:ok-cat .
+
+ex:bad-located-in-facility a cspo:Terminal ;
+    rdfs:label "X" ;
+    cspo:locatedIn ex:ok-station .
+
+ex:bad-method-doc-not-source a cspo:StatisticalSurvey ;
+    rdfs:label "X" ;
+    cspo:documentedIn ex:ok-de ;
+    cspo:weightBasis cspo:GoodsWeight .
+
+ex:bad-method-no-doc a cspo:StatisticalSurvey ;
+    rdfs:label "X" ;
+    cspo:weightBasis cspo:GoodsWeight .
+
+ex:bad-method-no-label a cspo:StatisticalSurvey ;
+    cspo:documentedIn ex:ok-src ;
+    cspo:weightBasis cspo:GoodsWeight .
+
+ex:bad-method-no-weight a cspo:StatisticalSurvey ;
+    rdfs:label "X" ;
+    cspo:documentedIn ex:ok-src .
+
+ex:bad-method-two-docs a cspo:StatisticalSurvey ;
+    rdfs:label "X" ;
+    cspo:documentedIn ex:ok-src,
+        ex:ok-src2 ;
+    cspo:weightBasis cspo:GoodsWeight .
+
+ex:bad-method-two-weights a cspo:EstimationModel ;
+    rdfs:label "X" ;
+    cspo:documentedIn ex:ok-src ;
+    cspo:weightBasis cspo:CargoAndMailWeight,
+        cspo:GoodsWeight .
+
+ex:bad-method-weight-token a cspo:EstimationModel ;
+    rdfs:label "X" ;
+    cspo:documentedIn ex:ok-src ;
+    cspo:weightBasis "brutto" .
+
+ex:bad-net-no-members a cspo:ObservedNetwork ;
+    cspo:focusRegion ex:ok-de600 .
+
+ex:bad-ns-evidence-not-observation a cspo:NodeStateRecord ;
+    cspo:evidencedBy ex:ok-cat ;
+    cspo:hasNodeStatus cspo:NormalWater ;
+    cspo:stateOf ex:ok-deham .
+
+ex:bad-ns-no-node a cspo:NodeStateRecord ;
+    cspo:hasNodeStatus cspo:Closed .
+
+ex:bad-ns-no-status a cspo:NodeStateRecord ;
+    cspo:stateOf ex:ok-deham .
+
+ex:bad-ns-node-not-node a cspo:NodeStateRecord ;
+    cspo:hasNodeStatus cspo:Closed ;
+    cspo:stateOf ex:ok-cat .
+
+ex:bad-ns-start-after-end a cspo:NodeStateRecord ;
+    cspo:hasNodeStatus cspo:Closed ;
+    cspo:stateOf ex:ok-deham ;
+    cspo:validFrom "2024-03-10T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2024-03-02T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-ns-status-token a cspo:NodeStateRecord ;
+    cspo:hasNodeStatus ex:ok-cat ;
+    cspo:stateOf ex:ok-deham .
+
+ex:bad-ns-string-end a cspo:NodeStateRecord ;
+    cspo:hasNodeStatus cspo:Closed ;
+    cspo:stateOf ex:ok-deham ;
+    cspo:validUntil "2024-03-01" .
+
+ex:bad-ns-string-start a cspo:NodeStateRecord ;
+    cspo:hasNodeStatus cspo:Closed ;
+    cspo:stateOf ex:ok-deham ;
+    cspo:validFrom "2024-03-01" .
+
+ex:bad-ns-two-ends a cspo:NodeStateRecord ;
+    cspo:hasNodeStatus cspo:Closed ;
+    cspo:stateOf ex:ok-deham ;
+    cspo:validUntil "2024-03-01T00:00:00+00:00"^^xsd:dateTime,
+        "2024-03-02T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-ns-two-nodes a cspo:NodeStateRecord ;
+    cspo:hasNodeStatus cspo:Closed ;
+    cspo:stateOf ex:ok-de600,
+        ex:ok-deham .
+
+ex:bad-ns-two-starts a cspo:NodeStateRecord ;
+    cspo:hasNodeStatus cspo:Closed ;
+    cspo:stateOf ex:ok-deham ;
+    cspo:validFrom "2024-03-01T00:00:00+00:00"^^xsd:dateTime,
+        "2024-03-02T00:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-ns-two-statuses a cspo:NodeStateRecord ;
+    cspo:hasNodeStatus cspo:Closed,
+        cspo:RestrictedOperation ;
+    cspo:stateOf ex:ok-deham .
+
+ex:bad-obs-category-not-goods a cspo:Observation ;
+    sosa:hasFeatureOfInterest ex:ok-de600 ;
+    sosa:hasResult <urn:example:bad-obs-category-not-goods/result> ;
+    sosa:observedProperty cspo:DemandQuantity ;
+    sosa:resultTime "2026-06-10T14:00:00+00:00"^^xsd:dateTime ;
+    cspo:ofCommodity ex:ok-etype .
+
+ex:bad-obs-date-time a cspo:Observation ;
+    sosa:hasFeatureOfInterest ex:ok-station ;
+    sosa:hasResult <urn:example:bad-obs-date-time/result> ;
+    sosa:observedProperty cspo:WaterLevel ;
+    sosa:resultTime "2026-06-10"^^xsd:date .
+
+ex:bad-obs-literal-feature a cspo:Observation ;
+    sosa:hasFeatureOfInterest "KÖLN" ;
+    sosa:hasResult <urn:example:bad-obs-literal-feature/result> ;
+    sosa:observedProperty cspo:WaterLevel ;
+    sosa:resultTime "2026-06-10T14:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-obs-no-feature a cspo:Observation ;
+    sosa:hasResult <urn:example:bad-obs-no-feature/result> ;
+    sosa:observedProperty cspo:WaterLevel ;
+    sosa:resultTime "2026-06-10T14:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-obs-no-property a cspo:Observation ;
+    sosa:hasFeatureOfInterest ex:ok-station ;
+    sosa:hasResult <urn:example:bad-obs-no-property/result> ;
+    sosa:resultTime "2026-06-10T14:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-obs-no-result a cspo:Observation ;
+    sosa:hasFeatureOfInterest ex:ok-station ;
+    sosa:observedProperty cspo:WaterLevel ;
+    sosa:resultTime "2026-06-10T14:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-obs-no-time a cspo:Observation ;
+    sosa:hasFeatureOfInterest ex:ok-station ;
+    sosa:hasResult <urn:example:bad-obs-no-time/result> ;
+    sosa:observedProperty cspo:WaterLevel .
+
+ex:bad-obs-no-unit a cspo:Observation ;
+    sosa:hasFeatureOfInterest ex:ok-station ;
+    sosa:hasSimpleResult 1e+00 ;
+    sosa:observedProperty cspo:WaterLevel ;
+    sosa:resultTime "2026-06-10T14:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-obs-token-property a cspo:Observation ;
+    sosa:hasFeatureOfInterest ex:ok-station ;
+    sosa:hasResult <urn:example:bad-obs-token-property/result> ;
+    sosa:observedProperty "water_level" ;
+    sosa:resultTime "2026-06-10T14:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-obs-two-categories a cspo:Observation ;
+    sosa:hasFeatureOfInterest ex:ok-de600 ;
+    sosa:hasResult <urn:example:bad-obs-two-categories/result> ;
+    sosa:observedProperty cspo:DemandQuantity ;
+    sosa:resultTime "2026-06-10T14:00:00+00:00"^^xsd:dateTime ;
+    cspo:ofCommodity ex:ok-cat,
+        ex:ok-cat2 .
+
+ex:bad-obs-two-features a cspo:Observation ;
+    sosa:hasFeatureOfInterest ex:ok-station,
+        ex:ok-station2 ;
+    sosa:hasResult <urn:example:bad-obs-two-features/result> ;
+    sosa:observedProperty cspo:WaterLevel ;
+    sosa:resultTime "2026-06-10T14:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-obs-two-properties a cspo:Observation ;
+    sosa:hasFeatureOfInterest ex:ok-station ;
+    sosa:hasResult <urn:example:bad-obs-two-properties/result> ;
+    sosa:observedProperty cspo:Discharge,
+        cspo:WaterLevel ;
+    sosa:resultTime "2026-06-10T14:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-obs-two-results a cspo:Observation ;
+    sosa:hasFeatureOfInterest ex:ok-station ;
+    sosa:hasResult <urn:example:bad-obs-two-results/result> ;
+    sosa:observedProperty cspo:WaterLevel ;
+    sosa:resultTime "2026-06-10T14:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-obs-two-times a cspo:Observation ;
+    sosa:hasFeatureOfInterest ex:ok-station ;
+    sosa:hasResult <urn:example:bad-obs-two-times/result> ;
+    sosa:observedProperty cspo:WaterLevel ;
+    sosa:resultTime "2026-06-10T14:00:00+00:00"^^xsd:dateTime,
+        "2026-06-10T15:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-obs-unknown-property a cspo:Observation ;
+    sosa:hasFeatureOfInterest ex:ok-station ;
+    sosa:hasResult <urn:example:bad-obs-unknown-property/result> ;
+    sosa:observedProperty cspo:Maritime ;
+    sosa:resultTime "2026-06-10T14:00:00+00:00"^^xsd:dateTime .
+
+ex:bad-place-no-label a cspo:PopulatedPlace .
+
+ex:bad-port-lang-code a cspo:PortLocation ;
+    rdfs:label "X" ;
+    cspo:locatedIn ex:ok-de ;
+    cspo:unlocode "DEHAM"@de .
+
+ex:bad-port-not-located a cspo:PortLocation ;
+    rdfs:label "X" ;
+    cspo:unlocode "DEBRV" .
+
+ex:bad-port-space a cspo:PortLocation ;
+    rdfs:label "X" ;
+    cspo:locatedIn ex:ok-de ;
+    cspo:unlocode "DE HAM" .
+
+ex:bad-port-two-codes a cspo:PortLocation ;
+    rdfs:label "X" ;
+    cspo:locatedIn ex:ok-de ;
+    cspo:unlocode "DEBRV",
+        "DEHAM" .
+
+ex:bad-ra-criticality-not-assessment a cspo:RiskAssessment ;
+    prov:wasGeneratedBy ex:ok-run ;
+    cspo:accordingTo ex:ok-amethod ;
+    cspo:assesses ex:ok-de ;
+    cspo:considersCriticality ex:ok-cat ;
+    cspo:hasIndicatorValue ex:ok-iv-risk .
+
+ex:bad-ra-exposure-not-exposure a cspo:RiskAssessment ;
+    prov:wasGeneratedBy ex:ok-run ;
+    cspo:accordingTo ex:ok-amethod ;
+    cspo:assesses ex:ok-de ;
+    cspo:considersExposure ex:ok-cat ;
+    cspo:hasIndicatorValue ex:ok-iv-risk .
+
+ex:bad-ra-string-window a cspo:RiskAssessment ;
+    prov:wasGeneratedBy ex:ok-run ;
+    cspo:accordingTo ex:ok-amethod ;
+    cspo:assesses ex:ok-de ;
+    cspo:eventWindowStart "2015" ;
+    cspo:hasIndicatorValue ex:ok-iv-risk .
+
+ex:bad-ra-two-windows a cspo:RiskAssessment ;
+    prov:wasGeneratedBy ex:ok-run ;
+    cspo:accordingTo ex:ok-amethod ;
+    cspo:assesses ex:ok-de ;
+    cspo:eventWindowStart 2015,
+        2016 ;
+    cspo:hasIndicatorValue ex:ok-iv-risk .
+
+ex:bad-regime-no-label a cspo:Regime ;
+    cspo:fromSource ex:ok-src .
+
+ex:bad-regime-no-source a cspo:Regime ;
+    rdfs:label "Bevorratungsregel" .
+
+ex:bad-region-lang-code a cspo:AdministrativeRegion ;
+    rdfs:label "X" ;
+    cspo:locatedIn ex:ok-de ;
+    cspo:nutsCode "DE600"@de ;
+    cspo:nutsLevel 3 .
+
+ex:bad-region-level-4 a cspo:AdministrativeRegion ;
+    rdfs:label "X" ;
+    cspo:locatedIn ex:ok-de ;
+    cspo:nutsCode "DE6000" ;
+    cspo:nutsLevel 4 .
+
+ex:bad-region-level-negative a cspo:AdministrativeRegion ;
+    rdfs:label "X" ;
+    cspo:locatedIn ex:ok-de ;
+    cspo:nutsCode "DE" ;
+    cspo:nutsLevel -1 .
+
+ex:bad-region-lowercase a cspo:AdministrativeRegion ;
+    rdfs:label "X" ;
+    cspo:locatedIn ex:ok-de ;
+    cspo:nutsCode "de600" ;
+    cspo:nutsLevel 3 .
+
+ex:bad-region-no-code a cspo:AdministrativeRegion ;
+    rdfs:label "X" ;
+    cspo:locatedIn ex:ok-de ;
+    cspo:nutsLevel 3 .
+
+ex:bad-region-no-level a cspo:AdministrativeRegion ;
+    rdfs:label "X" ;
+    cspo:locatedIn ex:ok-de ;
+    cspo:nutsCode "DE60" .
+
+ex:bad-region-not-located a cspo:AdministrativeRegion ;
+    rdfs:label "X" ;
+    cspo:nutsCode "DE7" ;
+    cspo:nutsLevel 1 .
+
+ex:bad-region-pseudo a cspo:AdministrativeRegion ;
+    rdfs:label "X" ;
+    cspo:locatedIn ex:ok-de ;
+    cspo:nutsCode "BEXXX" ;
+    cspo:nutsLevel 3 .
+
+ex:bad-region-string-level a cspo:AdministrativeRegion ;
+    rdfs:label "X" ;
+    cspo:locatedIn ex:ok-de ;
+    cspo:nutsCode "DE60" ;
+    cspo:nutsLevel "2" .
+
+ex:bad-region-two-codes a cspo:AdministrativeRegion ;
+    rdfs:label "X" ;
+    cspo:locatedIn ex:ok-de ;
+    cspo:nutsCode "DE60",
+        "DE61" ;
+    cspo:nutsLevel 2 .
+
+ex:bad-region-two-levels a cspo:AdministrativeRegion ;
+    rdfs:label "X" ;
+    cspo:locatedIn ex:ok-de ;
+    cspo:nutsCode "DE60" ;
+    cspo:nutsLevel 2,
+        3 .
+
+ex:bad-req-item-not-code a cspo:AvailabilityRequirement ;
+    cspo:accordingTo ex:ok-regime ;
+    cspo:hasIndicatorValue ex:ok-iv-stock ;
+    cspo:requirementFor ex:ok-etype .
+
+ex:bad-req-level-not-value a cspo:AvailabilityRequirement ;
+    cspo:accordingTo ex:ok-regime ;
+    cspo:hasIndicatorValue ex:ok-cat ;
+    cspo:requirementFor ex:ok-cat .
+
+ex:bad-req-no-item a cspo:AvailabilityRequirement ;
+    cspo:accordingTo ex:ok-regime ;
+    cspo:hasIndicatorValue ex:ok-iv-stock .
+
+ex:bad-req-no-level a cspo:AvailabilityRequirement ;
+    cspo:accordingTo ex:ok-regime ;
+    cspo:requirementFor ex:ok-cat .
+
+ex:bad-req-no-regime a cspo:AvailabilityRequirement ;
+    cspo:hasIndicatorValue ex:ok-iv-stock ;
+    cspo:requirementFor ex:ok-cat .
+
+ex:bad-req-regime-not-regime a cspo:AvailabilityRequirement ;
+    cspo:accordingTo ex:ok-amethod ;
+    cspo:hasIndicatorValue ex:ok-iv-stock ;
+    cspo:requirementFor ex:ok-cat .
+
+ex:bad-req-string-assumption a cspo:AvailabilityRequirement ;
+    cspo:accordingTo ex:ok-regime ;
+    cspo:hasIndicatorValue ex:ok-iv-stock ;
+    cspo:isModelAssumption "false" ;
+    cspo:requirementFor ex:ok-cat .
+
+ex:bad-req-two-assumption-flags a cspo:AvailabilityRequirement ;
+    cspo:accordingTo ex:ok-regime ;
+    cspo:hasIndicatorValue ex:ok-iv-stock ;
+    cspo:isModelAssumption false,
+        true ;
+    cspo:requirementFor ex:ok-cat .
+
+ex:bad-req-two-items a cspo:AvailabilityRequirement ;
+    cspo:accordingTo ex:ok-regime ;
+    cspo:hasIndicatorValue ex:ok-iv-stock ;
+    cspo:requirementFor ex:ok-cat,
+        ex:ok-cat2 .
+
+ex:bad-req-two-levels a cspo:AvailabilityRequirement ;
+    cspo:accordingTo ex:ok-regime ;
+    cspo:hasIndicatorValue ex:ok-iv-stock,
+        ex:ok-iv-stock2 ;
+    cspo:requirementFor ex:ok-cat .
+
+ex:bad-req-two-regimes a cspo:AvailabilityRequirement ;
+    cspo:accordingTo ex:ok-regime,
+        ex:ok-regime2 ;
+    cspo:hasIndicatorValue ex:ok-iv-stock ;
+    cspo:requirementFor ex:ok-cat .
+
+ex:bad-req-wrong-indicator a cspo:AvailabilityRequirement ;
+    cspo:accordingTo ex:ok-regime ;
+    cspo:hasIndicatorValue ex:ok-iv ;
+    cspo:requirementFor ex:ok-cat .
+
+ex:bad-rid-int a cspo:Lock ;
+    rdfs:label "Schleuse" ;
+    cspo:locatedIn ex:ok-de600 ;
+    cspo:recordIdentifier 7 .
+
+ex:bad-rid-two a cspo:Lock ;
+    rdfs:label "Schleuse" ;
+    cspo:locatedIn ex:ok-de600 ;
+    cspo:recordIdentifier "a",
+        "b" .
+
+ex:bad-rid-with-code a cspo:PortLocation ;
+    rdfs:label "Hafen" ;
+    cspo:locatedIn ex:ok-de600 ;
+    cspo:recordIdentifier "csp:place/unlocode/DEXXX" ;
+    cspo:unlocode "DEXXX" .
+
+ex:bad-rulerun-commit-format a cspo:DeductiveInference ;
+    rdfs:label "rules/node-roles.rq" ;
+    rdfs:comment "commit 9fe27f8" .
+
+ex:bad-rulerun-label-not-file a cspo:DeductiveInference ;
+    rdfs:label "node roles" ;
+    rdfs:comment "ontologien 9fe27f8" .
+
+ex:bad-rulerun-two-commits a cspo:DeductiveInference ;
+    rdfs:label "rules/node-roles.rq" ;
+    rdfs:comment "ontologien 900912b",
+        "ontologien 9fe27f8" .
+
+ex:bad-rulerun-unknown-rule a cspo:DeductiveInference ;
+    rdfs:label "rules/no-such-rule.rq" ;
+    rdfs:comment "ontologien 9fe27f8" .
+
+ex:bad-source-license-text a cspo:DataSource ;
+    rdfs:label "X" ;
+    dcterms:license "dl-de/by-2-0" ;
+    cspo:hasSovereignty cspo:EUSovereign .
+
+ex:bad-source-no-sovereignty a cspo:DataSource ;
+    rdfs:label "X" .
+
+ex:bad-source-two-licenses a cspo:DataSource ;
+    rdfs:label "X" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/>,
+        <https://www.govdata.de/dl-de/by-2-0> ;
+    cspo:hasSovereignty cspo:EUSovereign .
+
+ex:bad-source-two-sovereignties a cspo:DataSource ;
+    rdfs:label "X" ;
+    cspo:hasSovereignty cspo:EUSovereign,
+        cspo:USPrivate .
+
+ex:bad-source-unknown-sovereignty a cspo:DataSource ;
+    rdfs:label "X" ;
+    cspo:hasSovereignty cspo:ObservedImpact .
+
+ex:bad-unspecified-in-region a cspo:UnspecifiedPlace ;
+    rdfs:label "X" ;
+    cspo:locatedIn ex:ok-de600 .
+
+ex:bad-unspecified-two-countries a cspo:UnspecifiedPlace ;
+    rdfs:label "X" ;
+    cspo:locatedIn ex:ok-cn,
+        ex:ok-de .
+
+ex:bad-water-no-label a cspo:WaterBody .
+
+ex:bad-xwalk-string-heuristic a cspo:CorrespondenceTable ;
+    rdfs:label "X" ;
+    cspo:isHeuristic "true" .
+
+<urn:example:ok-cn/node> a cspo:Node ;
+    rdfs:label "China" ;
+    cspo:representsArea ex:ok-cn .
+
+ex:ok-listing-under-bad-list a cspo:CriticalityListing ;
+    cspo:accordingTo ex:bad-list-class-not-defined ;
+    cspo:hasCriticalityClass cspo:LowClass ;
+    cspo:lists ex:ok-cat .
+
+ex:ok-req-under-bad-regime a cspo:AvailabilityRequirement ;
+    cspo:accordingTo ex:bad-regime-level-not-defined ;
+    cspo:hasIndicatorValue ex:ok-iv-stock ;
+    cspo:requirementFor ex:ok-cat .
+
+ex:ok-status-under-bad-regime a cspo:StatusAssertion ;
+    cspo:hasStatusType cspo:SanctionTarget ;
+    cspo:statusOf ex:ok-actor ;
+    cspo:underRegime ex:bad-regime-status-not-defined ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+<urn:example:bad-flow-decimal-tkm/tkm> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:TonneKilometre ;
+    cspo:numericValue 1.5 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-decimal-tonnes/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.5 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-destination-not-node/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-goods-not-goods/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-method-not-method/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-mode-token/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-modelled-by-survey/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-negative-tkm/tkm> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:TonneKilometre ;
+    cspo:numericValue -5.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-negative-tonnes/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue -5.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-no-destination/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-no-method/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-no-mode/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-no-origin/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-no-period/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-no-source/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-no-value-basis/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-no-year/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-origin-not-node/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-relation-token/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-string-year/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-two-destinations/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-two-goods/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-two-methods/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-two-modes/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-two-origins/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-two-periods/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-two-relations/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-two-tkm/tkm> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:TonneKilometre ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-two-tkm/tkm2> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:TonneKilometre ;
+    cspo:numericValue 2.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-two-tonnes/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-two-tonnes/rate2> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 2.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-two-value-bases/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-two-years/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-value-basis-token/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-year-1800/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-year-2200/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+<urn:example:bad-flow-year-mismatch/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+ex:bad-hz-assessment a cspo:RiskAssessment ;
+    prov:wasGeneratedBy ex:ok-run ;
+    cspo:accordingTo ex:ok-amethod ;
+    cspo:assesses ex:ok-cn ;
+    cspo:hasIndicatorValue ex:ok-iv-risk .
+
+ex:bad-net-focus-not-place a cspo:ObservedNetwork ;
+    cspo:focusRegion ex:ok-station ;
+    cspo:includesNode <urn:example:ok-de600/node>,
+        <urn:example:ok-dea23/node> .
+
+ex:bad-net-no-focus a cspo:ObservedNetwork ;
+    cspo:includesNode <urn:example:ok-de600/node>,
+        <urn:example:ok-dea23/node> .
+
+<urn:example:bad-obs-category-not-goods/result> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 .
+
+<urn:example:bad-obs-date-time/result> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Centimetre ;
+    cspo:numericValue 1.0 .
+
+<urn:example:bad-obs-literal-feature/result> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Centimetre ;
+    cspo:numericValue 1.0 .
+
+<urn:example:bad-obs-no-feature/result> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Centimetre ;
+    cspo:numericValue 1.0 .
+
+<urn:example:bad-obs-no-property/result> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Centimetre ;
+    cspo:numericValue 1.0 .
+
+<urn:example:bad-obs-no-time/result> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Centimetre ;
+    cspo:numericValue 1.0 .
+
+<urn:example:bad-obs-token-property/result> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Centimetre ;
+    cspo:numericValue 1.0 .
+
+<urn:example:bad-obs-two-categories/result> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 .
+
+<urn:example:bad-obs-two-features/result> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Centimetre ;
+    cspo:numericValue 1.0 .
+
+<urn:example:bad-obs-two-properties/result> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Centimetre ;
+    cspo:numericValue 1.0 .
+
+<urn:example:bad-obs-two-results/result> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Centimetre ;
+    cspo:numericValue 1.0,
+        2.0 .
+
+<urn:example:bad-obs-two-times/result> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Centimetre ;
+    cspo:numericValue 1.0 .
+
+<urn:example:bad-obs-unknown-property/result> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Centimetre ;
+    cspo:numericValue 1.0 .
+
+ex:ok-actor a iof:Agent ;
+    rdfs:label "Firma" .
+
+ex:ok-amethod2 a cspo:AssessmentMethod ;
+    rdfs:label "Scoring 2" .
+
+<urn:example:ok-cat/node> a cspo:Node ;
+    cspo:representsFacility ex:ok-cat .
+
+ex:ok-depmethod2 a cspo:DependencyMethod ;
+    rdfs:label "Method 2" .
+
+ex:ok-flow a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:belongsToNetwork ex:bad-net-focus-not-place,
+        ex:bad-net-no-focus,
+        ex:ok-net,
+        ex:ok-net2 ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:ok-flow/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+<urn:example:ok-flow/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+ex:ok-hazard2 a cspo:HazardSituation ;
+    cspo:hazardIn ex:ok-de .
+
+ex:ok-iv-stock2 a cspo:IndicatorValue ;
+    cspo:numericValue 3.0 ;
+    cspo:ofIndicator cspo:MinimumStockCoverage .
+
+ex:ok-iv3 a cspo:IndicatorValue ;
+    cspo:numericValue 0.7 ;
+    cspo:ofIndicator cspo:DemandIntensity .
+
+ex:ok-list2 a cspo:CriticalProductList ;
+    rdfs:label "List 2" ;
+    cspo:fromSource ex:ok-src .
+
+ex:ok-net2 a cspo:ObservedNetwork ;
+    cspo:focusRegion ex:ok-dea23 ;
+    cspo:includesNode <urn:example:ok-de600/node>,
+        <urn:example:ok-dea23/node> .
+
+ex:ok-regime2 a cspo:Regime ;
+    rdfs:label "Regime 2" ;
+    cspo:fromSource ex:ok-src .
+
+<urn:example:ok-src/node> a cspo:Node ;
+    rdfs:label "Source" ;
+    cspo:representsFacility ex:ok-src .
+
+ex:ok-src2 a cspo:DataSource ;
+    rdfs:label "Source 2" ;
+    cspo:hasSovereignty cspo:EUSovereign .
+
+ex:ok-station2 a cspo:GaugingStation ;
+    rdfs:label "DÜSSELDORF" ;
+    cspo:locatedIn ex:ok-dea23 .
+
+ex:ok-survey2 a cspo:StatisticalSurvey ;
+    rdfs:label "Survey 2" ;
+    cspo:documentedIn ex:ok-src ;
+    cspo:weightBasis cspo:GoodsWeight .
+
+ex:ok-xwalk2 a cspo:CorrespondenceTable ;
+    rdfs:label "Table 2" .
+
+<urn:example:ok-deham/node> a cspo:Node ;
+    rdfs:label "Hamburg" ;
+    cspo:representsArea ex:ok-deham .
+
+ex:ok-net a cspo:ObservedNetwork ;
+    cspo:focusRegion ex:ok-de600 ;
+    cspo:includesNode <urn:example:ok-de600/node>,
+        <urn:example:ok-dea23/node> .
+
+ex:ok-rhein a cspo:WaterBody ;
+    rdfs:label "Rhein" .
+
+ex:ok-cat-cpa2 a cspo:Commodity ;
+    cspo:code "20" ;
+    cspo:inScheme cspo:CPA21 .
+
+ex:ok-iv-risk a cspo:IndicatorValue ;
+    cspo:numericValue 0.5 ;
+    cspo:ofIndicator cspo:EventRiskScore .
+
+ex:ok-etype a cspo:EventType ;
+    cspo:code "nat-hyd-flo" ;
+    cspo:inScheme cspo:EMDATTypes .
+
+ex:ok-dea23 a cspo:AdministrativeRegion ;
+    rdfs:label "Köln" ;
+    cspo:locatedIn ex:ok-de ;
+    cspo:nutsCode "DEA23" ;
+    cspo:nutsLevel 3 .
+
+ex:ok-cat2 a cspo:Commodity ;
+    cspo:code "GT07" ;
+    cspo:inScheme cspo:NST2007 .
+
+ex:ok-list a cspo:CriticalProductList ;
+    rdfs:label "List" ;
+    cspo:fromSource ex:ok-src .
+
+ex:ok-iv-stock a cspo:IndicatorValue ;
+    cspo:numericValue 2.0 ;
+    cspo:ofIndicator cspo:MinimumStockCoverage .
+
+ex:ok-regime a cspo:Regime ;
+    rdfs:label "Regime" ;
+    cspo:fromSource ex:ok-src .
+
+ex:ok-cn a cspo:Country ;
+    rdfs:label "China" ;
+    cspo:isoCountryCode "CN" .
+
+ex:ok-iv a cspo:IndicatorValue ;
+    cspo:numericValue 0.5 ;
+    cspo:ofIndicator cspo:DemandIntensity .
+
+ex:ok-xwalk a cspo:CorrespondenceTable ;
+    rdfs:label "Table" .
+
+ex:ok-cat-cpa a cspo:Commodity ;
+    cspo:code "21" ;
+    cspo:inScheme cspo:CPA21 .
+
+ex:ok-station a cspo:GaugingStation ;
+    rdfs:label "KÖLN" ;
+    cspo:locatedIn ex:ok-dea23 .
+
+ex:ok-amethod a cspo:AssessmentMethod ;
+    rdfs:label "Scoring" .
+
+ex:ok-hazard a cspo:HazardSituation ;
+    cspo:hazardIn ex:ok-cn .
+
+ex:ok-de a cspo:Country ;
+    rdfs:label "Deutschland" ;
+    cspo:isoCountryCode "DE" .
+
+ex:ok-depmethod a cspo:DependencyMethod ;
+    rdfs:label "Method" .
+
+ex:ok-deham a cspo:PortLocation ;
+    rdfs:label "Hamburg" ;
+    cspo:locatedIn ex:ok-de600 ;
+    cspo:unlocode "DEHAM" .
+
+ex:ok-survey a cspo:StatisticalSurvey ;
+    rdfs:label "Survey" ;
+    cspo:documentedIn ex:ok-src ;
+    cspo:weightBasis cspo:GoodsWeight .
+
+<urn:example:ok-de600/node> a cspo:Node ;
+    rdfs:label "Hamburg" ;
+    cspo:representsArea ex:ok-de600 .
+
+<urn:example:ok-dea23/node> a cspo:Node ;
+    rdfs:label "Köln" ;
+    cspo:representsArea ex:ok-dea23 .
+
+ex:ok-de600 a cspo:AdministrativeRegion ;
+    rdfs:label "Hamburg" ;
+    cspo:locatedIn ex:ok-de ;
+    cspo:nutsCode "DE600" ;
+    cspo:nutsLevel 3 .
+
+ex:ok-src a cspo:DataSource ;
+    rdfs:label "Source" ;
+    cspo:hasSovereignty cspo:EUSovereign .
+
+ex:ok-cat a cspo:Commodity ;
+    cspo:code "GT04" ;
+    cspo:inScheme cspo:NST2007 .
+

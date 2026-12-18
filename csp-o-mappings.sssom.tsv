@@ -1,0 +1,136 @@
+# curie_map:
+#   cspo: https://w3id.org/csp-o#
+#   iof: https://spec.industrialontologies.org/ontology/construct/
+#   cco: https://www.commoncoreontologies.org/
+#   cbv: https://ref.gs1.org/cbv/
+#   epcis: https://ref.gs1.org/epcis/
+#   fed-dt: https://ontology.tno.nl/logistics/federated/DigitalTwin#
+#   fed-loc: https://ontology.tno.nl/logistics/federated/Location#
+#   fed-lr: https://ontology.tno.nl/logistics/federated/LocationRoles#
+#   fed-ev: https://ontology.tno.nl/logistics/federated/Event#
+#   fed-lp: https://ontology.tno.nl/logistics/federated/LegalPerson#
+#   schema: http://schema.org/
+#   prov: http://www.w3.org/ns/prov#
+#   sosa: http://www.w3.org/ns/sosa/
+#   dcat: http://www.w3.org/ns/dcat#
+#   dcterms: http://purl.org/dc/terms/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+# mapping_set_id: https://w3id.org/csp-o/mappings/csp-o-external.sssom.tsv
+# mapping_set_version: 1.0.0
+# mapping_set_description: Mappings der CSP-O 1.0.0 (Kern mit Ausrichtungsmodul; Resilienz-, Referenz-, Herkunfts-, Statistik-, Gefährdungs- und Bewertungsmodul) und in CSP-O wiederverwendeter IOF-Terme auf CCO 2.2, GS1 EPCIS 2.0 / CBV 2.0, das FEDeRATED Semantic Model 0.3.0, schema.org, PROV-O, SOSA, SKOS, DCAT und DCMI Terms. Terme, die die Module schon axiomatisch an PROV-O, SOSA oder GeoSPARQL ausrichten, stehen hier nur, wenn das Mapping etwas hinzufügt. Alle CCO- und FEDeRATED-Objekt-IRIs wurden an den Quelldateien geprüft (CCO Merged v2.2 vom 2026-08-13, FEDeRATED-Semantic-Model v0.3.0), die übrigen an den offiziellen Vokabularen (cbv-ontology.ttl 2.0, epcis-ontology.ttl 2.0, schema.org, PROV-O, SOSA, SKOS, DCAT 3, DCMI Terms).
+# license: https://creativecommons.org/licenses/by/4.0/
+# mapping_date: 2026-12-17
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	comment
+cspo:TransportActivity	Transport	skos:closeMatch	cco:ont00000595	Act of Cargo Transportation	semapv:ManualMappingCuration	0.8	CCO-Act ist auf Fracht beschränkt; CSP-O-Transport umfasst auch Leercontainer-Umläufe.
+cspo:TransportActivity	Transport	skos:broadMatch	cco:ont00000065	Act of Location Change	semapv:ManualMappingCuration	0.9	
+cspo:Location	Ort	skos:closeMatch	cco:ont00000472	Geospatial Region	semapv:ManualMappingCuration	0.8	
+cspo:Port	Hafen	skos:closeMatch	cco:ont00001258	Port	semapv:ManualMappingCuration	0.8	
+cspo:Terminal	Umschlagterminal	skos:broadMatch	cco:ont00000226	Transportation Facility	semapv:ManualMappingCuration	0.8	
+cspo:CustomsWarehouse	Zolllager	skos:broadMatch	cco:ont00000375	Warehouse	semapv:ManualMappingCuration	0.9	
+cspo:ColdStore	Kühllager	skos:broadMatch	cco:ont00000375	Warehouse	semapv:ManualMappingCuration	0.9	
+cspo:ProductionSite	Erzeugungsstandort	skos:narrowMatch	cco:ont00000339	Agricultural Facility	semapv:ManualMappingCuration	0.7	CSP-O-Klasse umfasst auch nichtlandwirtschaftliche Urproduktion.
+cspo:RetailOutlet	Verkaufsstelle	skos:narrowMatch	cco:ont00000040	Grocery Store	semapv:ManualMappingCuration	0.8	
+cspo:ProcessingActivity	Verarbeitung	skos:closeMatch	cco:ont00001359	Act of Manufacturing	semapv:ManualMappingCuration	0.8	
+cspo:ConsumptionActivity	Verbrauch	skos:closeMatch	cco:ont00000949	Act of Consumption	semapv:ManualMappingCuration	0.8	
+cspo:TradeTransaction	Handelsgeschäft	skos:relatedMatch	cco:ont00001334	Act of Purchasing	semapv:ManualMappingCuration	0.6	Kaufakt ist die Käuferperspektive des Eigentumsübergangs.
+cspo:TransportMeans	Transportmittel	skos:closeMatch	cco:ont00000713	Vehicle	semapv:ManualMappingCuration	0.8	
+cspo:RoadVehicle	Straßenfahrzeug	skos:broadMatch	cco:ont00000618	Ground Vehicle	semapv:ManualMappingCuration	0.8	
+cspo:RailVehicle	Schienenfahrzeug	skos:closeMatch	cco:ont00000796	Rail Transport Vehicle	semapv:ManualMappingCuration	0.9	
+cspo:Vessel	Schiff	skos:closeMatch	cco:ont00000440	Watercraft	semapv:ManualMappingCuration	0.9	
+cspo:Aircraft	Luftfahrzeug	skos:exactMatch	cco:ont00001043	Aircraft	semapv:ManualMappingCuration	0.95	
+cspo:IntermodalLoadingUnit	Intermodale Ladeeinheit	skos:broadMatch	cco:ont00000020	Container	semapv:ManualMappingCuration	0.7	
+cspo:performedBy	ausgeführt von	skos:closeMatch	cco:ont00001833	has agent	semapv:ManualMappingCuration	0.9	
+cspo:hasMaterialInput	hat Material-Input	skos:broadMatch	cco:ont00001921	has input	semapv:ManualMappingCuration	0.9	
+cspo:hasMaterialOutput	hat Material-Output	skos:broadMatch	cco:ont00001986	has output	semapv:ManualMappingCuration	0.9	
+cspo:occursAtFacility	findet statt in Anlage	skos:relatedMatch	cco:ont00001918	occurs at	semapv:ManualMappingCuration	0.6	CCO-Relation verweist auf einen Site, CSP-O auf die Anlage.
+cspo:representsFacility	repräsentiert Anlage	skos:broadMatch	cco:ont00001808	is about	semapv:ManualMappingCuration	0.9	
+cspo:PrimaryProduction	Urproduktion	skos:relatedMatch	cbv:BizStep-commissioning	commissioning	semapv:ManualMappingCuration	0.7	CBV ordnet Ernte (harvesting) dem Schritt commissioning zu.
+cspo:TransportActivity	Transport	skos:relatedMatch	cbv:BizStep-transporting	transporting	semapv:ManualMappingCuration	0.9	BizStep ist Ereigniskategorie, CSP-O-Klasse Prozess; angeglichen an die Stichprobe E5.
+cspo:TransportLeg	Transportabschnitt	skos:relatedMatch	cbv:BizStep-departing	departing	semapv:ManualMappingCuration	0.8	Beginn des Abschnitts.
+cspo:TransportLeg	Transportabschnitt	skos:relatedMatch	cbv:BizStep-arriving	arriving	semapv:ManualMappingCuration	0.8	Ende des Abschnitts.
+cspo:Loading	Beladen	skos:relatedMatch	cbv:BizStep-loading	loading	semapv:ManualMappingCuration	0.9	Aktivität vs. Geschäftsschritt, angeglichen an die Stichprobe E5.
+cspo:Unloading	Entladen	skos:relatedMatch	cbv:BizStep-unloading	unloading	semapv:ManualMappingCuration	0.9	Aktivität vs. Geschäftsschritt, angeglichen an die Stichprobe E5.
+cspo:StorageActivity	Lagerung	skos:relatedMatch	cbv:BizStep-storing	storing	semapv:ManualMappingCuration	0.8	Aktivität vs. Geschäftsschritt, angeglichen an die Stichprobe E5.
+cspo:ConsolidationActivity	Konsolidierung	skos:relatedMatch	cbv:BizStep-packing	packing	semapv:ManualMappingCuration	0.8	Aktivität vs. Geschäftsschritt, angeglichen an die Stichprobe E5.
+cspo:DeconsolidationActivity	Dekonsolidierung	skos:relatedMatch	cbv:BizStep-unpacking	unpacking	semapv:ManualMappingCuration	0.8	Aktivität vs. Geschäftsschritt, angeglichen an die Stichprobe E5.
+cspo:Inspection	Kontrolle	skos:relatedMatch	cbv:BizStep-inspecting	inspecting	semapv:ManualMappingCuration	0.8	Aktivität vs. Geschäftsschritt, angeglichen an die Stichprobe E5.
+cspo:RetailSale	Verkauf an Endkunden	skos:relatedMatch	cbv:BizStep-retail_selling	retail selling	semapv:ManualMappingCuration	0.9	Aktivität vs. Geschäftsschritt, der Ereignisse klassifiziert (Stichprobe E5).
+cspo:EventRecord	Ereignisdatensatz	skos:narrowMatch	epcis:EPCISEvent	EPCISEvent	semapv:ManualMappingCuration	0.8	CSP-O-Datensatz ist allgemeiner als EPCIS (auch FEDeRATED-Events).
+cspo:TransformationActivity	Transformation	skos:relatedMatch	epcis:TransformationEvent	TransformationEvent	semapv:ManualMappingCuration	0.8	Event meldet die Transformation, ist sie nicht.
+cspo:ConsolidationActivity	Konsolidierung	skos:relatedMatch	epcis:AggregationEvent	AggregationEvent	semapv:ManualMappingCuration	0.7	
+cspo:TradeTransaction	Handelsgeschäft	skos:relatedMatch	epcis:TransactionEvent	TransactionEvent	semapv:ManualMappingCuration	0.6	
+cspo:EventRecord	Ereignisdatensatz	skos:closeMatch	fed-ev:Event	Event	semapv:ManualMappingCuration	0.8	
+cspo:Goods	Gut	skos:closeMatch	fed-dt:Goods	Goods	semapv:ManualMappingCuration	0.8	
+cspo:Consignment	Sendung	skos:relatedMatch	fed-dt:Cargo	Cargo	semapv:ManualMappingCuration	0.6	
+cspo:TransportMeans	Transportmittel	skos:closeMatch	fed-dt:TransportMeans	TransportMeans	semapv:ManualMappingCuration	0.9	
+cspo:Vessel	Schiff	skos:closeMatch	fed-dt:Vessel	Vessel	semapv:ManualMappingCuration	0.8	
+cspo:InlandVessel	Binnenschiff	skos:closeMatch	fed-dt:Barge	Barge	semapv:ManualMappingCuration	0.8	
+cspo:Aircraft	Luftfahrzeug	skos:closeMatch	fed-dt:Airplane	Airplane	semapv:ManualMappingCuration	0.8	
+cspo:RoadVehicle	Straßenfahrzeug	skos:narrowMatch	fed-dt:Truck	Truck	semapv:ManualMappingCuration	0.8	
+cspo:RailVehicle	Schienenfahrzeug	skos:closeMatch	fed-dt:Train	Train	semapv:ManualMappingCuration	0.8	
+cspo:Pallet	Palette	skos:closeMatch	fed-dt:Pallet	Pallet	semapv:ManualMappingCuration	0.9	FEDeRATED modelliert den digitalen Zwilling, nicht das Artefakt (Stichprobe E5).
+cspo:ULD	ULD	skos:closeMatch	fed-dt:ULD	ULD	semapv:ManualMappingCuration	0.9	FEDeRATED modelliert den digitalen Zwilling, nicht das Artefakt; angeglichen an die Stichprobe E5.
+cspo:Semitrailer	Sattelauflieger	skos:closeMatch	fed-dt:Trailer	Trailer	semapv:ManualMappingCuration	0.7	
+iof:FreightContainer	freight container	skos:closeMatch	fed-dt:Container	Container	semapv:ManualMappingCuration	0.9	In CSP-O wiederverwendeter IOF-Term.
+cspo:Location	Ort	skos:closeMatch	schema:Place	Place	semapv:ManualMappingCuration	0.7	FEDeRATED verwendet schema:Place als Ortsklasse.
+cspo:Port	Hafen	skos:closeMatch	fed-loc:Port	Port	semapv:ManualMappingCuration	0.8	
+cspo:Terminal	Umschlagterminal	skos:closeMatch	fed-loc:Terminal	Terminal	semapv:ManualMappingCuration	0.8	
+cspo:TransshipmentNode	Umschlagknoten	skos:relatedMatch	fed-lr:Transshipment	Transshipment	semapv:ManualMappingCuration	0.6	FEDeRATED modelliert dies als Ortsrolle.
+cspo:ConsolidationActivity	Konsolidierung	skos:relatedMatch	fed-lr:PlaceOfStuffing	PlaceOfStuffing	semapv:ManualMappingCuration	0.6	Ortsrolle des Ereignisses.
+cspo:DeconsolidationActivity	Dekonsolidierung	skos:relatedMatch	fed-lr:PlaceOfStripping	PlaceOfStripping	semapv:ManualMappingCuration	0.6	Ortsrolle des Ereignisses.
+cspo:SevereWeatherEvent	Unwetter	skos:broadMatch	cco:ont00000007	Natural Process	semapv:ManualMappingCuration	0.8	CCO hat keine Klassen für Wetter- oder Hochwasserereignisse.
+cspo:LabourAction	Arbeitskampf	skos:broadMatch	cco:ont00002082	Act of Refrain	semapv:ManualMappingCuration	0.7	Streik als kollektives Unterlassen der Arbeit; Bummelstreik nur teilweise. CCO hat keine Klasse für Arbeitskämpfe.
+cspo:exposedTo	exponiert gegenüber	skos:narrowMatch	cco:ont00001805	is disrupted by	semapv:ManualMappingCuration	0.6	Eine gestörte Aktivität ist exponiert, nicht umgekehrt: Exposition ist Betroffenheit, keine Schadensaussage.
+cspo:CriticalityRating	Kritikalitätseinstufung	skos:closeMatch	cco:ont00000369	Priority Measurement Information Content Entity	semapv:ManualMappingCuration	0.8	Ordinale Einstufung nach der Bedeutung für die Versorgung.
+cspo:ConflictEvent	Konfliktereignis	skos:broadMatch	cco:ont00001147	Act of Violence	semapv:ManualMappingCuration	0.8	UCDP erfasst tödliche organisierte Gewalt; cco:Act of Military Force wäre auf Streitkräfte beschränkt.
+cspo:PoliticalEvent	politisches Ereignis	skos:broadMatch	cco:ont00001327	Social Act	semapv:ManualMappingCuration	0.6	CAMEO kodiert Akte politischer Akteure (Protest, Drohung, Sanktion).
+cspo:Country	Staat	skos:closeMatch	cco:ont00000139	Domain of a Country	semapv:ManualMappingCuration	0.8	
+cspo:AdministrativeRegion	Verwaltungsregion	skos:closeMatch	cco:ont00001152	Government Domain	semapv:ManualMappingCuration	0.7	NUTS-Regionen sind meist Verwaltungseinheiten (in CCO First- bis Third-Order Administrative Region); rein statistische entsprechen cco:Division of Delimiting Domain.
+cspo:PopulatedPlace	Siedlung	skos:closeMatch	cco:ont00000224	Populated place	semapv:ManualMappingCuration	0.8	CCO: materielles Merkmal; CSP-O: Ort (wie cspo:Location zu Geospatial Region).
+cspo:WaterBody	Gewässer	skos:broadMatch	cco:ont00000563	Hydrographic Feature	semapv:ManualMappingCuration	0.8	CSP-O-Klasse auf Wasserstraßen (Fluss, Kanal) beschränkt.
+cspo:TransportInfrastructure	Verkehrsinfrastruktur	skos:narrowMatch	cco:ont00000226	Transportation Facility	semapv:ManualMappingCuration	0.8	Brücken, Tunnel und Fahrrinnen sind in CCO Transportation Artifacts, keine Facilities.
+cspo:RailStation	Bahnhof	skos:closeMatch	cco:ont00000108	Rail Facility	semapv:ManualMappingCuration	0.8	
+cspo:RailTunnel	Eisenbahntunnel	skos:broadMatch	cco:ont00000704	Constructed Tunnel	semapv:ManualMappingCuration	0.9	
+cspo:RailBridge	Eisenbahnbrücke	skos:broadMatch	cco:ont00001099	Bridge	semapv:ManualMappingCuration	0.9	
+cspo:MonitoringStation	Messstation	skos:broadMatch	cco:ont00000021	Sensor Platform	semapv:ManualMappingCuration	0.7	Die Station trägt die Sensoren.
+cspo:HealthcareFacility	Gesundheitseinrichtung	skos:closeMatch	cco:ont00000055	Healthcare Facility	semapv:ManualMappingCuration	0.8	CSP-O schließt Pflegeeinrichtungen ein.
+cspo:Hospital	Krankenhaus	skos:closeMatch	cco:ont00001098	Hospital	semapv:ManualMappingCuration	0.9	
+cspo:Document	Dokument	skos:narrowMatch	cco:ont00002039	Document Content Entity	semapv:ManualMappingCuration	0.8	CSP-O-Dokumente umfassen auch Warnmeldungen und Social-Media-Beiträge (in CCO Message).
+cspo:Report	Bericht	skos:closeMatch	cco:ont00002043	Report	semapv:ManualMappingCuration	0.9	
+cspo:Advisory	Warnmeldung	skos:closeMatch	cco:ont00002011	Warning Message	semapv:ManualMappingCuration	0.9	
+cspo:ClassificationScheme	Klassifikation	skos:closeMatch	cco:ont00002008	Code List	semapv:ManualMappingCuration	0.7	Hierarchische Klassifikationen (HS, ATC) sind mehr als Listen.
+cspo:Observation	Beobachtung	skos:closeMatch	cco:ont00000345	Act of Measuring	semapv:ManualMappingCuration	0.8	Beide Akte; Schätzungen in CCO als Unterklasse Act of Estimation.
+cspo:Derivation	Ableitung	skos:closeMatch	cco:ont00001158	Act of Data Transformation	semapv:ManualMappingCuration	0.8	CCO-Akt umfasst jede algorithmische Verarbeitung von Informationsentitäten, nicht nur cspo:StructuralTransformation.
+cspo:DerivationRule	Ableitungsregel	skos:broadMatch	cco:ont00000653	Algorithm	semapv:ManualMappingCuration	0.7	Deklarative SPARQL-Regel als Algorithmus der Ableitung.
+cspo:HumanAssertion	Menschliche Aussage	skos:closeMatch	cco:ont00000379	Act of Representative Communication	semapv:ManualMappingCuration	0.7	Manuelle Unterdrückung ist eher ein deklarativer Akt.
+cspo:Validation	Validierung	skos:broadMatch	cco:ont00000636	Act of Appraisal	semapv:ManualMappingCuration	0.7	Beurteilung der Datenqualität gegen Regeln oder Shapes.
+cspo:ManualCorrection	Manuelle Korrektur	skos:relatedMatch	epcis:ErrorDeclaration	ErrorDeclaration	semapv:ManualMappingCuration	0.6	EPCIS erklärt ein ganzes Ereignis für fehlerhaft (Zeitpunkt, Grund, Korrekturereignisse); CSP-O korrigiert einen Wert.
+cspo:PortLocation	Hafenort	skos:closeMatch	fed-loc:Port	Port	semapv:ManualMappingCuration	0.8	fed-loc:Port ist ein schema:Place, also der Ort; die Anlage ist cspo:Port.
+cspo:AirportLocation	Flughafenort	skos:closeMatch	fed-lr:Airport	Airport	semapv:ManualMappingCuration	0.7	FEDeRATED: infrastrukturelle Ortsrolle eines schema:Place.
+cspo:RailStation	Bahnhof	skos:closeMatch	fed-lr:RailwayStation	Railway Station	semapv:ManualMappingCuration	0.7	FEDeRATED: infrastrukturelle Ortsrolle, nur Güterverkehr.
+cspo:Document	Dokument	skos:narrowMatch	fed-dt:Document	Document	semapv:ManualMappingCuration	0.7	FEDeRATED: Handels- und Transportdokumente (z. B. Konnossement).
+cspo:lei	LEI	skos:broadMatch	fed-lp:legalPersonIdentifier	Legal Person Identifier	semapv:ManualMappingCuration	0.8	In FEDeRATED mit legalPersonIdentificationScheme „LEI“.
+cspo:DisruptiveEvent	Störereignis	skos:broadMatch	schema:Event	Event	semapv:ManualMappingCuration	0.7	schema:Event ist allgemein (Beispiele: Konzert, Vortrag).
+cspo:eventStart	Ereignisbeginn	skos:closeMatch	schema:startDate	startDate	semapv:ManualMappingCuration	0.9	
+cspo:eventEnd	Ereignisende	skos:closeMatch	schema:endDate	endDate	semapv:ManualMappingCuration	0.9	
+cspo:eventOccursIn	findet statt in	skos:closeMatch	schema:location	location	semapv:ManualMappingCuration	0.8	
+cspo:Country	Staat	skos:closeMatch	schema:Country	Country	semapv:ManualMappingCuration	0.9	Von FEDeRATED verwendet.
+cspo:AdministrativeRegion	Verwaltungsregion	skos:closeMatch	schema:AdministrativeArea	AdministrativeArea	semapv:ManualMappingCuration	0.8	Von FEDeRATED verwendet.
+cspo:PopulatedPlace	Siedlung	skos:narrowMatch	schema:City	City	semapv:ManualMappingCuration	0.8	Von FEDeRATED verwendet; CSP-O schließt kleinere Siedlungen ein.
+cspo:LegalText	Rechtstext	skos:closeMatch	schema:Legislation	Legislation	semapv:ManualMappingCuration	0.9	
+cspo:SocialPost	Social-Media-Beitrag	skos:closeMatch	schema:SocialMediaPosting	SocialMediaPosting	semapv:ManualMappingCuration	0.9	Informationsentität (BFO) vs. CreativeWork (Stichprobe E5).
+cspo:lei	LEI	skos:exactMatch	schema:leiCode	leiCode	semapv:ManualMappingCuration	0.95	ISO 17442.
+cspo:iataCode	IATA-Code	skos:broadMatch	schema:iataCode	iataCode	semapv:ManualMappingCuration	0.9	schema.org auch für Fluggesellschaften.
+cspo:Derivation	Ableitung	skos:relatedMatch	prov:Derivation	Derivation	semapv:ManualMappingCuration	0.7	Namensgleich, aber verschieden: prov:Derivation ist die qualifizierte Ableitungsbeziehung zwischen Entitäten, cspo:Derivation die Tätigkeit dahinter (prov:hadActivity).
+cspo:DerivationRule	Ableitungsregel	skos:broadMatch	prov:Plan	Plan	semapv:ManualMappingCuration	0.8	Über prov:qualifiedAssociation/prov:hadPlan an der Inferenz.
+cspo:FlowMethod	Strom-Methode	skos:broadMatch	prov:Plan	Plan	semapv:ManualMappingCuration	0.7	Erhebung oder Modell als Plan der erzeugenden Tätigkeit.
+cspo:AssessmentMethod	Bewertungsmethode	skos:broadMatch	prov:Plan	Plan	semapv:ManualMappingCuration	0.8	
+cspo:DependencyMethod	Abhängigkeits-Methode	skos:broadMatch	prov:Plan	Plan	semapv:ManualMappingCuration	0.8	
+cspo:MonitoringStation	Messstation	skos:broadMatch	sosa:Platform	Platform	semapv:ManualMappingCuration	0.8	Messungen der Station sind cspo:Observation.
+cspo:NodeStateRecord	Knotenzustand	skos:relatedMatch	sosa:Observation	Observation	semapv:ManualMappingCuration	0.6	Aussage, die auf einer Beobachtung beruht (cspo:evidencedBy), kein Ereignis. Übersetzung: cspo:stateOf zu sosa:hasFeatureOfInterest, cspo:hasNodeStatus zu sosa:hasResult.
+cspo:ClassificationScheme	Klassifikation	skos:closeMatch	skos:ConceptScheme	Concept Scheme	semapv:ManualMappingCuration	0.9	
+cspo:inScheme	in Klassifikation	skos:closeMatch	skos:inScheme	is in scheme	semapv:ManualMappingCuration	0.9	Statt skos:inScheme; in CSP-O funktional.
+cspo:code	Code	skos:closeMatch	skos:notation	notation	semapv:ManualMappingCuration	0.9	Statt skos:notation; auch für Wertelisten und Klassifikationen selbst verwendet.
+cspo:DataSource	Datenquelle	skos:closeMatch	dcat:Dataset	Dataset	semapv:ManualMappingCuration	0.9	Lizenz wie in DCAT über dcterms:license.
+cspo:fromSource	stammt aus Quelle	skos:closeMatch	dcterms:source	Source	semapv:ManualMappingCuration	0.8	Zusätzlich zur Ausrichtung an prov:hadPrimarySource im Herkunftsmodul.

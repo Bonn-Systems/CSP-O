@@ -1,0 +1,1356 @@
+###############################################################################
+#  CritSupPort Ontology (CSP-O) – Kernmodul
+#  Version 1.0.0 (2026-12-16) – auf Basis BFO 2020 + IOF
+#  Namespace https://w3id.org/csp-o#
+#
+#  IMPORTE (über catalog-v001.xml lokal aufgelöst)
+#  - BFO 2020 (ISO/IEC 21838-2), Release 2024-01-29, Variante
+#    „temporalized relations“, versionIRI .../obo/bfo/2020/bfo.owl.
+#    Bewusst NICHT bfo-core.owl: IOF importiert genau diese Variante; zwei
+#    BFO-Dokumente mit gleicher Ontologie-IRI im Importabschluss werden so
+#    vermieden. bfo-core ist eine Teilmenge (gleiche IRIs der „some time“-
+#    Relationen).
+#  - IOF Core + Supply Chain (Release 202603, MIT) als BOT-Modul
+#    (imports/iof-import.owl, ROBOT extract; BFO-Axiome entfernt).
+#  PROV-O, GeoSPARQL, SOSA und GS1-CBV-Korrespondenzen: csp-o-align.ttl.
+#  CCO 2.0, FEDeRATED, EPCIS: nur Mapping (csp-o-mappings.sssom.tsv).
+#
+#  WIEDERVERWENDUNG STATT DUPLIKAT (Änderungen ggü. 0.1.0)
+#  Direkt wiederverwendete IOF-Terme (CSP-O-Klasse entfällt):
+#    cspo:Agent/Organization/Person -> iof:Agent/Organization/Person
+#    cspo:Facility                  -> iof:Facility
+#    cspo:Warehouse                 -> iof:StorageFacility
+#    cspo:DistributionCenter        -> iof:DistributionCenter
+#    cspo:Container                 -> iof:FreightContainer (ISO 668)
+#    cspo:WholesalerRole, RetailerRole, ConsignorRole, ConsigneeRole,
+#    FreightForwarderRole          -> gleichnamige iof:-Rollen
+#    cspo:CarrierRole               -> iof:TransportationServiceProviderRole
+#    cspo:WarehouseOperatorRole     -> iof:StorageServiceProviderRole
+#    cspo:hasRole                   -> iof:hasRole
+#  CSP-O-Klassen mit IOF-Oberklasse: Aktivitäten (iof:PlannedProcess,
+#  TransportProcess, StorageProcess, PackagingProcess, ManufacturingProcess,
+#  SupplyChainProcess), Charge (iof:Lot), Sendung (iof:Shipment),
+#  Spezifikationen (iof:InformationContentEntity, SupplyChainPlanSpecification,
+#  ValueExpression, RequirementSpecification), Ort (iof:GeospatialSite).
+#
+#  AUFGELÖSTE KONFLIKTE
+#  (a) Knoten als GDC: cspo:Node ist iof:InformationContentEntity und nutzt
+#      weder BFO located in noch Rollenträgerschaft; Bezug zur Anlage über
+#      cspo:representsFacility ⊑ iof:isAbout. Die IOF-Lesart (Knoten = Site
+#      mit iof:SupplyChainNodeRole) bleibt für die Anlage/den Ort verfügbar.
+#  (b) Transitivität: BFO located in / continuant part of sind nicht
+#      transitiv; transitiv sind nur die CSP-O-Subproperties cspo:locatedIn,
+#      cspo:partOfFacility. Genealogie über eigene Kette, nicht Mereologie.
+#  (c) Spezifikation–Ausführung: Ausführung → Netzwerk/Knoten/Relation als
+#      Subproperties von iof:prescribedBy statt has participant.
+#  (d) EPCIS-Ereignisse sind Datensätze: cspo:EventRecord (ICE), der Beginn
+#      oder Ende einer Aktivität beschreibt – keine Prozessidentität.
+#  (e) CBV-BizSteps bleiben GS1-Individuen; Bezug über cspo:hasBizStep bzw.
+#      Annotation cspo:correspondingBizStep, keine Äquivalenz mit Klassen.
+#  (f) Kein Punning mehr: Typreferenzen der Musterebene sind
+#      Annotationsproperties (IRI-Verweise, MLT-Lesart: Stufe als
+#      Spezifikation, die auf Universalien verweist, nicht deren Instanz).
+#  (g) Disjunktheit über Kategorien liefert BFO; CSP-O deklariert nur
+#      Disjunktheit innerhalb der Spezifikationsklassen.
+#  (h) Descriptions and Situations (DOLCE) in den Datenraum-Modulen:
+#      Situationen (Status, Klassifikationsbrücke, Rolle eines Knotens)
+#      werden beschreibende Informationsentitäten,
+#      dul:satisfies wird cspo:accordingTo; siehe csp-o-reference.ttl.
+###############################################################################
+
+@prefix cspo:     <https://w3id.org/csp-o#> .
+@prefix iof:     <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix obo:     <http://purl.obolibrary.org/obo/> .
+@prefix cbv:     <https://ref.gs1.org/cbv/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix vann:    <http://purl.org/vocab/vann/> .
+
+<https://w3id.org/csp-o> a owl:Ontology ;
+    owl:versionIRI <https://w3id.org/csp-o/1.0.0> ;
+    owl:imports <http://purl.obolibrary.org/obo/bfo/2020/bfo.owl> ,
+                <https://w3id.org/csp-o/imports/iof-import.owl> ;
+    dcterms:title "CritSupPort Ontology (CSP-O) – Kernmodul"@de ,
+                  "CritSupPort Ontology (CSP-O) – core module"@en ;
+    dcterms:description "Mehrebenen-Ontologie für Lieferketten (Muster, Netzwerk, Ströme, Ausführung) auf Basis von BFO 2020 und IOF Core/Supply Chain."@de ,
+        "Multi-level ontology for supply chains (pattern, network, flow, execution) based on BFO 2020 and IOF Core/Supply Chain."@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:creator "Jan Christian Redlich (Bonn Systems GmbH)" , "Tuhin Thodeme (Bonn Systems GmbH)" , "Peter Kloke (Bonn Systems GmbH)" ,
+        "Marlena Schneider (TH Köln)" , "Alexander Fekete (TH Köln)" , "Sebastian Bosse (Fraunhofer HHI)" ;
+    dcterms:created "2026-10-25" ;
+    dcterms:modified "2026-12-16" ;
+    owl:versionInfo "1.0.0" ;
+    vann:preferredNamespacePrefix "cspo" ;
+    vann:preferredNamespaceUri "https://w3id.org/csp-o#" .
+
+#################################################################
+#    Annotationsproperties
+#################################################################
+
+dcterms:title a owl:AnnotationProperty .
+dcterms:description a owl:AnnotationProperty .
+dcterms:creator a owl:AnnotationProperty .
+dcterms:created a owl:AnnotationProperty .
+dcterms:modified a owl:AnnotationProperty .
+vann:preferredNamespacePrefix a owl:AnnotationProperty .
+vann:preferredNamespaceUri a owl:AnnotationProperty .
+skos:definition a owl:AnnotationProperty .
+skos:scopeNote a owl:AnnotationProperty .
+skos:example a owl:AnnotationProperty .
+
+cspo:level a owl:AnnotationProperty ;
+    rdfs:label "Ebene"@de , "level"@en ;
+    skos:definition "Ordnet einen Term der Modellierungsebene zu, auf der er primär verwendet wird."@de ,
+        "Assigns a term to the modelling level at which it is primarily used."@en .
+
+cspo:stageActivityType a owl:AnnotationProperty ;
+    rdfs:label "Tätigkeitstyp der Stufe"@de , "stage activity type"@en ;
+    skos:definition "Verweis (IRI) auf eine Prozessklasse, deren Instanzen die Stufe realisieren, i. d. R. eine Unterklasse von cspo:SupplyChainActivity."@de ,
+        "Reference (IRI) to a process class whose instances realise the stage, usually a subclass of cspo:SupplyChainActivity."@en ;
+    skos:scopeNote "Annotationsproperty statt Punning: Die Stufe ist eine Spezifikation, die auf ein Universale verweist; sie macht keine Aussage, die ein DL-Reasoner über die Klasse auswerten müsste. Typprüfung per SHACL (shp:StageShape)."@de ;
+    cspo:level cspo:PatternLevel .
+
+cspo:stageFacilityType a owl:AnnotationProperty ;
+    rdfs:label "Anlagentyp der Stufe"@de , "stage facility type"@en ;
+    skos:definition "Verweis (IRI) auf eine Unterklasse von iof:Facility, an der die Stufe typischerweise realisiert wird."@de ,
+        "Reference (IRI) to a subclass of iof:Facility at which the stage is typically realised."@en ;
+    cspo:level cspo:PatternLevel .
+
+cspo:stageRoleType a owl:AnnotationProperty ;
+    rdfs:label "Rollentyp der Stufe"@de , "stage role type"@en ;
+    skos:definition "Verweis (IRI) auf eine Unterklasse von iof:AgentRole, die der verantwortliche Akteur der Stufe trägt."@de ,
+        "Reference (IRI) to a subclass of iof:AgentRole that the responsible agent of the stage bears."@en ;
+    cspo:level cspo:PatternLevel .
+
+#################################################################
+#    Modellierungsebenen
+#################################################################
+
+cspo:ModelingLevel a owl:Class ;
+    rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Modellierungsebene"@de , "modeling level"@en ;
+    skos:definition "Information content entity that designates a level at which supply chains are modelled (pattern, network, flow or execution) or the cross-cutting level of terms used across them."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:PatternLevel a owl:NamedIndividual , cspo:ModelingLevel ;
+    rdfs:label "Musterebene"@de , "pattern level"@en ;
+    skos:definition "Generische Lieferkettenmuster: Stufen und zulässige Übergänge einschließlich Alternativen."@de ,
+        "Generic supply chain patterns: stages and admissible transitions, including alternatives."@en .
+cspo:NetworkLevel a owl:NamedIndividual , cspo:ModelingLevel ;
+    rdfs:label "Netzwerkebene"@de , "network level"@en ;
+    skos:definition "Konkrete Konfiguration aus Knoten und verkehrsträgerspezifischen Relationen."@de ,
+        "Concrete configuration of nodes and mode-specific lanes."@en .
+cspo:FlowLevel a owl:NamedIndividual , cspo:ModelingLevel ;
+    rdfs:label "Stromebene"@de , "flow level"@en ;
+    skos:definition "Aggregierte Mengen je Bezugsperiode: Bedarfs-, Plan- und Ist-Ströme."@de ,
+        "Aggregated quantities per reference period: demand, planned and actual flows."@en .
+cspo:ExecutionLevel a owl:NamedIndividual , cspo:ModelingLevel ;
+    rdfs:label "Ausführungsebene"@de , "execution level"@en ;
+    skos:definition "Individuelle Lieferketten: konkrete Aktivitäten mit Chargen, Ladungsträgern, Transportmitteln und Akteuren."@de ,
+        "Individual supply chains: concrete activities with lots, load carriers, means of transport and agents."@en .
+cspo:CrossCuttingLevel a owl:NamedIndividual , cspo:ModelingLevel ;
+    rdfs:label "Querschnitt"@de , "cross-cutting"@en .
+
+[ a owl:AllDifferent ;
+  owl:distinctMembers ( cspo:PatternLevel cspo:NetworkLevel cspo:FlowLevel cspo:ExecutionLevel cspo:CrossCuttingLevel ) ] .
+
+#################################################################
+#    QUERSCHNITT – Rollen (Spezialisierungen von IOF-Rollen)
+#    Wiederverwendet ohne CSP-O-Klasse: iof:WholesalerRole, iof:RetailerRole,
+#    iof:ConsignorRole, iof:ConsigneeRole, iof:FreightForwarderRole,
+#    iof:TransportationServiceProviderRole (Frachtführer),
+#    iof:StorageServiceProviderRole (Lagerhalter).
+#################################################################
+
+cspo:ProducerRole a owl:Class ; rdfs:subClassOf iof:SupplierRole ;
+    rdfs:label "Erzeugerrolle"@de , "producer role"@en ;
+    skos:definition "Rolle eines Akteurs, der Güter in Urproduktion erzeugt und liefert."@de ,
+        "Role of an agent that produces goods in primary production and supplies them."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:ProcessorRole a owl:Class ; rdfs:subClassOf iof:SupplierRole ;
+    rdfs:label "Verarbeiterrolle"@de , "processor role"@en ;
+    skos:definition "Rolle eines Akteurs, der Güter transformiert und die Erzeugnisse liefert (Rösterei, Arzneimittelhersteller)."@de ,
+        "Role of an agent that transforms goods and supplies the products (roaster, pharmaceutical manufacturer)."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:ExporterRole a owl:Class ; rdfs:subClassOf iof:AgentRole ;
+    rdfs:label "Exporteursrolle"@de , "exporter role"@en ;
+    skos:definition "Role of an agent that brings goods out of a customs territory for delivery abroad."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:ImporterRole a owl:Class ; rdfs:subClassOf iof:AgentRole ;
+    rdfs:label "Importeursrolle"@de , "importer role"@en ;
+    skos:definition "Rolle eines Akteurs, der Güter in ein Zollgebiet einführt bzw. dort in Verkehr bringt."@de ,
+        "Role of an agent that brings goods into a customs territory or places them on the market there."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:OnlineRetailerRole a owl:Class ; rdfs:subClassOf iof:RetailerRole ;
+    rdfs:label "Online-Händlerrolle"@de , "online retailer role"@en ;
+    skos:definition "Retailer role of an agent that sells goods to end customers through online channels."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:FoodServiceRole a owl:Class ; rdfs:subClassOf iof:AgentRole ;
+    rdfs:label "Gastronomierolle"@de , "food service role"@en ;
+    skos:definition "Role of an agent that prepares and serves food or beverages for consumption, such as the operator of a restaurant or café."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:InstitutionalConsumerRole a owl:Class ; rdfs:subClassOf iof:CustomerRole ;
+    rdfs:label "Rolle institutioneller Abnehmer"@de , "institutional consumer role"@en ;
+    skos:definition "Rolle einer Einrichtung, die Güter für den Verbrauch in der eigenen Leistungserbringung bezieht (Krankenhaus, Kantine)."@de ,
+        "Role of an institution that obtains goods for consumption in its own services (hospital, canteen)."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:ConsumerRole a owl:Class ; rdfs:subClassOf iof:CustomerRole ;
+    rdfs:label "Konsumentenrolle"@de , "consumer role"@en ;
+    skos:definition "Rolle eines Akteurs, der Güter endgültig verbraucht."@de ,
+        "Role of an agent that finally consumes goods."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:TerminalOperatorRole a owl:Class ; rdfs:subClassOf iof:LogisticsServiceProviderRole ;
+    rdfs:label "Terminalbetreiberrolle"@de , "terminal operator role"@en ;
+    skos:definition "Logistics service provider role of an agent that operates a terminal and carries out transshipment there."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:CustomsAuthorityRole a owl:Class ; rdfs:subClassOf iof:AgentRole ;
+    rdfs:label "Zollbehördenrolle"@de , "customs authority role"@en ;
+    skos:definition "Role of an agent that, as a public authority, administers and enforces customs legislation, e.g. by clearing and inspecting goods."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+#################################################################
+#    QUERSCHNITT – Orte und Anlagen
+#    Anlage = iof:Facility (engineered system, ortsfest, an einem Site).
+#################################################################
+
+cspo:Location a owl:Class ; rdfs:subClassOf iof:GeospatialSite ;
+    rdfs:label "Ort"@de , "location"@en ;
+    skos:definition "Geografisch abgegrenzter Raum (Staat, Region, Gemeinde, Hafengebiet, Anbaufläche) unabhängig von den darauf befindlichen Anlagen; identifizierbar über UN/LOCODE."@de ,
+        "Geographically delimited space (state, region, municipality, port area, cultivation area), independent of the facilities on it; identifiable by UN/LOCODE."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:ProductionSite a owl:Class ; rdfs:subClassOf iof:Facility ;
+    rdfs:label "Erzeugungsstandort"@de , "production site"@en ;
+    skos:definition "Betriebsstätte der Urproduktion (Farm, Plantage)."@de ,
+        "Site of primary production (farm, plantation)."@en ;
+    skos:scopeNote "EUDR: Geometrie der Anbauflächen über geo:hasGeometry (siehe csp-o-align.ttl)."@de ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:Port a owl:Class ; rdfs:subClassOf iof:Facility ;
+    rdfs:label "Hafen"@de , "port"@en ;
+    skos:definition "Verbund aus Terminals und Infrastruktur; Umschlag findet an Terminals statt (cspo:partOfFacility)."@de ,
+        "Ensemble of terminals and infrastructure; transshipment takes place at the terminals (cspo:partOfFacility)."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:Seaport a owl:Class ; rdfs:subClassOf cspo:Port ;
+    skos:definition "Port that is accessible to sea-going vessels."@en ;
+    rdfs:label "Seehafen"@de , "seaport"@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:InlandPort a owl:Class ; rdfs:subClassOf cspo:Port ;
+    skos:definition "Port on an inland waterway."@en ;
+    rdfs:label "Binnenhafen"@de , "inland port"@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:Airport a owl:Class ; rdfs:subClassOf iof:Facility ;
+    skos:definition "Facility for the take-off and landing of aircraft and for handling their cargo and passengers."@en ;
+    rdfs:label "Flughafen"@de , "airport"@en ; cspo:level cspo:CrossCuttingLevel .
+
+cspo:Terminal a owl:Class ; rdfs:subClassOf iof:Facility ;
+    rdfs:label "Umschlagterminal"@de , "terminal"@en ;
+    skos:definition "Anlage, deren primäre Funktion der Umschlag zwischen Transportmitteln ist."@de ,
+        "Facility whose primary function is transshipment between means of transport."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:ContainerTerminal a owl:Class ; rdfs:subClassOf cspo:Terminal ;
+    skos:definition "Terminal for transshipping freight containers between means of transport."@en ;
+    rdfs:label "Containerterminal"@de , "container terminal"@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:IntermodalTerminal a owl:Class ; rdfs:subClassOf cspo:Terminal ;
+    rdfs:label "KV-Terminal"@de , "intermodal terminal"@en ;
+    skos:definition "Terminal des Kombinierten Verkehrs für den Umschlag intermodaler Ladeeinheiten zwischen Straße, Schiene und Binnenschiff."@de ,
+        "Combined-transport terminal for transferring intermodal loading units between road, rail and inland waterway."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:AirCargoTerminal a owl:Class ; rdfs:subClassOf cspo:Terminal ;
+    skos:definition "Terminal for transshipping air cargo between aircraft and other means of transport."@en ;
+    rdfs:label "Luftfrachtterminal"@de , "air cargo terminal"@en ; cspo:level cspo:CrossCuttingLevel .
+
+cspo:CustomsWarehouse a owl:Class ; rdfs:subClassOf iof:StorageFacility ;
+    rdfs:label "Zolllager"@de , "customs warehouse"@en ;
+    skos:definition "Lager mit Bewilligung für das Zolllagerverfahren."@de ,
+        "Warehouse authorised for the customs warehousing procedure."@en ;
+    skos:scopeNote "Der zollrechtliche Status der Ware wird über cspo:underProcedure an der Aktivität ausgedrückt, nicht über die Anlage."@de ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:TaxWarehouse a owl:Class ; rdfs:subClassOf iof:StorageFacility ;
+    rdfs:label "Steuerlager"@de , "tax warehouse"@en ;
+    skos:definition "Lager bzw. Betrieb mit Erlaubnis, verbrauchsteuerpflichtige Waren unter Steueraussetzung herzustellen, zu lagern oder zu bearbeiten."@de ,
+        "Warehouse or establishment authorised to produce, store or process excise goods under duty suspension."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:ColdStore a owl:Class ; rdfs:subClassOf iof:StorageFacility ;
+    skos:definition "Storage facility that keeps goods at controlled low temperatures."@en ;
+    rdfs:label "Kühllager"@de , "cold store"@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:FulfillmentCenter a owl:Class ; rdfs:subClassOf iof:DistributionCenter ;
+    skos:definition "Distribution center that fulfils individual customer orders, typically for online retail, by storing, picking, packing and dispatching goods."@en ;
+    rdfs:label "Fulfillment-Center"@de , "fulfillment center"@en ; cspo:level cspo:CrossCuttingLevel .
+
+cspo:ProcessingPlant a owl:Class ; rdfs:subClassOf iof:Factory ;
+    rdfs:label "Verarbeitungsbetrieb"@de , "processing plant"@en ;
+    skos:definition "Anlage, in der Güter transformiert oder konditioniert werden (Rösterei, Reifecenter, Pharmawerk)."@de ,
+        "Facility where goods are transformed or conditioned (roastery, ripening centre, pharmaceutical plant)."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:RetailOutlet a owl:Class ; rdfs:subClassOf iof:Facility ;
+    skos:definition "Facility at which goods are sold to end customers, such as a shop or supermarket."@en ;
+    rdfs:label "Verkaufsstelle"@de , "retail outlet"@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:FoodServiceOutlet a owl:Class ; rdfs:subClassOf iof:Facility ;
+    skos:definition "Facility at which food or beverages are prepared and served for consumption, such as a restaurant or café."@en ;
+    rdfs:label "Gastronomiebetrieb"@de , "food service outlet"@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:InstitutionalFacility a owl:Class ; rdfs:subClassOf iof:Facility ;
+    rdfs:label "Einrichtung (institutioneller Abnehmer)"@de , "institutional facility"@en ;
+    skos:definition "Facility of an institution that obtains goods for consumption in its own services, such as a hospital, canteen or care home."@en ;
+    skos:example "Krankenhaus, Kantine, Pflegeeinrichtung"@de ; cspo:level cspo:CrossCuttingLevel .
+cspo:Household a owl:Class ; rdfs:subClassOf iof:Facility ;
+    skos:definition "Private home, regarded as a facility, at which consumers finally consume goods."@en ;
+    rdfs:label "Haushalt"@de , "household"@en ; cspo:level cspo:CrossCuttingLevel .
+
+#################################################################
+#    QUERSCHNITT – Waren, Mengen, Wertelisten (alle ICE)
+#################################################################
+
+cspo:Commodity a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Ware (Warenart)"@de , "commodity"@en ;
+    skos:definition "Klassifikationseintrag für eine Art von Gütern (z. B. HS 0901 11). Instanzen sind Kategorien, keine physischen Mengen."@de ,
+        "Classification entry for a kind of goods (e.g., HS 0901 11). Instances are categories, not physical quantities."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:QuantityValue a owl:Class ; rdfs:subClassOf iof:ValueExpression ;
+    rdfs:label "Mengenangabe"@de , "quantity value"@en ;
+    skos:definition "Wertausdruck aus Zahlenwert und Maßeinheit, optional bezogen auf eine Bezugsperiode (Rate)."@de ,
+        "Value expression of a number and a unit of measure, optionally per reference period (a rate)."@en ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty cspo:numericValue ; owl:someValuesFrom xsd:decimal ] ,
+        [ a owl:Restriction ; owl:onProperty cspo:hasUnit ; owl:someValuesFrom cspo:UnitOfMeasure ] ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:UnitOfMeasure a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Maßeinheit"@de , "unit of measure"@en ;
+    skos:definition "Information content entity that designates a standard quantity in which quantity values are expressed, such as tonne or piece; codes after UN/CEFACT Rec. 20."@en ;
+    skos:scopeNote "Codes nach UN/CEFACT Rec. 20."@de ; cspo:level cspo:CrossCuttingLevel .
+cspo:Tonne a owl:NamedIndividual , cspo:UnitOfMeasure ; rdfs:label "Tonne"@de , "tonne"@en ; cspo:uneceRec20Code "TNE" .
+cspo:Kilogram a owl:NamedIndividual , cspo:UnitOfMeasure ; rdfs:label "Kilogramm"@de , "kilogram"@en ; cspo:uneceRec20Code "KGM" .
+cspo:Piece a owl:NamedIndividual , cspo:UnitOfMeasure ; rdfs:label "Stück"@de , "piece"@en ; cspo:uneceRec20Code "H87" .
+cspo:TEU a owl:NamedIndividual , cspo:UnitOfMeasure ; rdfs:label "TEU"@de , "twenty-foot equivalent unit"@en .
+[ a owl:AllDifferent ; owl:distinctMembers ( cspo:Tonne cspo:Kilogram cspo:Piece cspo:TEU ) ] .
+
+cspo:Periodicity a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    skos:definition "Information content entity that designates a reference period, such as a day, month or year, per which a quantity is stated as a rate."@en ;
+    rdfs:label "Bezugsperiode"@de , "periodicity"@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:Day a owl:NamedIndividual , cspo:Periodicity ; rdfs:label "Tag"@de , "day"@en .
+cspo:Week a owl:NamedIndividual , cspo:Periodicity ; rdfs:label "Woche"@de , "week"@en .
+cspo:Month a owl:NamedIndividual , cspo:Periodicity ; rdfs:label "Monat"@de , "month"@en .
+cspo:Quarter a owl:NamedIndividual , cspo:Periodicity ; rdfs:label "Quartal"@de , "quarter"@en .
+cspo:Year a owl:NamedIndividual , cspo:Periodicity ; rdfs:label "Jahr"@de , "year"@en .
+[ a owl:AllDifferent ; owl:distinctMembers ( cspo:Day cspo:Week cspo:Month cspo:Quarter cspo:Year ) ] .
+
+cspo:TransportMode a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Verkehrsträger"@de , "transport mode"@en ;
+    skos:definition "Art der Beförderung nach genutzter Infrastruktur bzw. Medium; Codes nach UN/CEFACT Rec. 19."@de ,
+        "Kind of carriage by the infrastructure or medium used; codes after UN/CEFACT Rec. 19."@en ;
+    skos:scopeNote "Rec.-19-Code 6 (multimodal) ist kein Wert: Multimodalität ist Eigenschaft der Transportkette."@de ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:Maritime a owl:NamedIndividual , cspo:TransportMode ; rdfs:label "Seeverkehr"@de , "maritime transport"@en ; cspo:uneceRec19Code "1" .
+cspo:Rail a owl:NamedIndividual , cspo:TransportMode ; rdfs:label "Schienenverkehr"@de , "rail transport"@en ; cspo:uneceRec19Code "2" .
+cspo:Road a owl:NamedIndividual , cspo:TransportMode ; rdfs:label "Straßenverkehr"@de , "road transport"@en ; cspo:uneceRec19Code "3" .
+cspo:Air a owl:NamedIndividual , cspo:TransportMode ; rdfs:label "Luftverkehr"@de , "air transport"@en ; cspo:uneceRec19Code "4" .
+cspo:Postal a owl:NamedIndividual , cspo:TransportMode ; rdfs:label "Postverkehr"@de , "mail"@en ; cspo:uneceRec19Code "5" .
+cspo:FixedInstallation a owl:NamedIndividual , cspo:TransportMode ; rdfs:label "Feste Transporteinrichtung"@de , "fixed transport installation"@en ; cspo:uneceRec19Code "7" .
+cspo:InlandWaterway a owl:NamedIndividual , cspo:TransportMode ; rdfs:label "Binnenschifffahrt"@de , "inland water transport"@en ; cspo:uneceRec19Code "8" .
+[ a owl:AllDifferent ;
+  owl:distinctMembers ( cspo:Maritime cspo:Rail cspo:Road cspo:Air cspo:Postal cspo:FixedInstallation cspo:InlandWaterway ) ] .
+
+cspo:LegType a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    skos:definition "Information content entity that classifies a transport leg by its position in a transport chain: pre-carriage, main carriage or on-carriage."@en ;
+    rdfs:label "Abschnittsart"@de , "leg type"@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:PreCarriage a owl:NamedIndividual , cspo:LegType ; rdfs:label "Vorlauf"@de , "pre-carriage"@en .
+cspo:MainCarriage a owl:NamedIndividual , cspo:LegType ; rdfs:label "Hauptlauf"@de , "main carriage"@en .
+cspo:OnCarriage a owl:NamedIndividual , cspo:LegType ; rdfs:label "Nachlauf"@de , "on-carriage"@en .
+[ a owl:AllDifferent ; owl:distinctMembers ( cspo:PreCarriage cspo:MainCarriage cspo:OnCarriage ) ] .
+
+cspo:FlowStatus a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    skos:definition "Information content entity that classifies a flow by its status, e.g. forecast, planned, committed or actual."@en ;
+    rdfs:label "Stromstatus"@de , "flow status"@en ; cspo:level cspo:FlowLevel .
+cspo:Forecast a owl:NamedIndividual , cspo:FlowStatus ; rdfs:label "Prognose"@de , "forecast"@en .
+cspo:Planned a owl:NamedIndividual , cspo:FlowStatus ; rdfs:label "Plan"@de , "planned"@en .
+cspo:Committed a owl:NamedIndividual , cspo:FlowStatus ; rdfs:label "Verbindlich"@de , "committed"@en .
+cspo:Actual a owl:NamedIndividual , cspo:FlowStatus ; rdfs:label "Ist"@de , "actual"@en .
+[ a owl:AllDifferent ; owl:distinctMembers ( cspo:Forecast cspo:Planned cspo:Committed cspo:Actual ) ] .
+
+cspo:RegulatoryProcedure a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Rechtliches Verfahren"@de , "regulatory procedure"@en ;
+    skos:definition "Zoll- oder verbrauchsteuerrechtliches Verfahren, unter dem eine Aktivität stattfindet."@de ,
+        "Customs or excise procedure under which an activity takes place."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:CustomsWarehousing a owl:NamedIndividual , cspo:RegulatoryProcedure ; rdfs:label "Zolllagerverfahren"@de , "customs warehousing"@en .
+cspo:ReleaseForFreeCirculation a owl:NamedIndividual , cspo:RegulatoryProcedure ; rdfs:label "Überlassung zum zollrechtlich freien Verkehr"@de , "release for free circulation"@en .
+cspo:TransitProcedure a owl:NamedIndividual , cspo:RegulatoryProcedure ; rdfs:label "Versandverfahren"@de , "transit procedure"@en .
+cspo:TaxSuspension a owl:NamedIndividual , cspo:RegulatoryProcedure ; rdfs:label "Steueraussetzung"@de , "tax suspension"@en .
+[ a owl:AllDifferent ;
+  owl:distinctMembers ( cspo:CustomsWarehousing cspo:ReleaseForFreeCirculation cspo:TransitProcedure cspo:TaxSuspension ) ] .
+
+cspo:HandlingRequirement a owl:Class ; rdfs:subClassOf iof:RequirementSpecification ;
+    rdfs:label "Handhabungsanforderung"@de , "handling requirement"@en ;
+    skos:definition "Anforderung an Bedingungen bei Transport, Umschlag und Lagerung (z. B. Temperaturbereich)."@de ,
+        "Requirement on conditions during transport, transshipment and storage (e.g., a temperature range)."@en ;
+    skos:scopeNote "Überwachung über SOSA-Beobachtungen mit Ladungsträger oder Charge als Feature of Interest."@de ;
+    cspo:level cspo:CrossCuttingLevel .
+
+#################################################################
+#    (1) MUSTEREBENE
+#################################################################
+
+cspo:SupplyChainPattern a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Lieferkettenmuster"@de , "supply chain pattern"@en ;
+    skos:definition "Generisches Referenzmodell einer Lieferkette aus Stufen und zulässigen Übergängen einschließlich Alternativen. Beschreibt mögliche Wege, nicht beteiligte Standorte."@de ,
+        "Generic reference model of a supply chain made of stages and admissible transitions, including alternatives. Describes possible routes, not participating sites."@en ;
+    skos:scopeNote "Mehrebenen-Lesart (MLT): Das Muster spezifiziert Typen; Netzwerke und Ausführungen stehen dazu nicht in einer Instanz-, sondern in einer Konformitätsbeziehung (cspo:conformsTo)."@de ;
+    cspo:level cspo:PatternLevel .
+
+cspo:StageSpecification a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Stufe"@de , "stage specification"@en ;
+    skos:definition "Teil eines Lieferkettenmusters, der Tätigkeitstypen, optional Anlagentyp und Akteursrolle bündelt (z. B. „Industrielle Rösterei“)."@de ,
+        "Part of a supply chain pattern that bundles activity types and, optionally, a facility type and an agent role (e.g., “industrial roasting”)."@en ;
+    cspo:level cspo:PatternLevel .
+cspo:SourceStage a owl:Class ; rdfs:subClassOf cspo:StageSpecification ;
+    skos:definition "Stage specification at which goods enter the supply chain pattern, such as primary production."@en ;
+    rdfs:label "Quellstufe"@de , "source stage"@en ; cspo:level cspo:PatternLevel .
+cspo:SinkStage a owl:Class ; rdfs:subClassOf cspo:StageSpecification ;
+    skos:definition "Stage specification at which goods leave the supply chain pattern, such as final consumption."@en ;
+    rdfs:label "Senkenstufe"@de , "sink stage"@en ; cspo:level cspo:PatternLevel .
+
+cspo:StageTransition a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Stufenübergang"@de , "stage transition"@en ;
+    skos:definition "Zulässiger gerichteter Übergang von Gütern zwischen zwei Stufen, optional eingeschränkt auf Verkehrsträger."@de ,
+        "Admissible directed transition of goods between two stages, optionally restricted to transport modes."@en ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty cspo:fromStage ; owl:someValuesFrom cspo:StageSpecification ] ,
+        [ a owl:Restriction ; owl:onProperty cspo:toStage ; owl:someValuesFrom cspo:StageSpecification ] ;
+    cspo:level cspo:PatternLevel .
+
+#################################################################
+#    (2) NETZWERKEBENE
+#################################################################
+
+cspo:SupplyNetwork a owl:Class ; rdfs:subClassOf iof:SupplyChainPlanSpecification ;
+    rdfs:label "Liefernetzwerk"@de , "supply network"@en ;
+    skos:definition "Konkrete, geplante Konfiguration einer Lieferkette aus Knoten und Relationen; Planspezifikation für Lieferkettenprozesse."@de ,
+        "Concrete, planned configuration of a supply chain of nodes and lanes; a plan specification for supply chain processes."@en ;
+    cspo:level cspo:NetworkLevel .
+
+cspo:Node a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Knoten"@de , "node"@en ;
+    skos:definition "Element eines Liefernetzwerks, das eine Anlage (Standortknoten) oder ein aggregiertes Gebiet (Zonenknoten) repräsentiert."@de ,
+        "Element of a supply network that represents a facility (facility node) or an aggregated area (zone node)."@en ;
+    skos:scopeNote "Modellelement, keine Rolle: dieselbe Anlage kann in mehreren Netzwerken durch verschiedene Knoten mit unterschiedlicher Funktion repräsentiert sein. Die IOF-Lesart (iof:SupplyChainNode = Site mit iof:SupplyChainNodeRole) gilt für den Ort der Anlage und ist damit verträglich."@de ;
+    cspo:level cspo:NetworkLevel .
+
+cspo:FacilityNode a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( cspo:Node
+        [ a owl:Restriction ; owl:onProperty cspo:representsFacility ; owl:someValuesFrom iof:Facility ] ) ] ;
+    skos:definition "Node that represents a facility."@en ;
+    rdfs:label "Standortknoten"@de , "facility node"@en ; cspo:level cspo:NetworkLevel .
+
+cspo:ZoneNode a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( cspo:Node
+        [ a owl:Restriction ; owl:onProperty cspo:representsArea ; owl:someValuesFrom cspo:Location ] ) ] ;
+    owl:disjointWith cspo:FacilityNode ;
+    rdfs:label "Zonenknoten"@de , "zone node"@en ;
+    skos:definition "Knoten, der ein Gebiet mit vielen nicht einzeln modellierten Quellen oder Senken aggregiert (Verkehrszelle)."@de ,
+        "Node that aggregates an area with many sources or sinks that are not modelled individually (traffic zone)."@en ;
+    cspo:level cspo:NetworkLevel .
+
+cspo:SourceNode a owl:Class ; rdfs:subClassOf cspo:Node ; rdfs:label "Quellknoten"@de , "source node"@en ; cspo:level cspo:NetworkLevel .
+cspo:SourceNode skos:definition "Node at which goods enter the supply network, e.g. a node for primary production; every node that conforms to a source stage is a source node."@en .
+cspo:SinkNode a owl:Class ; rdfs:subClassOf cspo:Node ; rdfs:label "Senkenknoten"@de , "sink node"@en ; cspo:level cspo:NetworkLevel .
+cspo:SinkNode skos:definition "Node at which goods leave the supply network, by final consumption or at the system boundary; every node that conforms to a sink stage is a sink node."@en .
+cspo:TransshipmentNode a owl:Class ; rdfs:subClassOf cspo:Node ; rdfs:label "Umschlagknoten"@de , "transshipment node"@en ; cspo:level cspo:NetworkLevel .
+cspo:TransshipmentNode skos:definition "Node with a transshipment function in the supply network."@en .
+cspo:StorageNode a owl:Class ; rdfs:subClassOf cspo:Node ; rdfs:label "Lagerknoten"@de , "storage node"@en ; cspo:level cspo:NetworkLevel .
+cspo:StorageNode skos:definition "Node with a storage function in the supply network."@en .
+cspo:ProcessingNode a owl:Class ; rdfs:subClassOf cspo:Node ; rdfs:label "Verarbeitungsknoten"@de , "processing node"@en ; cspo:level cspo:NetworkLevel .
+cspo:ProcessingNode skos:definition "Node with a processing function in the supply network."@en .
+cspo:TradeNode a owl:Class ; rdfs:subClassOf cspo:Node ; rdfs:label "Handelsknoten"@de , "trade node"@en ; cspo:level cspo:NetworkLevel .
+cspo:TradeNode skos:definition "Node with a trading function in the supply network, such as wholesale or retail."@en .
+
+[ a owl:Class ; owl:intersectionOf ( cspo:Node
+    [ a owl:Restriction ; owl:onProperty cspo:conformsToStage ; owl:someValuesFrom cspo:SourceStage ] ) ]
+    rdfs:subClassOf cspo:SourceNode .
+[ a owl:Class ; owl:intersectionOf ( cspo:Node
+    [ a owl:Restriction ; owl:onProperty cspo:conformsToStage ; owl:someValuesFrom cspo:SinkStage ] ) ]
+    rdfs:subClassOf cspo:SinkNode .
+
+cspo:Lane a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Relation"@de , "lane"@en ;
+    skos:definition "Gerichtete Transportverbindung zwischen zwei Knoten mit genau einem Verkehrsträger; schreibt die sie befahrenden Transportabschnitte vor (cspo:executesLane ⊑ iof:prescribedBy)."@de ,
+        "Directed transport connection between two nodes with exactly one transport mode; prescribes the transport legs that run on it (cspo:executesLane ⊑ iof:prescribedBy)."@en ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty cspo:fromNode ; owl:someValuesFrom cspo:Node ] ,
+        [ a owl:Restriction ; owl:onProperty cspo:toNode ; owl:someValuesFrom cspo:Node ] ,
+        [ a owl:Restriction ; owl:onProperty cspo:hasTransportMode ; owl:someValuesFrom cspo:TransportMode ] ;
+    cspo:level cspo:NetworkLevel .
+
+#################################################################
+#    (3) STROMEBENE
+#################################################################
+
+cspo:Flow a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Strom"@de , "flow"@en ;
+    skos:definition "Aggregierte Angabe einer Menge einer Ware je Bezugsperiode zwischen einem Quell- und einem Zielknoten in einem Gültigkeitszeitraum, mit Status."@de ,
+        "Aggregated statement of a quantity of a commodity per reference period between a source and a target node within a validity interval, with a status."@en ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty cspo:ofCommodity ; owl:someValuesFrom cspo:Commodity ] ,
+        [ a owl:Restriction ; owl:onProperty cspo:flowRate ; owl:someValuesFrom cspo:QuantityValue ] ,
+        [ a owl:Restriction ; owl:onProperty cspo:hasFlowStatus ; owl:someValuesFrom cspo:FlowStatus ] ,
+        [ a owl:Restriction ; owl:onProperty cspo:fromNode ; owl:someValuesFrom cspo:Node ] ,
+        [ a owl:Restriction ; owl:onProperty cspo:toNode ; owl:someValuesFrom cspo:Node ] ;
+    cspo:level cspo:FlowLevel .
+
+cspo:DemandFlow a owl:Class ; rdfs:subClassOf cspo:Flow ;
+    rdfs:label "Bedarfsstrom"@de , "demand flow"@en ;
+    skos:definition "Strom, der den zur Deckung einer Nachfrage an der Senke erforderlichen Bedarf ausdrückt. Vorgelagerte Bedarfsströme werden über cspo:inducedBy abgeleitet (Bedarfspropagation über cspo:yieldFactor)."@de ,
+        "Flow that expresses the requirement needed to meet a demand at the sink. Upstream demand flows are derived via cspo:inducedBy (demand propagation via cspo:yieldFactor)."@en ;
+    cspo:level cspo:FlowLevel .
+
+cspo:MaterialFlow a owl:Class ; rdfs:subClassOf cspo:Flow ; owl:disjointWith cspo:DemandFlow ;
+    rdfs:label "Güterstrom"@de , "material flow"@en ;
+    skos:definition "Strom geplanter oder durchgeführter Gütermengen; Ist-Ströme aggregieren Aktivitäten (cspo:summarizes)."@de ,
+        "Flow of planned or actual quantities of goods; actual flows aggregate activities (cspo:summarizes)."@en ;
+    cspo:level cspo:FlowLevel .
+
+cspo:ODFlow a owl:Class ;
+    rdfs:subClassOf cspo:Flow ,
+        [ a owl:Restriction ; owl:onProperty cspo:viaLane ; owl:maxCardinality "0"^^xsd:nonNegativeInteger ] ;
+    rdfs:label "Quelle-Ziel-Strom"@de , "origin-destination flow"@en ;
+    skos:definition "Strom ohne Festlegung von Relation bzw. Verkehrsträger (nicht umgelegt)."@de ,
+        "Flow without a fixed lane or transport mode (not assigned to the network)."@en ;
+    cspo:level cspo:FlowLevel .
+
+cspo:LaneFlow a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( cspo:Flow
+        [ a owl:Restriction ; owl:onProperty cspo:viaLane ; owl:someValuesFrom cspo:Lane ] ) ] ;
+    rdfs:label "Relationsstrom"@de , "lane flow"@en ;
+    skos:definition "Strom, der einer konkreten Relation zugeordnet ist (umgelegt)."@de ,
+        "Flow assigned to a specific lane."@en ;
+    cspo:level cspo:FlowLevel .
+
+#################################################################
+#    (4) AUSFÜHRUNGSEBENE – Aktivitäten (⊑ iof:PlannedProcess)
+#################################################################
+
+cspo:SupplyChainActivity a owl:Class ; rdfs:subClassOf iof:PlannedProcess ;
+    rdfs:label "Lieferkettenaktivität"@de , "supply chain activity"@en ;
+    skos:definition "Geplanter Prozess der Ausführungsebene, an dem Güter, Ladungsträger, Transportmittel und Akteure teilnehmen."@de ,
+        "Planned process at the execution level in which goods, load carriers, means of transport and agents participate."@en ;
+    cspo:level cspo:ExecutionLevel .
+
+cspo:SupplyChainExecution a owl:Class ; rdfs:subClassOf cspo:SupplyChainActivity , iof:SupplyChainProcess ;
+    rdfs:label "Individuelle Lieferkette"@de , "supply chain execution"@en ;
+    skos:definition "Gesamtprozess, den eine Charge und die aus ihr abgeleiteten Chargen von der Quelle bis zur Senke bzw. Systemgrenze durchlaufen; besteht aus Aktivitäten (cspo:hasStep)."@de ,
+        "Overall process that a lot and the lots derived from it pass through from source to sink or system boundary; consists of activities (cspo:hasStep)."@en ;
+    cspo:level cspo:ExecutionLevel .
+
+cspo:PrimaryProduction a owl:Class ; rdfs:subClassOf cspo:SupplyChainActivity ;
+    rdfs:label "Urproduktion"@de , "primary production"@en ;
+    skos:definition "Erzeugung von Gütern aus natürlichen Ressourcen (Anbau, Ernte, Aufbereitung am Erzeugungsstandort)."@de ,
+        "Production of goods from natural resources (cultivation, harvest, preparation at the production site)."@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty cspo:hasMaterialOutput ; owl:someValuesFrom cspo:Goods ] ;
+    cspo:level cspo:ExecutionLevel .
+
+cspo:LogisticsActivity a owl:Class ; rdfs:subClassOf cspo:SupplyChainActivity ;
+    rdfs:label "Logistikaktivität"@de , "logistics activity"@en ;
+    skos:definition "Aktivität, die Ort, Zeit, Ladeeinheitenzustand oder Verfügbarkeit von Gütern ändert, nicht aber ihre Art oder Identität."@de ,
+        "Activity that changes the place, time, load-unit state or availability of goods, but not their kind or identity."@en ;
+    cspo:level cspo:ExecutionLevel .
+
+cspo:TransportActivity a owl:Class ; rdfs:subClassOf cspo:LogisticsActivity , iof:TransportProcess ;
+    rdfs:label "Transport"@de , "transport"@en ;
+    skos:definition "Ortsveränderung von Gütern und/oder Ladungsträgern mittels Transportmittel zwischen einem Abgangs- und einem Bestimmungsort."@de ,
+        "Change of location of goods and/or load carriers by a means of transport between a place of departure and a destination."@en ;
+    cspo:level cspo:ExecutionLevel .
+
+cspo:TransportLeg a owl:Class ; rdfs:subClassOf cspo:TransportActivity ;
+    rdfs:label "Transportabschnitt"@de , "transport leg"@en ;
+    skos:definition "Transport mit genau einem Verkehrsträger und durchgehend demselben Transportmittel (Vor-, Haupt- oder Nachlauf)."@de ,
+        "Transport with exactly one transport mode and the same means of transport throughout (pre-carriage, main carriage or on-carriage)."@en ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty cspo:hasTransportMode ; owl:someValuesFrom cspo:TransportMode ] ,
+        [ a owl:Restriction ; owl:onProperty cspo:departsFrom ; owl:someValuesFrom owl:Thing ] ,
+        [ a owl:Restriction ; owl:onProperty cspo:arrivesAt ; owl:someValuesFrom owl:Thing ] ;
+    cspo:level cspo:ExecutionLevel .
+
+cspo:RoadLeg a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( cspo:TransportLeg
+        [ a owl:Restriction ; owl:onProperty cspo:hasTransportMode ; owl:hasValue cspo:Road ] ) ] ;
+    skos:definition "Transport leg whose transport mode is road transport."@en ;
+    rdfs:label "Straßentransport"@de , "road leg"@en ; cspo:level cspo:ExecutionLevel .
+cspo:RailLeg a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( cspo:TransportLeg
+        [ a owl:Restriction ; owl:onProperty cspo:hasTransportMode ; owl:hasValue cspo:Rail ] ) ] ;
+    skos:definition "Transport leg whose transport mode is rail transport."@en ;
+    rdfs:label "Schienentransport"@de , "rail leg"@en ; cspo:level cspo:ExecutionLevel .
+cspo:MaritimeLeg a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( cspo:TransportLeg
+        [ a owl:Restriction ; owl:onProperty cspo:hasTransportMode ; owl:hasValue cspo:Maritime ] ) ] ;
+    skos:definition "Transport leg whose transport mode is maritime transport."@en ;
+    rdfs:label "Seetransport"@de , "maritime leg"@en ; cspo:level cspo:ExecutionLevel .
+cspo:InlandWaterwayLeg a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( cspo:TransportLeg
+        [ a owl:Restriction ; owl:onProperty cspo:hasTransportMode ; owl:hasValue cspo:InlandWaterway ] ) ] ;
+    skos:definition "Transport leg whose transport mode is inland water transport."@en ;
+    rdfs:label "Binnenschiffstransport"@de , "inland waterway leg"@en ; cspo:level cspo:ExecutionLevel .
+cspo:AirLeg a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( cspo:TransportLeg
+        [ a owl:Restriction ; owl:onProperty cspo:hasTransportMode ; owl:hasValue cspo:Air ] ) ] ;
+    skos:definition "Transport leg whose transport mode is air transport."@en ;
+    rdfs:label "Lufttransport"@de , "air leg"@en ; cspo:level cspo:ExecutionLevel .
+
+cspo:TransportChain a owl:Class ; rdfs:subClassOf cspo:TransportActivity ; owl:disjointWith cspo:TransportLeg ;
+    rdfs:label "Transportkette"@de , "transport chain"@en ;
+    skos:definition "Folge von Transportabschnitten und Umschlägen, durch die eine Sendung von einem Abgangs- zu einem Bestimmungsort gelangt (in Anlehnung an DIN 30781)."@de ,
+        "Sequence of transport legs and transshipments by which a consignment gets from a place of departure to a destination (following DIN 30781)."@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty cspo:hasLeg ; owl:someValuesFrom cspo:TransportLeg ] ;
+    cspo:level cspo:ExecutionLevel .
+
+cspo:MultimodalTransportChain a owl:Class ; rdfs:subClassOf cspo:TransportChain ;
+    rdfs:label "Multimodale Transportkette"@de , "multimodal transport chain"@en ;
+    skos:definition "Transportkette mit Abschnitten auf mindestens zwei verschiedenen Verkehrsträgern."@de ,
+        "Transport chain with legs on at least two different transport modes."@en ;
+    skos:scopeNote "Nicht als „≥ 2 cspo:usesTransportMode“ definierbar (nicht-einfache Rolle, OWL-2-DL-Restriktion); Prüfung per SHACL."@de ;
+    cspo:level cspo:ExecutionLevel .
+
+cspo:IntermodalTransportChain a owl:Class ; rdfs:subClassOf cspo:MultimodalTransportChain ;
+    rdfs:label "Intermodale Transportkette"@de , "intermodal transport chain"@en ;
+    skos:definition "Multimodale Transportkette, in der die Güter durchgehend in derselben Ladeeinheit verbleiben."@de ,
+        "Multimodal transport chain in which the goods stay in the same loading unit throughout."@en ;
+    cspo:level cspo:ExecutionLevel .
+
+cspo:TransshipmentActivity a owl:Class ; rdfs:subClassOf cspo:LogisticsActivity , iof:MaterialLocationChangeProcess ;
+    rdfs:label "Umschlag"@de , "transshipment"@en ;
+    skos:definition "Übergang von Gütern oder Ladeeinheiten zwischen Transportmitteln bzw. zwischen Transportmittel und Lager an einer Anlage."@de ,
+        "Transfer of goods or load units between means of transport, or between a means of transport and storage, at a facility."@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty cspo:occursAtFacility ; owl:someValuesFrom iof:Facility ] ;
+    cspo:level cspo:ExecutionLevel .
+cspo:Loading a owl:Class ; rdfs:subClassOf cspo:TransshipmentActivity ;
+    skos:definition "Transshipment in which goods or load units are placed onto or into a means of transport."@en ;
+    rdfs:label "Beladen"@de , "loading"@en ; cspo:level cspo:ExecutionLevel .
+cspo:Unloading a owl:Class ; rdfs:subClassOf cspo:TransshipmentActivity ;
+    skos:definition "Transshipment in which goods or load units are taken off or out of a means of transport."@en ;
+    rdfs:label "Entladen"@de , "unloading"@en ; cspo:level cspo:ExecutionLevel .
+cspo:CrossDocking a owl:Class ; rdfs:subClassOf cspo:TransshipmentActivity ;
+    rdfs:label "Cross-Docking"@de , "cross-docking"@en ;
+    skos:definition "Umschlag ohne Einlagerung."@de ,
+        "Transshipment without storage."@en ; cspo:level cspo:ExecutionLevel .
+
+cspo:StorageActivity a owl:Class ; rdfs:subClassOf cspo:LogisticsActivity , iof:StorageProcess ;
+    rdfs:label "Lagerung"@de , "storage"@en ;
+    skos:definition "Zeitlich ausgedehnter Aufenthalt von Gütern in einer Anlage zur Überbrückung von Zeit."@de ,
+        "Extended stay of goods in a facility to bridge time."@en ;
+    cspo:level cspo:ExecutionLevel .
+
+cspo:ConsolidationActivity a owl:Class ; rdfs:subClassOf cspo:LogisticsActivity ;
+    rdfs:label "Konsolidierung / Stuffing"@de , "consolidation"@en ;
+    skos:definition "Bilden einer Ladeeinheit: Güter werden in bzw. auf einen Ladungsträger verbracht."@de ,
+        "Forming a load unit: goods are placed in or on a load carrier."@en ;
+    cspo:level cspo:ExecutionLevel .
+
+cspo:DeconsolidationActivity a owl:Class ; rdfs:subClassOf cspo:LogisticsActivity ;
+    rdfs:label "Dekonsolidierung / Stripping"@de , "deconsolidation"@en ;
+    skos:definition "Auflösen einer Ladeeinheit."@de ,
+        "Breaking up a load unit."@en ; cspo:level cspo:ExecutionLevel .
+
+[ a owl:AllDisjointClasses ;
+  owl:members ( cspo:TransportActivity cspo:TransshipmentActivity cspo:StorageActivity
+                cspo:ConsolidationActivity cspo:DeconsolidationActivity ) ] .
+
+cspo:TransformationActivity a owl:Class ; rdfs:subClassOf cspo:SupplyChainActivity ;
+    rdfs:label "Transformation"@de , "transformation"@en ;
+    skos:definition "Aktivität, die Input-Güter in Output-Güter anderer Identität überführt; Grundlage der Chargengenealogie."@de ,
+        "Activity that turns input goods into output goods of a different identity; the basis of lot genealogy."@en ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty cspo:hasMaterialInput ; owl:someValuesFrom cspo:Goods ] ,
+        [ a owl:Restriction ; owl:onProperty cspo:hasMaterialOutput ; owl:someValuesFrom cspo:Goods ] ;
+    cspo:level cspo:ExecutionLevel .
+cspo:ProcessingActivity a owl:Class ; rdfs:subClassOf cspo:TransformationActivity , iof:ManufacturingProcess ;
+    rdfs:label "Verarbeitung"@de , "processing"@en ;
+    skos:definition "Transformation that is a manufacturing process, in which input goods are made into products, e.g. roasting or pharmaceutical manufacturing."@en ;
+    skos:example "Röstung, Arzneimittelherstellung"@de ; cspo:level cspo:ExecutionLevel .
+cspo:PackagingActivity a owl:Class ; rdfs:subClassOf cspo:TransformationActivity , iof:PackagingProcess ;
+    rdfs:label "Verpackung"@de , "packaging"@en ;
+    skos:definition "Erzeugen neuer Handelseinheiten aus loser Ware oder Großgebinden."@de ,
+        "Creating new trade units from bulk goods or large containers."@en ;
+    cspo:level cspo:ExecutionLevel .
+cspo:SortingActivity a owl:Class ; rdfs:subClassOf cspo:TransformationActivity ;
+    rdfs:label "Sortierung"@de , "sorting"@en ;
+    skos:definition "Aufteilen einer Charge in Teilchargen nach Qualitätsmerkmalen."@de ,
+        "Splitting a lot into sublots by quality characteristics."@en ;
+    cspo:level cspo:ExecutionLevel .
+
+cspo:ConditioningActivity a owl:Class ; rdfs:subClassOf cspo:SupplyChainActivity ;
+    rdfs:label "Konditionierung"@de , "conditioning"@en ;
+    skos:definition "Aktivität, die Qualitäten von Gütern bei erhaltener Identität verändert (Reifung, Trocknung, Kühlung)."@de ,
+        "Activity that changes qualities of goods while preserving their identity (ripening, drying, cooling)."@en ;
+    skos:scopeNote "Zustandsfolge vorher/nachher modellierbar über iof:MaterialState."@de ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty cspo:affects ; owl:someValuesFrom cspo:Goods ] ;
+    cspo:level cspo:ExecutionLevel .
+
+cspo:CommercialActivity a owl:Class ; rdfs:subClassOf cspo:SupplyChainActivity ;
+    skos:definition "Supply chain activity of a commercial nature, such as a trade transaction in which ownership of goods passes from a seller to a buyer."@en ;
+    rdfs:label "Kommerzielle Aktivität"@de , "commercial activity"@en ; cspo:level cspo:ExecutionLevel .
+cspo:TradeTransaction a owl:Class ; rdfs:subClassOf cspo:CommercialActivity , iof:BusinessProcess ;
+    rdfs:label "Handelsgeschäft"@de , "trade transaction"@en ;
+    skos:definition "Übergang des Eigentums an Gütern zwischen Verkäufer und Käufer."@de ,
+        "Transfer of ownership of goods from a seller to a buyer."@en ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty cspo:seller ; owl:someValuesFrom iof:Agent ] ,
+        [ a owl:Restriction ; owl:onProperty cspo:buyer ; owl:someValuesFrom iof:Agent ] ;
+    cspo:level cspo:ExecutionLevel .
+cspo:RetailSale a owl:Class ; rdfs:subClassOf cspo:TradeTransaction ;
+    skos:definition "Trade transaction in which goods are sold to an end customer."@en ;
+    rdfs:label "Verkauf an Endkunden"@de , "retail sale"@en ; cspo:level cspo:ExecutionLevel .
+
+cspo:RegulatoryActivity a owl:Class ; rdfs:subClassOf cspo:SupplyChainActivity ;
+    skos:definition "Supply chain activity carried out to meet legal requirements on goods, such as customs clearance or inspection."@en ;
+    rdfs:label "Regulatorische Aktivität"@de , "regulatory activity"@en ; cspo:level cspo:ExecutionLevel .
+cspo:CustomsClearance a owl:Class ; rdfs:subClassOf cspo:RegulatoryActivity ;
+    skos:definition "Regulatory activity in which the customs formalities for placing goods under a customs procedure are completed, e.g. release for free circulation."@en ;
+    rdfs:label "Zollabfertigung"@de , "customs clearance"@en ; cspo:level cspo:ExecutionLevel .
+cspo:Inspection a owl:Class ; rdfs:subClassOf cspo:RegulatoryActivity ;
+    skos:definition "Regulatory activity in which goods are checked for compliance with legal requirements, e.g. customs, veterinary or phytosanitary controls."@en ;
+    rdfs:label "Kontrolle"@de , "inspection"@en ; cspo:level cspo:ExecutionLevel .
+
+cspo:ConsumptionActivity a owl:Class ; rdfs:subClassOf cspo:SupplyChainActivity ;
+    rdfs:label "Verbrauch"@de , "consumption"@en ;
+    skos:definition "Endgültiger Verbrauch von Gütern; Senke auf Ausführungsebene."@de ,
+        "Final consumption of goods; a sink at the execution level."@en ; cspo:level cspo:ExecutionLevel .
+
+[ a owl:AllDisjointClasses ;
+  owl:members ( cspo:SupplyChainExecution cspo:PrimaryProduction cspo:LogisticsActivity
+                cspo:TransformationActivity cspo:ConditioningActivity cspo:CommercialActivity
+                cspo:RegulatoryActivity cspo:ConsumptionActivity ) ] .
+
+#################################################################
+#    (4) AUSFÜHRUNGSEBENE – Ereignisdatensätze (EPCIS-Anschluss)
+#################################################################
+
+cspo:EventRecord a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Ereignisdatensatz"@de , "event record"@en ;
+    skos:definition "Datensatz über ein beobachtetes Ereignis an einem Zeitpunkt (z. B. EPCIS-Event), der Beginn oder Ende einer Lieferkettenaktivität beschreibt. Ein Ereignisdatensatz ist kein Prozess."@de ,
+        "Record of an event observed at a point in time (e.g., an EPCIS event) that describes the start or end of a supply chain activity. An event record is not a process."@en ;
+    cspo:level cspo:ExecutionLevel .
+
+cbv:BizStep a owl:Class ;
+    rdfs:label "Business Step ID (GS1 CBV)"@en ;
+    rdfs:isDefinedBy <https://ref.gs1.org/cbv/> .
+
+#################################################################
+#    (4) AUSFÜHRUNGSEBENE – materielle Entitäten
+#################################################################
+
+cspo:Goods a owl:Class ; rdfs:subClassOf obo:BFO_0000040 ;
+    rdfs:label "Gut"@de , "goods"@en ;
+    skos:definition "Materielle Entität, die Gegenstand von Lieferkettenaktivitäten ist."@de ,
+        "Material entity that is the object of supply chain activities."@en ;
+    cspo:level cspo:ExecutionLevel .
+
+cspo:MaterialLot a owl:Class ; rdfs:subClassOf cspo:Goods , iof:Lot ;
+    rdfs:label "Charge"@de , "material lot"@en ;
+    skos:definition "Charge einer bestimmten Ware (iof:Lot mit Warenzuordnung); Bezugsobjekt der Rückverfolgbarkeit."@de ,
+        "Lot of a particular commodity (iof:Lot with a commodity); the reference object of traceability."@en ;
+    skos:scopeNote "iof:Lot ist fertigungszentriert definiert (iof:LotRole impliziert Teilnahme an einem iof:ManufacturingProcess). Für Erntechargen ist das eine Überdehnung; bei Bedarf Änderungsantrag an IOF."@de ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty cspo:ofCommodity ; owl:someValuesFrom cspo:Commodity ] ;
+    cspo:level cspo:ExecutionLevel .
+
+cspo:Consignment a owl:Class ; rdfs:subClassOf cspo:Goods , iof:Shipment ;
+    rdfs:label "Sendung"@de , "consignment"@en ;
+    skos:definition "Gesamtheit der Güter, die unter einem Beförderungsauftrag von einem Versender an einen Empfänger befördert werden."@de ,
+        "All goods carried under one transport order from a consignor to a consignee."@en ;
+    cspo:level cspo:ExecutionLevel .
+
+[ a owl:AllDisjointClasses ; owl:members ( cspo:Goods iof:Facility ) ] .
+
+cspo:LoadCarrier a owl:Class ; rdfs:subClassOf iof:MaterialArtifact ;
+    rdfs:label "Ladungsträger"@de , "load carrier"@en ;
+    skos:definition "Wiederverwendbares Hilfsmittel zur Bildung von Ladeeinheiten. Container werden als iof:FreightContainer erfasst."@de ,
+        "Reusable aid for forming load units. Containers are recorded as iof:FreightContainer."@en ;
+    cspo:level cspo:ExecutionLevel .
+cspo:IntermodalLoadingUnit a owl:Class ; rdfs:subClassOf cspo:LoadCarrier , iof:Container ;
+    rdfs:label "Intermodale Ladeeinheit"@de , "intermodal loading unit"@en ;
+    skos:definition "Ladungsträger, der ohne Umpacken zwischen Verkehrsträgern umgeschlagen werden kann (Wechselbrücke, Sattelauflieger; Container: iof:FreightContainer)."@de ,
+        "Load carrier that can be transferred between transport modes without repacking (swap body, semi-trailer; containers: iof:FreightContainer)."@en ;
+    cspo:level cspo:ExecutionLevel .
+cspo:ReeferContainer a owl:Class ; rdfs:subClassOf iof:FreightContainer ;
+    skos:definition "Freight container with a refrigeration unit that keeps its contents at a controlled temperature."@en ;
+    rdfs:label "Kühlcontainer"@de , "reefer container"@en ; cspo:level cspo:ExecutionLevel .
+cspo:SwapBody a owl:Class ; rdfs:subClassOf cspo:IntermodalLoadingUnit ;
+    skos:definition "Intermodal loading unit for road and rail transport that is usually not stackable and, when detached from the vehicle, can stand on folding support legs."@en ;
+    rdfs:label "Wechselbrücke"@de , "swap body"@en ; cspo:level cspo:ExecutionLevel .
+cspo:Semitrailer a owl:Class ; rdfs:subClassOf cspo:IntermodalLoadingUnit , iof:Trailer ;
+    skos:definition "Trailer without a front axle, whose front end rests on a tractor unit, that can be transferred between transport modes as an intermodal loading unit."@en ;
+    rdfs:label "Sattelauflieger"@de , "semi-trailer"@en ; cspo:level cspo:ExecutionLevel .
+cspo:Pallet a owl:Class ; rdfs:subClassOf cspo:LoadCarrier ;
+    skos:definition "Load carrier consisting of a flat platform on which goods are assembled for handling, storage and transport."@en ;
+    rdfs:label "Palette"@de , "pallet"@en ; cspo:level cspo:ExecutionLevel .
+cspo:ULD a owl:Class ; rdfs:subClassOf cspo:LoadCarrier , iof:Container ;
+    skos:definition "Load carrier, an aircraft pallet or container, with which air cargo is loaded into an aircraft as a single unit."@en ;
+    rdfs:label "ULD (Luftfracht-Ladeeinheit)"@de , "unit load device"@en ; cspo:level cspo:ExecutionLevel .
+
+cspo:TransportMeans a owl:Class ; rdfs:subClassOf iof:PieceofTransportEquipment ;
+    rdfs:label "Transportmittel"@de , "means of transport"@en ;
+    skos:definition "Fahrzeug, das Güter oder Ladeeinheiten befördert."@de ,
+        "Vehicle that carries goods or load units."@en ; cspo:level cspo:ExecutionLevel .
+cspo:RoadVehicle a owl:Class ; rdfs:subClassOf cspo:TransportMeans ; rdfs:label "Straßenfahrzeug"@de , "road vehicle"@en ; cspo:level cspo:ExecutionLevel .
+cspo:RoadVehicle skos:definition "Means of transport that travels on roads, such as a lorry."@en .
+cspo:RailVehicle a owl:Class ; rdfs:subClassOf cspo:TransportMeans ; rdfs:label "Schienenfahrzeug / Zug"@de , "rail vehicle"@en ; cspo:level cspo:ExecutionLevel .
+cspo:RailVehicle skos:definition "Means of transport that runs on rails; may also stand for a whole train."@en .
+cspo:Vessel a owl:Class ; rdfs:subClassOf cspo:TransportMeans ; rdfs:label "Schiff"@de , "vessel"@en ; cspo:level cspo:ExecutionLevel .
+cspo:Vessel skos:definition "Means of transport that travels on water."@en .
+cspo:SeaVessel a owl:Class ; rdfs:subClassOf cspo:Vessel ; rdfs:label "Seeschiff"@de , "sea-going vessel"@en ; cspo:level cspo:ExecutionLevel .
+cspo:SeaVessel skos:definition "Vessel designed for sea-going navigation."@en .
+cspo:InlandVessel a owl:Class ; rdfs:subClassOf cspo:Vessel ; rdfs:label "Binnenschiff"@de , "inland vessel"@en ; cspo:level cspo:ExecutionLevel .
+cspo:InlandVessel skos:definition "Vessel designed for navigation on inland waterways."@en .
+cspo:Aircraft a owl:Class ; rdfs:subClassOf cspo:TransportMeans ; rdfs:label "Luftfahrzeug"@de , "aircraft"@en ; cspo:level cspo:ExecutionLevel .
+cspo:Aircraft skos:definition "Means of transport that travels through the air."@en .
+
+#################################################################
+#    Ebenentrennung innerhalb der Spezifikationsklassen
+#    (Kategorientrennung Spezifikation/Prozess/Material liefert BFO)
+#################################################################
+
+[ a owl:AllDisjointClasses ;
+  owl:members ( cspo:SupplyChainPattern cspo:StageSpecification cspo:StageTransition
+                cspo:SupplyNetwork cspo:Node cspo:Lane cspo:Flow cspo:EventRecord
+                cspo:Commodity cspo:QuantityValue cspo:UnitOfMeasure cspo:Periodicity
+                cspo:TransportMode cspo:LegType cspo:FlowStatus cspo:RegulatoryProcedure
+                cspo:HandlingRequirement cspo:ModelingLevel ) ] .
+
+#################################################################
+#    OBJEKTPROPERTIES – ebenenübergreifend
+#################################################################
+
+cspo:conformsTo a owl:ObjectProperty ;
+    rdfs:label "entspricht"@de , "conforms to"@en ;
+    skos:definition "Verbindet ein Element einer konkreteren Ebene mit dem Element einer abstrakteren Ebene, dem es entspricht (Ausführung → Netzwerk → Muster)."@de ,
+        "Relates an element of a more concrete level to the element of a more abstract level that it corresponds to (execution → network → pattern)."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:conformsToPattern a owl:ObjectProperty ; rdfs:subPropertyOf cspo:conformsTo ;
+    rdfs:domain cspo:SupplyNetwork ; rdfs:range cspo:SupplyChainPattern ;
+    skos:definition "Relates a supply network to the supply chain pattern to which it conforms."@en ;
+    rdfs:label "entspricht Muster"@de , "conforms to pattern"@en ; cspo:level cspo:NetworkLevel .
+cspo:conformsToStage a owl:ObjectProperty ; rdfs:subPropertyOf cspo:conformsTo ;
+    rdfs:domain cspo:Node ; rdfs:range cspo:StageSpecification ;
+    skos:definition "Relates a node to a stage specification of the pattern to which it conforms."@en ;
+    rdfs:label "entspricht Stufe"@de , "conforms to stage"@en ; cspo:level cspo:NetworkLevel .
+cspo:conformsToTransition a owl:ObjectProperty ; rdfs:subPropertyOf cspo:conformsTo ;
+    rdfs:domain cspo:Lane ; rdfs:range cspo:StageTransition ;
+    skos:definition "Relates a lane to a stage transition of the pattern to which it conforms."@en ;
+    rdfs:label "entspricht Übergang"@de , "conforms to transition"@en ; cspo:level cspo:NetworkLevel .
+
+cspo:conformsToNetwork a owl:ObjectProperty ; rdfs:subPropertyOf cspo:conformsTo , iof:prescribedBy ;
+    rdfs:domain cspo:SupplyChainExecution ; rdfs:range cspo:SupplyNetwork ;
+    skos:definition "Relates a supply chain execution to the supply network that prescribes it and to which it conforms."@en ;
+    rdfs:label "folgt Netzwerk"@de , "conforms to network"@en ; cspo:level cspo:ExecutionLevel .
+cspo:executesNode a owl:ObjectProperty ; rdfs:subPropertyOf cspo:conformsTo , iof:prescribedBy ;
+    rdfs:domain cspo:SupplyChainActivity ; rdfs:range cspo:Node ;
+    rdfs:label "realisiert Knoten"@de , "executes node"@en ;
+    skos:definition "Ordnet eine stationäre Aktivität dem Netzwerkknoten zu, dessen Funktion sie realisiert."@de ,
+        "Assigns a stationary activity to the network node whose function it realises."@en ;
+    cspo:level cspo:ExecutionLevel .
+cspo:executesLane a owl:ObjectProperty ; rdfs:subPropertyOf cspo:conformsTo , iof:prescribedBy ;
+    rdfs:domain cspo:TransportLeg ; rdfs:range cspo:Lane ;
+    skos:definition "Relates a transport leg to the lane that it runs on and that prescribes it (specialisation of iof:prescribedBy)."@en ;
+    rdfs:label "befährt Relation"@de , "executes lane"@en ; cspo:level cspo:ExecutionLevel .
+
+cspo:summarizes a owl:ObjectProperty ; rdfs:subPropertyOf iof:describes ;
+    rdfs:domain cspo:MaterialFlow ; rdfs:range cspo:SupplyChainActivity ;
+    skos:definition "Relates a material flow to a supply chain activity that it aggregates, e.g. an actual flow to the transport legs it counts (specialisation of iof:describes)."@en ;
+    rdfs:label "aggregiert"@de , "summarizes"@en ; cspo:level cspo:FlowLevel .
+
+#################################################################
+#    OBJEKTPROPERTIES – Muster- und Netzwerkebene
+#################################################################
+
+cspo:hasStage a owl:ObjectProperty ; rdfs:subPropertyOf obo:BFO_0000178 ;
+    rdfs:domain cspo:SupplyChainPattern ; rdfs:range cspo:StageSpecification ;
+    skos:definition "Relates a supply chain pattern to a stage specification that is part of it."@en ;
+    rdfs:label "hat Stufe"@de , "has stage"@en ; cspo:level cspo:PatternLevel .
+cspo:hasTransition a owl:ObjectProperty ; rdfs:subPropertyOf obo:BFO_0000178 ;
+    rdfs:domain cspo:SupplyChainPattern ; rdfs:range cspo:StageTransition ;
+    skos:definition "Relates a supply chain pattern to a stage transition that is part of it."@en ;
+    rdfs:label "hat Übergang"@de , "has transition"@en ; cspo:level cspo:PatternLevel .
+cspo:fromStage a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:StageTransition ; rdfs:range cspo:StageSpecification ;
+    skos:definition "Relates a stage transition to the stage from which it leads."@en ;
+    rdfs:label "von Stufe"@de , "from stage"@en ; cspo:level cspo:PatternLevel .
+cspo:toStage a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:StageTransition ; rdfs:range cspo:StageSpecification ;
+    skos:definition "Relates a stage transition to the stage to which it leads."@en ;
+    rdfs:label "zu Stufe"@de , "to stage"@en ; cspo:level cspo:PatternLevel .
+cspo:allowedTransportMode a owl:ObjectProperty ;
+    rdfs:domain cspo:StageTransition ; rdfs:range cspo:TransportMode ;
+    skos:definition "Relates a stage transition to a transport mode admissible for it; stating such modes restricts the transition to them."@en ;
+    rdfs:label "zulässiger Verkehrsträger"@de , "allowed transport mode"@en ; cspo:level cspo:PatternLevel .
+
+cspo:hasNode a owl:ObjectProperty ; rdfs:subPropertyOf obo:BFO_0000178 ;
+    rdfs:domain cspo:SupplyNetwork ; rdfs:range cspo:Node ;
+    skos:definition "Relates a supply network to a node that is part of it."@en ;
+    rdfs:label "hat Knoten"@de , "has node"@en ; cspo:level cspo:NetworkLevel .
+cspo:hasLane a owl:ObjectProperty ; rdfs:subPropertyOf obo:BFO_0000178 ;
+    rdfs:domain cspo:SupplyNetwork ; rdfs:range cspo:Lane ;
+    skos:definition "Relates a supply network to a lane that is part of it."@en ;
+    rdfs:label "hat Relation"@de , "has lane"@en ; cspo:level cspo:NetworkLevel .
+cspo:fromNode a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cspo:Lane cspo:Flow ) ] ; rdfs:range cspo:Node ;
+    skos:definition "Relates a lane or a flow to its source node."@en ;
+    rdfs:label "von Knoten (Quelle)"@de , "from node"@en ; cspo:level cspo:NetworkLevel .
+cspo:toNode a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cspo:Lane cspo:Flow ) ] ; rdfs:range cspo:Node ;
+    skos:definition "Relates a lane or a flow to its target node."@en ;
+    rdfs:label "zu Knoten (Ziel)"@de , "to node"@en ; cspo:level cspo:NetworkLevel .
+cspo:representsFacility a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf iof:isAbout ;
+    rdfs:domain cspo:Node ; rdfs:range iof:Facility ;
+    skos:definition "Relates a node to the facility that it represents in the network (specialisation of iof:isAbout); nodes that represent a facility are facility nodes."@en ;
+    rdfs:label "repräsentiert Anlage"@de , "represents facility"@en ; cspo:level cspo:NetworkLevel .
+cspo:representsArea a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf iof:isAbout ;
+    rdfs:domain cspo:Node ; rdfs:range cspo:Location ;
+    skos:definition "Relates a node to the geographic area that it represents in the network (specialisation of iof:isAbout); nodes that represent an area are zone nodes."@en ;
+    rdfs:label "repräsentiert Gebiet"@de , "represents area"@en ; cspo:level cspo:NetworkLevel .
+cspo:operatedBy a owl:ObjectProperty ;
+    rdfs:domain cspo:Node ; rdfs:range iof:Agent ;
+    skos:definition "Relates a node to an agent that operates it, typically the operator of the facility the node represents."@en ;
+    rdfs:label "betrieben von"@de , "operated by"@en ; cspo:level cspo:NetworkLevel .
+cspo:providedBy a owl:ObjectProperty ;
+    rdfs:domain cspo:Lane ; rdfs:range iof:Agent ;
+    skos:definition "Relates a lane to an agent that provides transport on it, such as a shipping line or rail operator."@en ;
+    rdfs:label "bedient von"@de , "provided by"@en ; cspo:level cspo:NetworkLevel .
+
+#################################################################
+#    OBJEKTPROPERTIES – Stromebene
+#################################################################
+
+cspo:viaLane a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:Flow ; rdfs:range cspo:Lane ;
+    skos:definition "Relates a flow to the lane to which it is assigned."@en ;
+    rdfs:label "über Relation"@de , "via lane"@en ; cspo:level cspo:FlowLevel .
+cspo:withinNetwork a owl:ObjectProperty ;
+    rdfs:domain cspo:Flow ; rdfs:range cspo:SupplyNetwork ;
+    skos:definition "Relates a flow to the supply network within which it is stated."@en ;
+    rdfs:label "im Netzwerk"@de , "within network"@en ; cspo:level cspo:FlowLevel .
+cspo:flowRate a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:Flow ; rdfs:range cspo:QuantityValue ;
+    skos:definition "Relates a flow to the quantity value stating its quantity per reference period."@en ;
+    rdfs:label "Stromrate"@de , "flow rate"@en ; cspo:level cspo:FlowLevel .
+cspo:hasFlowStatus a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:Flow ; rdfs:range cspo:FlowStatus ;
+    skos:definition "Relates a flow to its status, e.g. forecast, planned, committed or actual."@en ;
+    rdfs:label "hat Status"@de , "has flow status"@en ; cspo:level cspo:FlowLevel .
+cspo:inducedBy a owl:ObjectProperty ;
+    rdfs:domain cspo:DemandFlow ; rdfs:range cspo:DemandFlow ;
+    skos:definition "Relates an upstream demand flow to the downstream demand flow from which it is derived by demand propagation."@en ;
+    rdfs:label "induziert durch"@de , "induced by"@en ; cspo:level cspo:FlowLevel .
+cspo:satisfies a owl:ObjectProperty ;
+    rdfs:domain cspo:MaterialFlow ; rdfs:range cspo:DemandFlow ;
+    skos:definition "Relates a material flow to a demand flow that it serves to meet."@en ;
+    rdfs:label "deckt"@de , "satisfies"@en ; cspo:level cspo:FlowLevel .
+cspo:assignmentOf a owl:ObjectProperty ;
+    rdfs:domain cspo:Flow ; rdfs:range cspo:Flow ;
+    skos:definition "Relates a flow to the flow of which it is the assignment to the network, typically a lane flow to an origin-destination flow."@en ;
+    rdfs:label "Umlegung von"@de , "assignment of"@en ; cspo:level cspo:FlowLevel .
+
+#################################################################
+#    OBJEKTPROPERTIES – Querschnitt
+#################################################################
+
+cspo:ofCommodity a owl:ObjectProperty ; rdfs:range cspo:Commodity ;
+    skos:definition "Relates an entity, such as a lot, flow, network or pattern, to a commodity that it concerns."@en ;
+    rdfs:label "betrifft Ware"@de , "of commodity"@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:hasQuantity a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:Goods ; rdfs:range cspo:QuantityValue ;
+    skos:definition "Relates goods to the quantity value stating their amount."@en ;
+    rdfs:label "hat Menge"@de , "has quantity"@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:hasCapacity a owl:ObjectProperty ; rdfs:range cspo:QuantityValue ;
+    skos:definition "Relates an entity, such as a facility, node or lane, to a quantity value stating its capacity, usually per reference period."@en ;
+    rdfs:label "hat Kapazität"@de , "has capacity"@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:hasUnit a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:QuantityValue ; rdfs:range cspo:UnitOfMeasure ;
+    skos:definition "Relates a quantity value to its unit of measure."@en ;
+    rdfs:label "hat Einheit"@de , "has unit"@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:perPeriod a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:QuantityValue ; rdfs:range cspo:Periodicity ;
+    skos:definition "Relates a quantity value to the reference period to which it refers, making it a rate."@en ;
+    rdfs:label "je Periode"@de , "per period"@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:locatedIn a owl:ObjectProperty , owl:TransitiveProperty ; rdfs:subPropertyOf obo:BFO_0000171 ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( iof:Facility cspo:Location ) ] ; rdfs:range cspo:Location ;
+    rdfs:label "liegt in"@de , "located in"@en ;
+    skos:definition "Relates a facility or a location to a location in which it lies; transitive specialisation of BFO located in."@en ;
+    skos:scopeNote "Transitive CSP-O-Spezialisierung; BFO located in ist (zeitindiziert) nicht als transitiv deklariert."@de ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:partOfFacility a owl:ObjectProperty , owl:TransitiveProperty ; rdfs:subPropertyOf obo:BFO_0000176 ;
+    rdfs:domain iof:Facility ; rdfs:range iof:Facility ;
+    skos:definition "Relates a facility to a facility of which it is a part, e.g. a terminal to its port; transitive specialisation of BFO continuant part of."@en ;
+    rdfs:label "Teil von Anlage"@de , "part of facility"@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:hasHandlingRequirement a owl:ObjectProperty ; rdfs:range cspo:HandlingRequirement ;
+    skos:definition "Relates an entity, such as a commodity or a load carrier, to a handling requirement that applies to it."@en ;
+    rdfs:label "hat Handhabungsanforderung"@de , "has handling requirement"@en ; cspo:level cspo:CrossCuttingLevel .
+
+#################################################################
+#    OBJEKTPROPERTIES – Ausführungsebene
+#################################################################
+
+cspo:hasStep a owl:ObjectProperty , owl:TransitiveProperty ; rdfs:subPropertyOf obo:BFO_0000117 ;
+    rdfs:domain cspo:SupplyChainActivity ; rdfs:range cspo:SupplyChainActivity ;
+    skos:definition "Relates a supply chain activity to an activity that is one of its steps; transitive specialisation of BFO has occurrent part."@en ;
+    rdfs:label "hat Schritt"@de , "has step"@en ; cspo:level cspo:ExecutionLevel .
+cspo:hasLeg a owl:ObjectProperty ; rdfs:subPropertyOf cspo:hasStep ;
+    rdfs:domain cspo:TransportChain ; rdfs:range cspo:TransportLeg ;
+    skos:definition "Relates a transport chain to a transport leg that is one of its steps."@en ;
+    rdfs:label "hat Abschnitt"@de , "has leg"@en ; cspo:level cspo:ExecutionLevel .
+cspo:hasTransshipment a owl:ObjectProperty ; rdfs:subPropertyOf cspo:hasStep ;
+    rdfs:domain cspo:TransportChain ; rdfs:range cspo:TransshipmentActivity ;
+    skos:definition "Relates a transport chain to a transshipment that is one of its steps."@en ;
+    rdfs:label "hat Umschlag"@de , "has transshipment"@en ; cspo:level cspo:ExecutionLevel .
+cspo:precedes a owl:ObjectProperty , owl:TransitiveProperty ; rdfs:subPropertyOf obo:BFO_0000063 ;
+    rdfs:domain cspo:SupplyChainActivity ; rdfs:range cspo:SupplyChainActivity ;
+    skos:definition "Relates a supply chain activity to an activity that comes after it in time; transitive specialisation of BFO precedes."@en ;
+    rdfs:label "geht voraus"@de , "precedes"@en ; cspo:level cspo:ExecutionLevel .
+cspo:nextStep a owl:ObjectProperty ; rdfs:subPropertyOf cspo:precedes ;
+    skos:definition "Relates a supply chain activity to an activity that directly follows it; specialisation of cspo:precedes."@en ;
+    rdfs:label "nächster Schritt"@de , "next step"@en ; cspo:level cspo:ExecutionLevel .
+
+cspo:occursAtFacility a owl:ObjectProperty ; rdfs:subPropertyOf obo:BFO_0000066 ;
+    rdfs:domain cspo:SupplyChainActivity ; rdfs:range iof:Facility ;
+    rdfs:label "findet statt in Anlage"@de , "occurs at facility"@en ;
+    skos:definition "Relates a supply chain activity to a facility at which it takes place; specialisation of BFO occurs in."@en ;
+    skos:scopeNote "Anlage (material entity) als Ort; iof:occursAt verweist dagegen auf den Site."@de ;
+    cspo:level cspo:ExecutionLevel .
+cspo:departsFrom a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:TransportActivity ; rdfs:range [ a owl:Class ; owl:unionOf ( iof:Facility cspo:Location ) ] ;
+    skos:definition "Relates a transport activity to its place of departure, a facility or a location."@en ;
+    rdfs:label "Abgangsort"@de , "departs from"@en ; cspo:level cspo:ExecutionLevel .
+cspo:arrivesAt a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:TransportActivity ; rdfs:range [ a owl:Class ; owl:unionOf ( iof:Facility cspo:Location ) ] ;
+    skos:definition "Relates a transport activity to its destination, a facility or a location."@en ;
+    rdfs:label "Bestimmungsort"@de , "arrives at"@en ; cspo:level cspo:ExecutionLevel .
+cspo:hasTransportMode a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cspo:TransportLeg cspo:Lane ) ] ; rdfs:range cspo:TransportMode ;
+    skos:definition "Relates a transport leg or a lane to its transport mode."@en ;
+    rdfs:label "Verkehrsträger"@de , "has transport mode"@en ; cspo:level cspo:ExecutionLevel .
+cspo:usesTransportMode a owl:ObjectProperty ;
+    rdfs:domain cspo:TransportChain ; rdfs:range cspo:TransportMode ;
+    owl:propertyChainAxiom ( cspo:hasLeg cspo:hasTransportMode ) ;
+    skos:definition "Relates a transport chain to a transport mode used by one of its legs; implied by cspo:hasLeg followed by cspo:hasTransportMode."@en ;
+    rdfs:label "nutzt Verkehrsträger"@de , "uses transport mode"@en ; cspo:level cspo:ExecutionLevel .
+cspo:operatesInMode a owl:ObjectProperty ;
+    rdfs:domain cspo:TransportMeans ; rdfs:range cspo:TransportMode ;
+    skos:definition "Relates a means of transport to a transport mode in which it operates."@en ;
+    rdfs:label "verkehrt auf"@de , "operates in mode"@en ; cspo:level cspo:ExecutionLevel .
+cspo:hasLegType a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:TransportLeg ; rdfs:range cspo:LegType ;
+    skos:definition "Relates a transport leg to its leg type: pre-carriage, main carriage or on-carriage."@en ;
+    rdfs:label "Abschnittsart"@de , "has leg type"@en ; cspo:level cspo:ExecutionLevel .
+cspo:usesTransportMeans a owl:ObjectProperty ; rdfs:subPropertyOf obo:BFO_0000057 ;
+    rdfs:domain cspo:TransportLeg ; rdfs:range cspo:TransportMeans ;
+    skos:definition "Relates a transport leg to a means of transport used for it; specialisation of BFO has participant."@en ;
+    rdfs:label "nutzt Transportmittel"@de , "uses means of transport"@en ; cspo:level cspo:ExecutionLevel .
+cspo:usesLoadCarrier a owl:ObjectProperty ; rdfs:subPropertyOf obo:BFO_0000057 ;
+    rdfs:domain cspo:SupplyChainActivity ; rdfs:range [ a owl:Class ; owl:unionOf ( cspo:LoadCarrier iof:Container ) ] ;
+    skos:definition "Relates a supply chain activity to a load carrier or container used in it; specialisation of BFO has participant."@en ;
+    rdfs:label "nutzt Ladungsträger"@de , "uses load carrier"@en ; cspo:level cspo:ExecutionLevel .
+cspo:fromLeg a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:TransshipmentActivity ; rdfs:range cspo:TransportLeg ;
+    skos:definition "Relates a transshipment to the incoming transport leg from which it transfers goods or load units."@en ;
+    rdfs:label "von Abschnitt"@de , "from leg"@en ; cspo:level cspo:ExecutionLevel .
+cspo:toLeg a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:TransshipmentActivity ; rdfs:range cspo:TransportLeg ;
+    skos:definition "Relates a transshipment to the outgoing transport leg onto which it transfers goods or load units."@en ;
+    rdfs:label "auf Abschnitt"@de , "to leg"@en ; cspo:level cspo:ExecutionLevel .
+cspo:underProcedure a owl:ObjectProperty ;
+    rdfs:domain cspo:SupplyChainActivity ; rdfs:range cspo:RegulatoryProcedure ;
+    skos:definition "Relates a supply chain activity to a customs or excise procedure under which it takes place."@en ;
+    rdfs:label "unter Verfahren"@de , "under procedure"@en ; cspo:level cspo:ExecutionLevel .
+
+# --- Akteursbeteiligung -----------------------------------------
+
+cspo:involvesAgent a owl:ObjectProperty ; rdfs:subPropertyOf obo:BFO_0000057 ;
+    rdfs:domain cspo:SupplyChainActivity ; rdfs:range iof:Agent ;
+    skos:definition "Relates a supply chain activity to an agent that participates in it; specialisation of BFO has participant."@en ;
+    rdfs:label "beteiligt Akteur"@de , "involves agent"@en ; cspo:level cspo:ExecutionLevel .
+cspo:performedBy a owl:ObjectProperty ; rdfs:subPropertyOf cspo:involvesAgent , iof:hasAgent ;
+    skos:definition "Relates a supply chain activity to an agent that carries it out; specialisation of cspo:involvesAgent and iof:hasAgent."@en ;
+    rdfs:label "ausgeführt von"@de , "performed by"@en ; cspo:level cspo:ExecutionLevel .
+cspo:carrier a owl:ObjectProperty ; rdfs:subPropertyOf cspo:performedBy ;
+    rdfs:domain cspo:TransportActivity ;
+    skos:definition "Relates a transport activity to an agent that performs the carriage as carrier."@en ;
+    rdfs:label "Frachtführer"@de , "carrier"@en ; cspo:level cspo:ExecutionLevel .
+cspo:consignor a owl:ObjectProperty ; rdfs:subPropertyOf cspo:involvesAgent ;
+    rdfs:domain cspo:TransportChain ;
+    skos:definition "Relates a transport chain to an agent that sends the goods carried in it (the consignor)."@en ;
+    rdfs:label "Versender"@de , "consignor"@en ; cspo:level cspo:ExecutionLevel .
+cspo:consignee a owl:ObjectProperty ; rdfs:subPropertyOf cspo:involvesAgent ;
+    rdfs:domain cspo:TransportChain ;
+    skos:definition "Relates a transport chain to an agent to whom the goods carried in it are sent (the consignee)."@en ;
+    rdfs:label "Empfänger"@de , "consignee"@en ; cspo:level cspo:ExecutionLevel .
+cspo:seller a owl:ObjectProperty ; rdfs:subPropertyOf cspo:involvesAgent , iof:hasAgent ;
+    rdfs:domain cspo:TradeTransaction ;
+    skos:definition "Relates a trade transaction to an agent that sells the goods, i.e. from whom ownership passes."@en ;
+    rdfs:label "Verkäufer"@de , "seller"@en ; cspo:level cspo:ExecutionLevel .
+cspo:buyer a owl:ObjectProperty ; rdfs:subPropertyOf cspo:involvesAgent , iof:hasAgent ;
+    rdfs:domain cspo:TradeTransaction ;
+    skos:definition "Relates a trade transaction to an agent that buys the goods, i.e. to whom ownership passes."@en ;
+    rdfs:label "Käufer"@de , "buyer"@en ; cspo:level cspo:ExecutionLevel .
+
+# --- Güterbeteiligung -------------------------------------------
+
+cspo:involvesGoods a owl:ObjectProperty ; rdfs:subPropertyOf obo:BFO_0000057 ;
+    rdfs:domain cspo:SupplyChainActivity ; rdfs:range cspo:Goods ;
+    skos:definition "Relates a supply chain activity to goods that participate in it; specialisation of BFO has participant."@en ;
+    rdfs:label "betrifft Gut"@de , "involves goods"@en ; cspo:level cspo:ExecutionLevel .
+cspo:hasMaterialInput a owl:ObjectProperty ; rdfs:subPropertyOf cspo:involvesGoods , iof:hasInput ;
+    owl:inverseOf cspo:isMaterialInputOf ;
+    rdfs:label "hat Material-Input"@de , "has material input"@en ;
+    skos:definition "Gut, das in der Aktivität verbraucht oder in ein anderes Gut überführt wird (Spezialisierung von iof:hasInput auf Güter)."@de ,
+        "Goods consumed in the activity or turned into other goods (specialisation of iof:hasInput to goods)."@en ;
+    cspo:level cspo:ExecutionLevel .
+cspo:isMaterialInputOf a owl:ObjectProperty ;
+    skos:definition "Relates goods to an activity in which they are consumed or turned into other goods; inverse of cspo:hasMaterialInput."@en ;
+    rdfs:label "ist Material-Input von"@de , "is material input of"@en ; cspo:level cspo:ExecutionLevel .
+cspo:hasMaterialOutput a owl:ObjectProperty ; rdfs:subPropertyOf cspo:involvesGoods , iof:hasOutput ;
+    owl:inverseOf cspo:isMaterialOutputOf ;
+    rdfs:label "hat Material-Output"@de , "has material output"@en ;
+    skos:definition "Gut, das durch die Aktivität entsteht (Spezialisierung von iof:hasOutput auf Güter)."@de ,
+        "Goods that come into being through the activity (specialisation of iof:hasOutput to goods)."@en ;
+    cspo:level cspo:ExecutionLevel .
+cspo:isMaterialOutputOf a owl:ObjectProperty ;
+    skos:definition "Relates goods to an activity through which they come into being; inverse of cspo:hasMaterialOutput."@en ;
+    rdfs:label "ist Material-Output von"@de , "is material output of"@en ; cspo:level cspo:ExecutionLevel .
+cspo:affects a owl:ObjectProperty ; rdfs:subPropertyOf cspo:involvesGoods ;
+    rdfs:label "wirkt auf"@de , "affects"@en ;
+    skos:definition "Gut, dessen Qualitäten die Aktivität bei erhaltener Identität verändert."@de ,
+        "Goods whose qualities the activity changes while preserving their identity."@en ; cspo:level cspo:ExecutionLevel .
+cspo:transportsGoods a owl:ObjectProperty ; rdfs:subPropertyOf cspo:involvesGoods ;
+    rdfs:domain cspo:TransportActivity ;
+    skos:definition "Relates a transport activity to goods that it carries."@en ;
+    rdfs:label "befördert"@de , "transports goods"@en ; cspo:level cspo:ExecutionLevel .
+cspo:stores a owl:ObjectProperty ; rdfs:subPropertyOf cspo:involvesGoods ;
+    rdfs:domain cspo:StorageActivity ;
+    skos:definition "Relates a storage activity to goods kept in storage during it."@en ;
+    rdfs:label "lagert"@de , "stores"@en ; cspo:level cspo:ExecutionLevel .
+cspo:handles a owl:ObjectProperty ; rdfs:subPropertyOf cspo:involvesGoods ;
+    skos:definition "Relates a supply chain activity to goods that it handles, e.g. goods placed into or taken out of a load carrier."@en ;
+    rdfs:label "handhabt"@de , "handles"@en ; cspo:level cspo:ExecutionLevel .
+cspo:transfersOwnershipOf a owl:ObjectProperty ; rdfs:subPropertyOf cspo:involvesGoods ;
+    rdfs:domain cspo:TradeTransaction ;
+    skos:definition "Relates a trade transaction to goods whose ownership it transfers."@en ;
+    rdfs:label "überträgt Eigentum an"@de , "transfers ownership of"@en ; cspo:level cspo:ExecutionLevel .
+cspo:consumes a owl:ObjectProperty ; rdfs:subPropertyOf cspo:involvesGoods ;
+    rdfs:domain cspo:ConsumptionActivity ;
+    skos:definition "Relates a consumption activity to goods that are finally consumed in it."@en ;
+    rdfs:label "verbraucht"@de , "consumes"@en ; cspo:level cspo:ExecutionLevel .
+cspo:includesLot a owl:ObjectProperty ; rdfs:subPropertyOf obo:BFO_0000178 ;
+    rdfs:domain cspo:Consignment ; rdfs:range cspo:MaterialLot ;
+    skos:definition "Relates a consignment to a material lot that is part of it."@en ;
+    rdfs:label "umfasst Charge"@de , "includes lot"@en ; cspo:level cspo:ExecutionLevel .
+cspo:tracesGoods a owl:ObjectProperty ;
+    rdfs:domain cspo:SupplyChainExecution ; rdfs:range cspo:Goods ;
+    skos:definition "Relates a supply chain execution to the goods, typically a material lot, whose path through the supply chain it follows."@en ;
+    rdfs:label "verfolgt Gut"@de , "traces goods"@en ; cspo:level cspo:ExecutionLevel .
+
+# --- Chargengenealogie ------------------------------------------
+
+cspo:derivedFrom a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:domain cspo:Goods ; rdfs:range cspo:Goods ;
+    rdfs:label "abgeleitet aus"@de , "derived from"@en ;
+    skos:definition "Transitive Herkunftsbeziehung zwischen Gütern über eine oder mehrere Transformationen."@de ,
+        "Transitive provenance relation between goods via one or more transformations."@en ;
+    cspo:level cspo:ExecutionLevel .
+cspo:directlyDerivedFrom a owl:ObjectProperty ; rdfs:subPropertyOf cspo:derivedFrom ;
+    owl:propertyChainAxiom ( cspo:isMaterialOutputOf cspo:hasMaterialInput ) ;
+    rdfs:label "unmittelbar abgeleitet aus"@de , "directly derived from"@en ;
+    skos:definition "Relates goods to goods that were a material input of an activity of which the former are a material output; a single step of cspo:derivedFrom."@en ;
+    skos:scopeNote "Kette über die CSP-O-Spezialisierungen, nicht über iof:hasInput/hasOutput: so bleibt die Genealogie auf Güter beschränkt und erzeugt keine Ableitungen zwischen Informationsentitäten."@de ;
+    skos:scopeNote "Potenzielle Herkunft: Wie bei einem EPCIS-Transformationsereignis kann jede Eingabe zu jeder Ausgabe beigetragen haben. Belegte Herkunft: cspo:confirmedDerivedFrom."@de ;
+    cspo:level cspo:ExecutionLevel .
+cspo:confirmedDerivedFrom a owl:ObjectProperty ; rdfs:subPropertyOf cspo:directlyDerivedFrom ;
+    rdfs:domain cspo:Goods ; rdfs:range cspo:Goods ;
+    rdfs:label "belegt abgeleitet aus"@de , "confirmed derived from"@en ;
+    skos:definition "Relates goods to goods that were a material input of the transformation that output them, where evidence beyond the transformation's inputs and outputs shows that the input went into this output: a documented input-output assignment, documented complete mixing, or a single material input of a transformation whose inputs are declared complete."@en ;
+    skos:scopeNote "Nicht von Hand setzen: Regel R5 (indicators/R5-confirmed-derivation.rq) leitet sie ab; welche der drei Grundlagen (cspo:DerivationBasis) ein Paar trägt, nennt indicators/explain-derivation.rq."@de ;
+    cspo:level cspo:ExecutionLevel .
+
+# --- Belege für Herkunft ----------------------------------------
+
+cspo:inputsComplete a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:TransformationActivity ; rdfs:range xsd:boolean ;
+    rdfs:label "Eingänge vollständig"@de , "inputs complete"@en ;
+    skos:definition "States that the material inputs recorded for a transformation are complete, e.g. because a batch record lists all inputs or because the capture of the transformation's EPCIS transformationID has been closed."@en ;
+    skos:scopeNote "Ohne diese Angabe gilt eine Transformation als offen: Unter derselben transformationID können später weitere Eingänge gemeldet werden. Ein einziger erfasster Eingang belegt Herkunft daher nur, wenn die Eingänge als vollständig erklärt sind (Regel R5). Abgeschlossen ist eine Transformation mit Endzeit und dieser Angabe; die Shapes verlangen zu ihr eine Endzeit. Vollständig bezieht sich auf alle Materialeingänge, nicht nur auf die verfolgte Ware: Ist beim Verpacken auch eine Beutelcharge als Eingang erfasst, hat die Transformation zwei Eingänge, und die Herkunft der Packungen aus dem Röstkaffee belegt nur eine dokumentierte Zuordnung (tests/test_datenstaende.py)."@de ;
+    cspo:level cspo:ExecutionLevel .
+cspo:InputOutputAssignment a owl:Class ; rdfs:subClassOf iof:DescriptiveInformationContentEntity ;
+    rdfs:label "Ein-/Ausgabezuordnung"@de , "input-output assignment"@en ;
+    skos:definition "Descriptive information content entity that documents which material inputs of a transformation went into which of its material outputs, e.g. from a batch record, or that all inputs were completely mixed into all outputs."@en ;
+    skos:scopeNote "Mit der Grundlage cspo:DocumentedAssignment gilt die Zuordnung für die genannten Paare; was sie nicht nennt, bleibt potenziell. Mit der Grundlage cspo:CompleteMixing gilt sie für alle Paare aus Ein- und Ausgaben der Transformation. Ohne Zuordnung bleibt Herkunft potenziell (cspo:directlyDerivedFrom), außer bei einem einzigen Eingang vollständiger Eingänge."@de ;
+    cspo:level cspo:ExecutionLevel .
+cspo:assignmentOfTransformation a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf iof:describes ;
+    rdfs:domain cspo:InputOutputAssignment ; rdfs:range cspo:SupplyChainActivity ;
+    rdfs:label "Zuordnung in"@de , "assignment of transformation"@en ;
+    skos:definition "Relates an input-output assignment to the transformation whose inputs and outputs it assigns."@en ;
+    cspo:level cspo:ExecutionLevel .
+cspo:assignsInput a owl:ObjectProperty ; rdfs:subPropertyOf iof:isAbout ;
+    rdfs:domain cspo:InputOutputAssignment ; rdfs:range cspo:Goods ;
+    rdfs:label "ordnet Eingabe zu"@de , "assigns input"@en ;
+    skos:definition "Material input of the transformation that, according to the assignment, went into the assigned outputs."@en ;
+    cspo:level cspo:ExecutionLevel .
+cspo:assignsOutput a owl:ObjectProperty ; rdfs:subPropertyOf iof:isAbout ;
+    rdfs:domain cspo:InputOutputAssignment ; rdfs:range cspo:Goods ;
+    rdfs:label "ordnet Ausgabe zu"@de , "assigns output"@en ;
+    skos:definition "Material output of the transformation into which, according to the assignment, the assigned inputs went."@en ;
+    cspo:level cspo:ExecutionLevel .
+cspo:DerivationBasis a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Grundlage belegter Herkunft"@de , "derivation basis"@en ;
+    skos:definition "Basis on which a derivation is confirmed: a documented input-output assignment, documented complete mixing, or a single material input of a transformation whose inputs are declared complete."@en ;
+    cspo:level cspo:ExecutionLevel .
+cspo:DocumentedAssignment a owl:NamedIndividual , cspo:DerivationBasis ;
+    rdfs:label "dokumentierte Zuordnung"@de , "documented assignment"@en ;
+    skos:definition "Which inputs went into which outputs is documented, e.g. in a batch or production record."@en .
+cspo:CompleteMixing a owl:NamedIndividual , cspo:DerivationBasis ;
+    rdfs:label "vollständige Mischung"@de , "complete mixing"@en ;
+    skos:definition "It is documented that all inputs of the transformation were completely mixed, so that every input went into every output."@en .
+cspo:SingleCompleteInput a owl:NamedIndividual , cspo:DerivationBasis ;
+    rdfs:label "einziger Eingang, Eingänge vollständig"@de , "single complete input"@en ;
+    skos:definition "The transformation has exactly one material input and its inputs are declared complete (cspo:inputsComplete), so that every output stems from that input."@en .
+cspo:assignmentBasis a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:InputOutputAssignment ; rdfs:range cspo:DerivationBasis ;
+    rdfs:label "Grundlage"@de , "assignment basis"@en ;
+    skos:definition "Basis of the input-output assignment: a documented assignment or documented complete mixing."@en ;
+    cspo:level cspo:ExecutionLevel .
+
+# --- Ereignisdatensätze -----------------------------------------
+
+cspo:recordsActivity a owl:ObjectProperty ; rdfs:subPropertyOf iof:describes ;
+    rdfs:domain cspo:EventRecord ; rdfs:range cspo:SupplyChainActivity ;
+    skos:definition "Relates an event record to the supply chain activity whose start or end it records (specialisation of iof:describes)."@en ;
+    rdfs:label "dokumentiert Aktivität"@de , "records activity"@en ; cspo:level cspo:ExecutionLevel .
+cspo:recordsStartOf a owl:ObjectProperty ; rdfs:subPropertyOf cspo:recordsActivity ;
+    skos:definition "Relates an event record to the supply chain activity whose start it records."@en ;
+    rdfs:label "dokumentiert Beginn von"@de , "records start of"@en ; cspo:level cspo:ExecutionLevel .
+cspo:recordsEndOf a owl:ObjectProperty ; rdfs:subPropertyOf cspo:recordsActivity ;
+    skos:definition "Relates an event record to the supply chain activity whose end it records."@en ;
+    rdfs:label "dokumentiert Ende von"@de , "records end of"@en ; cspo:level cspo:ExecutionLevel .
+cspo:hasBizStep a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:EventRecord ; rdfs:range cbv:BizStep ;
+    skos:definition "Relates an event record to the GS1 CBV business step that classifies the recorded event, e.g. departing or arriving."@en ;
+    rdfs:label "Geschäftsschritt"@de , "has business step"@en ; cspo:level cspo:ExecutionLevel .
+cspo:readPoint a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:EventRecord ; rdfs:range iof:Facility ;
+    skos:definition "Relates an event record to the facility at which the event was captured (EPCIS read point)."@en ;
+    rdfs:label "Erfassungsort"@de , "read point"@en ; cspo:level cspo:ExecutionLevel .
+
+#################################################################
+#    DATENPROPERTIES
+#################################################################
+
+cspo:numericValue a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:subPropertyOf iof:hasSimpleExpressionValue ;
+    rdfs:domain cspo:QuantityValue ; rdfs:range xsd:decimal ;
+    skos:definition "Number of a quantity value, expressed in its unit of measure (specialisation of iof:hasSimpleExpressionValue)."@en ;
+    rdfs:label "Zahlenwert"@de , "numeric value"@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:startTime a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:SupplyChainActivity ; rdfs:range xsd:dateTime ;
+    skos:definition "Date and time at which a supply chain activity starts."@en ;
+    rdfs:label "Beginn"@de , "start time"@en ; cspo:level cspo:ExecutionLevel .
+cspo:endTime a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:SupplyChainActivity ; rdfs:range xsd:dateTime ;
+    skos:definition "Date and time at which a supply chain activity ends."@en ;
+    rdfs:label "Ende"@de , "end time"@en ; cspo:level cspo:ExecutionLevel .
+cspo:eventTime a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:EventRecord ; rdfs:range xsd:dateTime ;
+    skos:definition "Date and time at which the event recorded in an event record occurred."@en ;
+    rdfs:label "Ereigniszeit"@de , "event time"@en ; cspo:level cspo:ExecutionLevel .
+cspo:recordTime a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:EventRecord ; rdfs:range xsd:dateTime ;
+    skos:definition "Date and time at which an event record was captured, i.e. became available (EPCIS recordTime); it may lie well after the event time."@en ;
+    skos:scopeNote "Indikator I7 wertet zu einem Zeitpunkt nur Datensätze aus, die bis dahin erfasst waren; ohne Erfassungszeit gilt die Ereigniszeit."@de ;
+    rdfs:label "Erfassungszeit"@de , "record time"@en ; cspo:level cspo:ExecutionLevel .
+cspo:leftUnattached a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:EventRecord ; rdfs:range xsd:boolean ;
+    skos:definition "States that an event record could not be attached to exactly one activity, because none or several qualified (EPCIS application profile, rules 4 and 5), and is kept without one."@en ;
+    skos:scopeNote "Die Shapes verlangen von jedem Ereignisdatensatz eine dokumentierte Aktivität, außer er ist so gekennzeichnet (Befund aus E3, docs/fruehindikation-e3.md)."@de ;
+    rdfs:label "ohne Zuordnung"@de , "left unattached"@en ; cspo:level cspo:ExecutionLevel .
+cspo:validFrom a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:range xsd:dateTime ;
+    rdfs:label "gültig ab"@de , "valid from"@en ;
+    skos:definition "Beginn des Gültigkeitszeitraums, eingeschlossen. Gültigkeitszeiträume sind halboffen: [validFrom, validUntil)."@de ,
+                    "Start of the validity interval, inclusive. Validity intervals are half-open: [validFrom, validUntil)."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:validUntil a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:range xsd:dateTime ;
+    rdfs:label "gültig bis"@de , "valid until"@en ;
+    skos:definition "Ende des Gültigkeitszeitraums, ausgeschlossen: Ein Jahr 2024 endet mit validUntil 2025-01-01T00:00:00, nicht mit 2024-12-31T23:59:59. So schließen aufeinanderfolgende Zeiträume lückenlos an, und zwei Zeiträume überlappen genau dann, wenn jeder beginnt, bevor der andere endet."@de ,
+                    "End of the validity interval, exclusive: the year 2024 ends with validUntil 2025-01-01T00:00:00, not 2024-12-31T23:59:59. Consecutive intervals thus meet without a gap, and two intervals overlap exactly when each starts before the other ends."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:distanceKm a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cspo:Lane cspo:TransportLeg ) ] ; rdfs:range xsd:decimal ;
+    skos:definition "Distance covered by a lane or a transport leg, in kilometres."@en ;
+    rdfs:label "Entfernung (km)"@de , "distance (km)"@en ; cspo:level cspo:NetworkLevel .
+cspo:transitTimeHours a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:Lane ; rdfs:range xsd:decimal ;
+    skos:definition "Standard transit time of a lane from its source node to its target node, in hours."@en ;
+    rdfs:label "Regellaufzeit (h)"@de , "transit time (h)"@en ; cspo:level cspo:NetworkLevel .
+cspo:yieldFactor a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cspo:StageSpecification cspo:Node ) ] ; rdfs:range xsd:decimal ;
+    rdfs:label "Ausbeutefaktor"@de , "yield factor"@en ;
+    skos:definition "Verhältnis Output- zu Inputmenge (Masse) einer Verarbeitungsstufe bzw. eines Verarbeitungsknotens."@de ,
+        "Ratio of output to input quantity (mass) of a processing stage or processing node."@en ;
+    cspo:level cspo:NetworkLevel .
+cspo:requiresExternalTransport a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:StageTransition ; rdfs:range xsd:boolean ;
+    skos:definition "Whether a stage transition requires transport between different sites; false marks a site-internal transition, which must not be realised by a lane."@en ;
+    rdfs:label "erfordert externen Transport"@de , "requires external transport"@en ; cspo:level cspo:PatternLevel .
+cspo:minTemperatureCelsius a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:HandlingRequirement ; rdfs:range xsd:decimal ;
+    skos:definition "Lowest admissible temperature under a handling requirement, in degrees Celsius."@en ;
+    rdfs:label "Mindesttemperatur (°C)"@de , "minimum temperature (°C)"@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:maxTemperatureCelsius a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:HandlingRequirement ; rdfs:range xsd:decimal ;
+    skos:definition "Highest admissible temperature under a handling requirement, in degrees Celsius."@en ;
+    rdfs:label "Höchsttemperatur (°C)"@de , "maximum temperature (°C)"@en ; cspo:level cspo:CrossCuttingLevel .
+
+# --- Identifikatoren (Kurzform; Vollform: iof:designatedBy iof:Identifier)
+
+cspo:identifier a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:label "Identifikator"@de , "identifier"@en ;
+    skos:definition "String that identifies an entity; pragmatic short form of an identifier entity (iof:Identifier) related via iof:designatedBy."@en ;
+    skos:scopeNote "Pragmatische Kurzform. Die IOF-konforme Vollform ist eine Identifikator-Entität (iof:Identifier, iof:LotIdentifier, iof:ContainerIdentifier) über iof:designatedBy."@de ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:gln a owl:DatatypeProperty ; rdfs:subPropertyOf cspo:identifier ; rdfs:label "GLN"@de , "GLN"@en .
+cspo:gln skos:definition "GS1 Global Location Number (GLN) identifying a party or a location."@en .
+cspo:gtin a owl:DatatypeProperty ; rdfs:subPropertyOf cspo:identifier ; rdfs:label "GTIN"@de , "GTIN"@en .
+cspo:gtin skos:definition "GS1 Global Trade Item Number (GTIN) identifying a trade item."@en .
+cspo:sscc a owl:DatatypeProperty ; rdfs:subPropertyOf cspo:identifier ; rdfs:label "SSCC"@de , "SSCC"@en .
+cspo:sscc skos:definition "GS1 Serial Shipping Container Code (SSCC) identifying a logistic unit."@en .
+cspo:lotNumber a owl:DatatypeProperty ; rdfs:subPropertyOf cspo:identifier ;
+    skos:definition "Number that identifies a material lot (batch number)."@en ;
+    rdfs:domain cspo:MaterialLot ; rdfs:label "Chargennummer"@de , "lot number"@en .
+cspo:containerNumber a owl:DatatypeProperty ; rdfs:subPropertyOf cspo:identifier ;
+    skos:definition "Identification number of a freight container according to ISO 6346."@en ;
+    rdfs:domain iof:FreightContainer ; rdfs:label "Containernummer (ISO 6346)"@de , "container number"@en .
+cspo:imoNumber a owl:DatatypeProperty ; rdfs:subPropertyOf cspo:identifier ;
+    skos:definition "IMO ship identification number of a sea-going vessel."@en ;
+    rdfs:domain cspo:SeaVessel ; rdfs:label "IMO-Nummer"@de , "IMO number"@en .
+cspo:unlocode a owl:DatatypeProperty ; rdfs:subPropertyOf cspo:identifier ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cspo:Location iof:Facility ) ] ;
+    skos:definition "UN/LOCODE (United Nations Code for Trade and Transport Locations) of a location or a facility."@en ;
+    rdfs:label "UN/LOCODE"@de , "UN/LOCODE"@en .
+cspo:hsCode a owl:DatatypeProperty ; rdfs:subPropertyOf cspo:identifier ;
+    skos:definition "Code of a commodity in the Harmonized System (HS) of the World Customs Organization."@en ;
+    rdfs:domain cspo:Commodity ; rdfs:label "HS-Code"@de , "HS code"@en .
+cspo:uneceRec19Code a owl:DatatypeProperty ; rdfs:subPropertyOf cspo:identifier ;
+    skos:definition "Code of a transport mode according to UN/CEFACT Recommendation 19."@en ;
+    rdfs:domain cspo:TransportMode ; rdfs:label "UN/CEFACT-Rec.-19-Code"@de , "UN/CEFACT Rec. 19 code"@en .
+cspo:uneceRec20Code a owl:DatatypeProperty ; rdfs:subPropertyOf cspo:identifier ;
+    skos:definition "Code of a unit of measure according to UN/CEFACT Recommendation 20."@en ;
+    rdfs:domain cspo:UnitOfMeasure ; rdfs:label "UN/CEFACT-Rec.-20-Code"@de , "UN/CEFACT Rec. 20 code"@en .
+cspo:epcisEventID a owl:DatatypeProperty ; rdfs:subPropertyOf cspo:identifier ;
+    skos:definition "Identifier of the EPCIS event that an event record represents (EPCIS eventID)."@en ;
+    rdfs:domain cspo:EventRecord ; rdfs:label "EPCIS-Event-ID"@de , "EPCIS event ID"@en .

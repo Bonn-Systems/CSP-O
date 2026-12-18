@@ -1,0 +1,19 @@
+# C1 (Datenraum-CQ K1): Wie kritisch ist ⟨G⟩ für ⟨R⟩ im Zeitraum ⟨T⟩, aufgeschlüsselt nach den vier
+# Dimensionen (und weiteren Indikatoren)? Bewertungen für ⟨R⟩ selbst und für die Gebiete, in denen
+# ⟨R⟩ liegt (z. B. national); ?region sagt, für welches.
+# Der Zeitraum ist halboffen [?start, ?end), wie die Gültigkeit in CSP-O.
+# Parameter: ?G (Warenkategorie), ?R (Region), ?start und ?end (xsd:dateTime)
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+SELECT ?region ?indicator ?value ?unit ?isDimension WHERE {
+  ?a a cspo:CriticalityAssessment ; cspo:assesses ?G ; cspo:hasIndicatorValue ?v ;
+     cspo:forRegion ?region ; cspo:validFrom ?start ; cspo:validUntil ?end .
+  ?R cspo:locatedIn* ?region .
+  ?v cspo:ofIndicator ?indicator ; cspo:numericValue ?value .
+  OPTIONAL { ?v cspo:hasUnit ?unit }
+  BIND (EXISTS { ?indicator a cspo:CriticalityDimension } AS ?isDimension)
+}
+ORDER BY ?region DESC(?isDimension) ?indicator

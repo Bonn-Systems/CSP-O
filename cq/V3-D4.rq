@@ -1,0 +1,14 @@
+# V2/V3, Teil einzige Quelle (Datenraum-CQ D4): Welche Abhängigkeiten beruhen (fast) auf einer
+# einzigen Quelle, d. h. mit einem Anteil von mindestens ⟨threshold⟩?
+# Parameter: ?threshold (Zahl, z. B. 0.4)
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+SELECT ?dependent ?dependee ?type ?share WHERE {
+  ?d a cspo:Dependency ; cspo:dependent ?dependent ; cspo:dependee ?dependee ;
+     cspo:hasDependencyType ?type ; cspo:share ?share .
+  FILTER (?share >= ?threshold)
+}
+ORDER BY DESC(?share)

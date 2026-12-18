@@ -1,0 +1,19 @@
+# CQ19: Welche Chargen wurden konditioniert (Identität bleibt) und welche transformiert?
+# Konditioniert: eine Konditionierung (auch Unterklasse) wirkt auf die Charge (cspo:affects).
+# Transformiert: die Charge ist Input einer Transformation mit neuer Output-Charge. Die Abfrage
+# schränkt nicht auf den Abschnitt zwischen Import und Verkauf ein; dafür VALUES ?lot ergänzen.
+# Parameter: keine
+PREFIX cspo: <https://w3id.org/csp-o#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?lot ?activity ?kind ?output WHERE {
+  {
+    ?activity a/rdfs:subClassOf* cspo:ConditioningActivity ; cspo:affects ?lot .
+    BIND ("conditioned" AS ?kind)
+  } UNION {
+    ?activity a/rdfs:subClassOf* cspo:TransformationActivity ;
+              cspo:hasMaterialInput ?lot ; cspo:hasMaterialOutput ?output .
+    BIND ("transformed" AS ?kind)
+  }
+  ?lot a cspo:MaterialLot .
+}
+ORDER BY ?lot ?activity

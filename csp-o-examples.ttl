@@ -1,0 +1,526 @@
+###############################################################################
+#  CSP-O – Beispiele 1.0.0: Lieferkette Kaffee (alle vier Ebenen) und Banane
+#
+#  Akteure und Anlagen sind fiktiv; Orte und UN/LOCODEs sind real.
+#  Mengen, Laufzeiten und Entfernungen sind Beispielwerte.
+#
+#  Modellierungsentscheidungen im Beispiel:
+#   - „Container“ ist keine Stufe, sondern Ladungsträger (Teilnehmer an
+#     Konsolidierung, Transport, Umschlag, Dekonsolidierung).
+#   - Die Kette beginnt beim Ursprung (Erzeugung, Exporthafen), nicht erst
+#     beim Import.
+#   - Zolllager vs. Zwischenlager: gleiche Tätigkeit (Lagerung), Unterschied
+#     liegt im Verfahren (cspo:underProcedure) bzw. der Anlagenbewilligung.
+#   - Röstung → Verpackung ist ein standortinterner Übergang ohne Transport.
+#   - Reifung (Banane) ist Konditionierung (Identität bleibt), Röstung ist
+#     Transformation (neue Charge, neue Ware).
+###############################################################################
+
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix ex:   <https://w3id.org/csp-o/example#> .
+@prefix cspo:  <https://w3id.org/csp-o#> .
+@prefix iof:  <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix cbv:  <https://ref.gs1.org/cbv/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+<https://w3id.org/csp-o/example> a owl:Ontology ;
+    owl:imports <https://w3id.org/csp-o/align> ;
+    rdfs:label "CSP-O – Beispiele Kaffee und Banane"@de , "CSP-O – coffee and banana examples"@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> .
+
+skos:scopeNote a owl:AnnotationProperty .
+
+#################################################################
+#  Domänenerweiterung (gehört später in ein Agri-Food-Modul)
+#################################################################
+
+ex:Roasting a owl:Class ; rdfs:subClassOf cspo:ProcessingActivity ; rdfs:label "Röstung"@de , "roasting"@en .
+ex:Ripening a owl:Class ; rdfs:subClassOf cspo:ConditioningActivity ; rdfs:label "Reifung"@de , "ripening"@en .
+ex:IndustrialRoastery a owl:Class ; rdfs:subClassOf cspo:ProcessingPlant ; rdfs:label "Industrielle Rösterei"@de .
+ex:SpecialtyRoastery a owl:Class ; rdfs:subClassOf cspo:ProcessingPlant ; rdfs:label "Spezialitätenrösterei"@de .
+ex:RipeningCenter a owl:Class ; rdfs:subClassOf cspo:ProcessingPlant ; rdfs:label "Reifecenter"@de .
+
+ex:GreenCoffee a cspo:Commodity ; rdfs:label "Rohkaffee"@de ; cspo:hsCode "090111" .
+ex:RoastedCoffee a cspo:Commodity ; rdfs:label "Röstkaffee"@de ; cspo:hsCode "090121" .
+ex:Bananas a cspo:Commodity ; rdfs:label "Bananen"@de ; cspo:hsCode "080390" ;
+    cspo:hasHandlingRequirement ex:ReqBananaReefer .
+
+ex:ReqBananaReefer a cspo:HandlingRequirement ; rdfs:label "Temperaturführung Bananen (Beispielwerte)"@de ;
+    cspo:minTemperatureCelsius 13.0 ; cspo:maxTemperatureCelsius 14.0 .
+
+#################################################################
+#  Querschnitt: Akteure, Orte, Anlagen, Transportmittel
+#################################################################
+
+ex:FazendaBoaVista a iof:BusinessOrganization ; rdfs:label "Fazenda Boa Vista (fiktiv)"@de ;
+    iof:hasRole [ a cspo:ProducerRole ] .
+ex:ExportadoraSantos a iof:BusinessOrganization ; rdfs:label "Exportadora Santos (fiktiv)"@de ;
+    iof:hasRole [ a cspo:ExporterRole ] , [ a iof:ConsignorRole ] .
+ex:TransportesMineiros a iof:BusinessOrganization ; rdfs:label "Transportes Mineiros (fiktiv)"@de ;
+    iof:hasRole [ a iof:TransportationServiceProviderRole ] .
+ex:ShippingLineAtlantic a iof:BusinessOrganization ; rdfs:label "Reederei Atlantik (fiktiv)"@de ;
+    iof:hasRole [ a iof:TransportationServiceProviderRole ] .
+ex:TerminalOperatorHH a iof:BusinessOrganization ; rdfs:label "Terminalbetreiber Hamburg (fiktiv)"@de ;
+    iof:hasRole [ a cspo:TerminalOperatorRole ] .
+ex:HaulierNord a iof:BusinessOrganization ; rdfs:label "Spedition Nord (fiktiv)"@de ;
+    iof:hasRole [ a iof:TransportationServiceProviderRole ] , [ a iof:FreightForwarderRole ] .
+ex:RailOperatorWest a iof:BusinessOrganization ; rdfs:label "Bahnoperateur West (fiktiv)"@de ;
+    iof:hasRole [ a iof:TransportationServiceProviderRole ] .
+ex:ImporterHanse a iof:BusinessOrganization ; rdfs:label "Kaffeeimport Hanse (fiktiv)"@de ;
+    iof:hasRole [ a cspo:ImporterRole ] , [ a iof:ConsigneeRole ] , [ a iof:StorageServiceProviderRole ] .
+ex:CustomsDE a iof:Organization ; rdfs:label "Zollverwaltung"@de ;
+    iof:hasRole [ a cspo:CustomsAuthorityRole ] .
+ex:RoasterRheinRuhr a iof:BusinessOrganization ; rdfs:label "Röstwerk Rhein-Ruhr GmbH (fiktiv)"@de ;
+    iof:hasRole [ a cspo:ProcessorRole ] .
+ex:RetailerWest a iof:BusinessOrganization ; rdfs:label "Handelshaus West (fiktiv)"@de ;
+    iof:hasRole [ a iof:RetailerRole ] .
+ex:FruitImportRhein a iof:BusinessOrganization ; rdfs:label "Fruchtimport Rhein (fiktiv)"@de ;
+    iof:hasRole [ a cspo:ImporterRole ] , [ a cspo:ProcessorRole ] .
+
+ex:Brazil a cspo:Location ; rdfs:label "Brasilien"@de .
+ex:MinasGerais a cspo:Location ; rdfs:label "Minas Gerais"@de ; cspo:locatedIn ex:Brazil .
+ex:Santos a cspo:Location ; rdfs:label "Santos"@de ; cspo:unlocode "BRSSZ" ; cspo:locatedIn ex:Brazil .
+ex:Ecuador a cspo:Location ; rdfs:label "Ecuador"@de .
+ex:Guayaquil a cspo:Location ; rdfs:label "Guayaquil"@de ; cspo:unlocode "ECGYE" ; cspo:locatedIn ex:Ecuador .
+ex:Germany a cspo:Location ; rdfs:label "Deutschland"@de .
+ex:NRW a cspo:Location ; rdfs:label "Nordrhein-Westfalen"@de ; cspo:locatedIn ex:Germany .
+ex:Hamburg a cspo:Location ; rdfs:label "Hamburg"@de ; cspo:unlocode "DEHAM" ; cspo:locatedIn ex:Germany .
+ex:Duisburg a cspo:Location ; rdfs:label "Duisburg"@de ; cspo:unlocode "DEDUI" ; cspo:locatedIn ex:NRW .
+ex:Dortmund a cspo:Location ; rdfs:label "Dortmund"@de ; cspo:unlocode "DEDTM" ; cspo:locatedIn ex:NRW .
+ex:Koeln a cspo:Location ; rdfs:label "Köln"@de ; cspo:unlocode "DECGN" ; cspo:locatedIn ex:NRW .
+
+ex:FarmBV a cspo:ProductionSite ; rdfs:label "Fazenda Boa Vista, Betriebsstätte"@de ;
+    cspo:locatedIn ex:MinasGerais ;
+    skos:scopeNote "EUDR: Geometrie der Anbauflächen via geo:hasGeometry (cspo:ProductionSite ⊑ geo:Feature, siehe csp-o-align.ttl)."@de .
+ex:PortSantos a cspo:Seaport ; rdfs:label "Hafen Santos"@de ; cspo:unlocode "BRSSZ" ; cspo:locatedIn ex:Santos .
+ex:TerminalSantos a cspo:ContainerTerminal ; rdfs:label "Containerterminal Santos (Beispiel)"@de ;
+    cspo:partOfFacility ex:PortSantos ; cspo:locatedIn ex:Santos .
+ex:PortHamburg a cspo:Seaport ; rdfs:label "Hafen Hamburg"@de ; cspo:unlocode "DEHAM" ; cspo:locatedIn ex:Hamburg .
+ex:CTHamburg a cspo:ContainerTerminal ; rdfs:label "Containerterminal Hamburg (Beispiel)"@de ;
+    cspo:partOfFacility ex:PortHamburg ; cspo:locatedIn ex:Hamburg ;
+    cspo:hasCapacity [ a cspo:QuantityValue ; cspo:numericValue 250000.0 ; cspo:hasUnit cspo:TEU ; cspo:perPeriod cspo:Month ] .
+ex:BondedWHHamburg a cspo:CustomsWarehouse ; rdfs:label "Zolllager Hamburg (fiktiv)"@de ; cspo:locatedIn ex:Hamburg .
+ex:RoasteryDuisburg a ex:IndustrialRoastery ; rdfs:label "Röstwerk Duisburg (fiktiv)"@de ; cspo:locatedIn ex:Duisburg .
+ex:DCDortmund a iof:DistributionCenter ; rdfs:label "Zentrallager LEH West (fiktiv)"@de ; cspo:locatedIn ex:Dortmund .
+ex:PortGuayaquil a cspo:Seaport ; rdfs:label "Hafen Guayaquil"@de ; cspo:unlocode "ECGYE" ; cspo:locatedIn ex:Guayaquil .
+ex:TerminalGuayaquil a cspo:ContainerTerminal ; rdfs:label "Containerterminal Guayaquil (Beispiel)"@de ;
+    cspo:partOfFacility ex:PortGuayaquil ; cspo:locatedIn ex:Guayaquil .
+ex:RipeningCenterKoeln a ex:RipeningCenter ; rdfs:label "Reifecenter Köln (fiktiv)"@de ; cspo:locatedIn ex:Koeln .
+
+ex:Truck00 a cspo:RoadVehicle ; cspo:operatesInMode cspo:Road .
+ex:Truck01 a cspo:RoadVehicle ; cspo:operatesInMode cspo:Road .
+ex:Truck02 a cspo:RoadVehicle ; cspo:operatesInMode cspo:Road .
+ex:Truck03 a cspo:RoadVehicle ; cspo:operatesInMode cspo:Road .
+ex:Train01 a cspo:RailVehicle ; cspo:operatesInMode cspo:Rail .
+ex:VesselAtlantic a cspo:SeaVessel ; rdfs:label "MV Atlantic Star (fiktiv)"@de ;
+    cspo:imoNumber "9812341" ; cspo:operatesInMode cspo:Maritime .
+ex:VesselPacific a cspo:SeaVessel ; rdfs:label "MV Pacific Reefer (fiktiv)"@de ;
+    cspo:imoNumber "9711119" ; cspo:operatesInMode cspo:Maritime .
+
+ex:ContainerGC a iof:FreightContainer ; cspo:containerNumber "BSYU1234562" .
+ex:SwapBody01 a cspo:SwapBody .
+ex:ReeferBan a cspo:ReeferContainer ; cspo:containerNumber "BSYU7654325" ;
+    cspo:hasHandlingRequirement ex:ReqBananaReefer .
+
+#################################################################
+#  (1) MUSTEREBENE – Lieferkette Kaffee
+#################################################################
+
+ex:PatternCoffee a cspo:SupplyChainPattern ;
+    rdfs:label "Lieferkette Kaffee"@de ;
+    cspo:ofCommodity ex:GreenCoffee , ex:RoastedCoffee ;
+    cspo:hasStage ex:CS_Origin , ex:CS_ExportPort , ex:CS_ImportTerminal , ex:CS_BondedStorage ,
+        ex:CS_BufferStorage , ex:CS_IndustrialRoasting , ex:CS_SpecialtyRoasting , ex:CS_Packaging ,
+        ex:CS_FinishedGoodsStorage , ex:CS_Retail , ex:CS_Wholesale , ex:CS_FoodService ,
+        ex:CS_Online , ex:CS_Consumer ;
+    cspo:hasTransition ex:CT01 , ex:CT02 , ex:CT03 , ex:CT04 , ex:CT05 , ex:CT06 , ex:CT07 , ex:CT08 ,
+        ex:CT09 , ex:CT10 , ex:CT11 , ex:CT12 , ex:CT13 , ex:CT14 , ex:CT15 , ex:CT16 , ex:CT17 ,
+        ex:CT18 , ex:CT19 , ex:CT20 , ex:CT21 , ex:CT22 , ex:CT23 .
+
+ex:CS_Origin a cspo:SourceStage ; rdfs:label "Erzeugung (ergänzt)"@de ;
+    cspo:stageActivityType cspo:PrimaryProduction ; cspo:stageFacilityType cspo:ProductionSite ;
+    cspo:stageRoleType cspo:ProducerRole .
+ex:CS_ExportPort a cspo:StageSpecification ; rdfs:label "Exporthafen (ergänzt)"@de ;
+    cspo:stageActivityType cspo:ConsolidationActivity , cspo:TransshipmentActivity ;
+    cspo:stageFacilityType cspo:ContainerTerminal ; cspo:stageRoleType cspo:ExporterRole .
+ex:CS_ImportTerminal a cspo:StageSpecification ; rdfs:label "Hafenterminal"@de ;
+    cspo:stageActivityType cspo:TransshipmentActivity ; cspo:stageFacilityType cspo:ContainerTerminal ;
+    cspo:stageRoleType cspo:TerminalOperatorRole .
+ex:CS_BondedStorage a cspo:StageSpecification ; rdfs:label "Zolllager"@de ;
+    cspo:stageActivityType cspo:DeconsolidationActivity , cspo:StorageActivity , cspo:CustomsClearance ;
+    cspo:stageFacilityType cspo:CustomsWarehouse ; cspo:stageRoleType iof:StorageServiceProviderRole .
+ex:CS_BufferStorage a cspo:StageSpecification ; rdfs:label "Zwischenlager"@de ;
+    cspo:stageActivityType cspo:DeconsolidationActivity , cspo:StorageActivity ;
+    cspo:stageFacilityType iof:StorageFacility ; cspo:stageRoleType iof:StorageServiceProviderRole .
+ex:CS_IndustrialRoasting a cspo:StageSpecification ; rdfs:label "Industrielle Rösterei"@de ;
+    cspo:stageActivityType ex:Roasting ; cspo:stageFacilityType ex:IndustrialRoastery ;
+    cspo:stageRoleType cspo:ProcessorRole ; cspo:yieldFactor 0.83 .
+ex:CS_SpecialtyRoasting a cspo:StageSpecification ; rdfs:label "Spezialitätenrösterei"@de ;
+    cspo:stageActivityType ex:Roasting ; cspo:stageFacilityType ex:SpecialtyRoastery ;
+    cspo:stageRoleType cspo:ProcessorRole ; cspo:yieldFactor 0.83 .
+ex:CS_Packaging a cspo:StageSpecification ; rdfs:label "Verpackung"@de ;
+    cspo:stageActivityType cspo:PackagingActivity ; cspo:stageFacilityType cspo:ProcessingPlant ;
+    cspo:stageRoleType cspo:ProcessorRole .
+ex:CS_FinishedGoodsStorage a cspo:StageSpecification ; rdfs:label "Zwischenlagerung (Fertigware)"@de ;
+    cspo:stageActivityType cspo:StorageActivity ; cspo:stageFacilityType iof:DistributionCenter .
+ex:CS_Retail a cspo:StageSpecification ; rdfs:label "Lebensmitteleinzelhandel"@de ;
+    cspo:stageActivityType cspo:RetailSale ; cspo:stageFacilityType cspo:RetailOutlet ;
+    cspo:stageRoleType iof:RetailerRole .
+ex:CS_Wholesale a cspo:StageSpecification ; rdfs:label "Großhandel"@de ;
+    cspo:stageActivityType cspo:TradeTransaction , cspo:StorageActivity ;
+    cspo:stageFacilityType iof:DistributionCenter ; cspo:stageRoleType iof:WholesalerRole .
+ex:CS_FoodService a cspo:StageSpecification ; rdfs:label "Gastronomie"@de ;
+    cspo:stageActivityType cspo:RetailSale ; cspo:stageFacilityType cspo:FoodServiceOutlet ;
+    cspo:stageRoleType cspo:FoodServiceRole .
+ex:CS_Online a cspo:StageSpecification ; rdfs:label "Online-Handel"@de ;
+    cspo:stageActivityType cspo:RetailSale ; cspo:stageFacilityType cspo:FulfillmentCenter ;
+    cspo:stageRoleType cspo:OnlineRetailerRole .
+ex:CS_Consumer a cspo:SinkStage ; rdfs:label "Konsument"@de ;
+    cspo:stageActivityType cspo:ConsumptionActivity ; cspo:stageFacilityType cspo:Household ;
+    cspo:stageRoleType cspo:ConsumerRole .
+
+ex:CT01 a cspo:StageTransition ; cspo:fromStage ex:CS_Origin ; cspo:toStage ex:CS_ExportPort ; cspo:allowedTransportMode cspo:Road .
+ex:CT02 a cspo:StageTransition ; cspo:fromStage ex:CS_ExportPort ; cspo:toStage ex:CS_ImportTerminal ; cspo:allowedTransportMode cspo:Maritime .
+ex:CT03 a cspo:StageTransition ; cspo:fromStage ex:CS_ImportTerminal ; cspo:toStage ex:CS_BondedStorage ; cspo:allowedTransportMode cspo:Road .
+ex:CT04 a cspo:StageTransition ; cspo:fromStage ex:CS_ImportTerminal ; cspo:toStage ex:CS_BufferStorage ; cspo:allowedTransportMode cspo:Road .
+ex:CT05 a cspo:StageTransition ; cspo:fromStage ex:CS_BondedStorage ; cspo:toStage ex:CS_IndustrialRoasting ; cspo:allowedTransportMode cspo:Road , cspo:Rail , cspo:InlandWaterway .
+ex:CT06 a cspo:StageTransition ; cspo:fromStage ex:CS_BondedStorage ; cspo:toStage ex:CS_SpecialtyRoasting ; cspo:allowedTransportMode cspo:Road , cspo:Rail .
+ex:CT07 a cspo:StageTransition ; cspo:fromStage ex:CS_BufferStorage ; cspo:toStage ex:CS_IndustrialRoasting ; cspo:allowedTransportMode cspo:Road , cspo:Rail , cspo:InlandWaterway .
+ex:CT08 a cspo:StageTransition ; cspo:fromStage ex:CS_BufferStorage ; cspo:toStage ex:CS_SpecialtyRoasting ; cspo:allowedTransportMode cspo:Road .
+ex:CT09 a cspo:StageTransition ; cspo:fromStage ex:CS_IndustrialRoasting ; cspo:toStage ex:CS_Packaging ; cspo:requiresExternalTransport false .
+ex:CT10 a cspo:StageTransition ; cspo:fromStage ex:CS_SpecialtyRoasting ; cspo:toStage ex:CS_Packaging ; cspo:requiresExternalTransport false .
+ex:CT11 a cspo:StageTransition ; cspo:fromStage ex:CS_Packaging ; cspo:toStage ex:CS_FinishedGoodsStorage ; cspo:allowedTransportMode cspo:Road .
+ex:CT12 a cspo:StageTransition ; cspo:fromStage ex:CS_Packaging ; cspo:toStage ex:CS_Retail ; cspo:allowedTransportMode cspo:Road .
+ex:CT13 a cspo:StageTransition ; cspo:fromStage ex:CS_Packaging ; cspo:toStage ex:CS_Wholesale ; cspo:allowedTransportMode cspo:Road .
+ex:CT14 a cspo:StageTransition ; cspo:fromStage ex:CS_Packaging ; cspo:toStage ex:CS_FoodService ; cspo:allowedTransportMode cspo:Road .
+ex:CT15 a cspo:StageTransition ; cspo:fromStage ex:CS_Packaging ; cspo:toStage ex:CS_Online ; cspo:allowedTransportMode cspo:Road .
+ex:CT16 a cspo:StageTransition ; cspo:fromStage ex:CS_FinishedGoodsStorage ; cspo:toStage ex:CS_Retail ; cspo:allowedTransportMode cspo:Road .
+ex:CT17 a cspo:StageTransition ; cspo:fromStage ex:CS_Wholesale ; cspo:toStage ex:CS_Retail ; cspo:allowedTransportMode cspo:Road .
+ex:CT18 a cspo:StageTransition ; cspo:fromStage ex:CS_Wholesale ; cspo:toStage ex:CS_FoodService ; cspo:allowedTransportMode cspo:Road .
+ex:CT19 a cspo:StageTransition ; cspo:fromStage ex:CS_Wholesale ; cspo:toStage ex:CS_Consumer ; cspo:allowedTransportMode cspo:Road .
+ex:CT20 a cspo:StageTransition ; cspo:fromStage ex:CS_Online ; cspo:toStage ex:CS_FoodService ; cspo:allowedTransportMode cspo:Road , cspo:Postal .
+ex:CT21 a cspo:StageTransition ; cspo:fromStage ex:CS_Online ; cspo:toStage ex:CS_Consumer ; cspo:allowedTransportMode cspo:Road , cspo:Postal .
+ex:CT22 a cspo:StageTransition ; cspo:fromStage ex:CS_Retail ; cspo:toStage ex:CS_Consumer ; cspo:allowedTransportMode cspo:Road ;
+    skos:scopeNote "Einkaufsfahrt: Transport durch den Konsumenten selbst."@de .
+ex:CT23 a cspo:StageTransition ; cspo:fromStage ex:CS_FoodService ; cspo:toStage ex:CS_Consumer ; cspo:requiresExternalTransport false .
+
+#################################################################
+#  (1) MUSTEREBENE – Lieferkette Banane
+#################################################################
+
+ex:PatternBanana a cspo:SupplyChainPattern ;
+    rdfs:label "Lieferkette Banane"@de ;
+    cspo:ofCommodity ex:Bananas ;
+    cspo:hasStage ex:BS_Origin , ex:BS_ExportPort , ex:BS_ImportTerminal , ex:BS_Ripening ,
+        ex:BS_CentralWarehouse , ex:BS_Retail , ex:BS_Consumer ;
+    cspo:hasTransition ex:BT01 , ex:BT02 , ex:BT03 , ex:BT04 , ex:BT05 , ex:BT06 .
+
+ex:BS_Origin a cspo:SourceStage ; rdfs:label "Plantage mit Packstation (ergänzt)"@de ;
+    cspo:stageActivityType cspo:PrimaryProduction , cspo:PackagingActivity ; cspo:stageFacilityType cspo:ProductionSite .
+ex:BS_ExportPort a cspo:StageSpecification ; rdfs:label "Exporthafen (ergänzt)"@de ;
+    cspo:stageActivityType cspo:ConsolidationActivity , cspo:TransshipmentActivity ; cspo:stageFacilityType cspo:ContainerTerminal .
+ex:BS_ImportTerminal a cspo:StageSpecification ; rdfs:label "Hafen"@de ;
+    cspo:stageActivityType cspo:TransshipmentActivity ; cspo:stageFacilityType cspo:ContainerTerminal .
+ex:BS_Ripening a cspo:StageSpecification ; rdfs:label "Reifecenter mit Sortierung und Verpackung"@de ;
+    cspo:stageActivityType cspo:DeconsolidationActivity , ex:Ripening , cspo:SortingActivity , cspo:PackagingActivity ;
+    cspo:stageFacilityType ex:RipeningCenter .
+ex:BS_CentralWarehouse a cspo:StageSpecification ; rdfs:label "Zentrallager LEH"@de ;
+    cspo:stageActivityType cspo:StorageActivity , cspo:CrossDocking ; cspo:stageFacilityType iof:DistributionCenter .
+ex:BS_Retail a cspo:StageSpecification ; rdfs:label "Lebensmitteleinzelhandel"@de ;
+    cspo:stageActivityType cspo:RetailSale ; cspo:stageFacilityType cspo:RetailOutlet .
+ex:BS_Consumer a cspo:SinkStage ; rdfs:label "Konsument"@de ;
+    cspo:stageActivityType cspo:ConsumptionActivity .
+
+ex:BT01 a cspo:StageTransition ; cspo:fromStage ex:BS_Origin ; cspo:toStage ex:BS_ExportPort ; cspo:allowedTransportMode cspo:Road .
+ex:BT02 a cspo:StageTransition ; cspo:fromStage ex:BS_ExportPort ; cspo:toStage ex:BS_ImportTerminal ; cspo:allowedTransportMode cspo:Maritime .
+ex:BT03 a cspo:StageTransition ; cspo:fromStage ex:BS_ImportTerminal ; cspo:toStage ex:BS_Ripening ; cspo:allowedTransportMode cspo:Road , cspo:Rail .
+ex:BT04 a cspo:StageTransition ; cspo:fromStage ex:BS_Ripening ; cspo:toStage ex:BS_CentralWarehouse ; cspo:allowedTransportMode cspo:Road .
+ex:BT05 a cspo:StageTransition ; cspo:fromStage ex:BS_CentralWarehouse ; cspo:toStage ex:BS_Retail ; cspo:allowedTransportMode cspo:Road .
+ex:BT06 a cspo:StageTransition ; cspo:fromStage ex:BS_Retail ; cspo:toStage ex:BS_Consumer ; cspo:allowedTransportMode cspo:Road .
+
+#################################################################
+#  (2) NETZWERKEBENE – Kaffeenetzwerk Santos → NRW
+#################################################################
+
+ex:NetworkCoffeeNRW a cspo:SupplyNetwork ;
+    rdfs:label "Kaffeenetzwerk Santos–Hamburg–NRW (Beispiel)"@de ;
+    cspo:conformsToPattern ex:PatternCoffee ;
+    cspo:ofCommodity ex:GreenCoffee , ex:RoastedCoffee ;
+    cspo:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ;
+    cspo:hasNode ex:N_Farm , ex:N_Santos , ex:N_CTH , ex:N_Bonded , ex:N_Roastery , ex:N_DC , ex:N_RetailNRW ;
+    cspo:hasLane ex:L_Farm_Santos , ex:L_Santos_CTH , ex:L_CTH_Bonded , ex:L_Bonded_Roastery ,
+        ex:L_Roastery_DC , ex:L_DC_Retail .
+
+ex:N_Farm a cspo:Node ; rdfs:label "Erzeuger Minas Gerais"@de ;
+    cspo:representsFacility ex:FarmBV ; cspo:operatedBy ex:FazendaBoaVista ; cspo:conformsToStage ex:CS_Origin .
+ex:N_Santos a cspo:TransshipmentNode ; rdfs:label "Exportterminal Santos"@de ;
+    cspo:representsFacility ex:TerminalSantos ; cspo:conformsToStage ex:CS_ExportPort .
+ex:N_CTH a cspo:TransshipmentNode ; rdfs:label "Importterminal Hamburg"@de ;
+    cspo:representsFacility ex:CTHamburg ; cspo:operatedBy ex:TerminalOperatorHH ; cspo:conformsToStage ex:CS_ImportTerminal .
+ex:N_Bonded a cspo:StorageNode ; rdfs:label "Zolllager Hamburg"@de ;
+    cspo:representsFacility ex:BondedWHHamburg ; cspo:operatedBy ex:ImporterHanse ; cspo:conformsToStage ex:CS_BondedStorage .
+ex:N_Roastery a cspo:ProcessingNode ; rdfs:label "Röstwerk Duisburg"@de ;
+    cspo:representsFacility ex:RoasteryDuisburg ; cspo:operatedBy ex:RoasterRheinRuhr ;
+    cspo:conformsToStage ex:CS_IndustrialRoasting , ex:CS_Packaging ;
+    cspo:yieldFactor 0.83 ;
+    cspo:hasCapacity [ a cspo:QuantityValue ; cspo:numericValue 1500.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Month ] .
+ex:N_DC a cspo:StorageNode ; rdfs:label "Zentrallager LEH West"@de ;
+    cspo:representsFacility ex:DCDortmund ; cspo:operatedBy ex:RetailerWest ; cspo:conformsToStage ex:CS_FinishedGoodsStorage .
+ex:N_RetailNRW a cspo:TradeNode , cspo:SinkNode ; rdfs:label "LEH-Filialen NRW (aggregiert)"@de ;
+    cspo:representsArea ex:NRW ; cspo:operatedBy ex:RetailerWest ; cspo:conformsToStage ex:CS_Retail ;
+    skos:scopeNote "Zonenknoten als Systemgrenze; Konsumenten werden nicht einzeln modelliert."@de .
+
+ex:L_Farm_Santos a cspo:Lane ; cspo:fromNode ex:N_Farm ; cspo:toNode ex:N_Santos ; cspo:hasTransportMode cspo:Road ;
+    cspo:conformsToTransition ex:CT01 ; cspo:distanceKm 450.0 ; cspo:transitTimeHours 12.0 .
+ex:L_Santos_CTH a cspo:Lane ; cspo:fromNode ex:N_Santos ; cspo:toNode ex:N_CTH ; cspo:hasTransportMode cspo:Maritime ;
+    cspo:conformsToTransition ex:CT02 ; cspo:providedBy ex:ShippingLineAtlantic ;
+    cspo:distanceKm 10200.0 ; cspo:transitTimeHours 504.0 .
+ex:L_CTH_Bonded a cspo:Lane ; cspo:fromNode ex:N_CTH ; cspo:toNode ex:N_Bonded ; cspo:hasTransportMode cspo:Road ;
+    cspo:conformsToTransition ex:CT03 ; cspo:distanceKm 15.0 ; cspo:transitTimeHours 2.0 .
+ex:L_Bonded_Roastery a cspo:Lane ; cspo:fromNode ex:N_Bonded ; cspo:toNode ex:N_Roastery ; cspo:hasTransportMode cspo:Rail ;
+    cspo:conformsToTransition ex:CT05 ; cspo:providedBy ex:RailOperatorWest ;
+    cspo:distanceKm 370.0 ; cspo:transitTimeHours 24.0 ;
+    cspo:hasCapacity [ a cspo:QuantityValue ; cspo:numericValue 2000.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Month ] .
+ex:L_Roastery_DC a cspo:Lane ; cspo:fromNode ex:N_Roastery ; cspo:toNode ex:N_DC ; cspo:hasTransportMode cspo:Road ;
+    cspo:conformsToTransition ex:CT11 ; cspo:distanceKm 60.0 ; cspo:transitTimeHours 2.0 .
+ex:L_DC_Retail a cspo:Lane ; cspo:fromNode ex:N_DC ; cspo:toNode ex:N_RetailNRW ; cspo:hasTransportMode cspo:Road ;
+    cspo:conformsToTransition ex:CT16 ; cspo:distanceKm 80.0 ; cspo:transitTimeHours 3.0 .
+
+#################################################################
+#  (3) STROMEBENE – Bedarfspropagation, Umlegung, Ist-Strom
+#################################################################
+
+ex:F_Demand_RC a cspo:DemandFlow , cspo:ODFlow ;
+    rdfs:label "Bedarf Röstkaffee LEH NRW 2027 (Prognose)"@de ;
+    cspo:withinNetwork ex:NetworkCoffeeNRW ;
+    cspo:ofCommodity ex:RoastedCoffee ; cspo:fromNode ex:N_Roastery ; cspo:toNode ex:N_RetailNRW ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 1000.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Month ] ;
+    cspo:hasFlowStatus cspo:Forecast ;
+    cspo:validFrom "2027-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2028-01-01T00:00:00Z"^^xsd:dateTime .
+
+ex:F_Demand_GC a cspo:DemandFlow , cspo:ODFlow ;
+    rdfs:label "Induzierter Bedarf Rohkaffee Röstwerk 2027"@de ;
+    cspo:withinNetwork ex:NetworkCoffeeNRW ;
+    cspo:ofCommodity ex:GreenCoffee ; cspo:fromNode ex:N_CTH ; cspo:toNode ex:N_Roastery ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 1205.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Month ] ;
+    cspo:hasFlowStatus cspo:Forecast ; cspo:inducedBy ex:F_Demand_RC ;
+    cspo:validFrom "2027-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2028-01-01T00:00:00Z"^^xsd:dateTime ;
+    skos:scopeNote "1 000 t / Ausbeutefaktor 0,83 ≈ 1 205 t Rohkaffee je Monat."@de .
+
+ex:F_Plan_GC_Rail a cspo:MaterialFlow ;
+    rdfs:label "Geplanter Rohkaffeestrom Schiene Hamburg–Duisburg 2027"@de ;
+    cspo:withinNetwork ex:NetworkCoffeeNRW ;
+    cspo:ofCommodity ex:GreenCoffee ; cspo:fromNode ex:N_Bonded ; cspo:toNode ex:N_Roastery ; cspo:viaLane ex:L_Bonded_Roastery ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 1205.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Month ] ;
+    cspo:hasFlowStatus cspo:Planned ; cspo:satisfies ex:F_Demand_GC ; cspo:assignmentOf ex:F_Demand_GC ;
+    cspo:validFrom "2027-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2028-01-01T00:00:00Z"^^xsd:dateTime .
+
+ex:F_Actual_GC_Rail_2026_09 a cspo:MaterialFlow ;
+    rdfs:label "Ist-Rohkaffeestrom Schiene Hamburg–Duisburg, September 2026"@de ;
+    cspo:withinNetwork ex:NetworkCoffeeNRW ;
+    cspo:ofCommodity ex:GreenCoffee ; cspo:fromNode ex:N_Bonded ; cspo:toNode ex:N_Roastery ; cspo:viaLane ex:L_Bonded_Roastery ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 1162.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Month ] ;
+    cspo:hasFlowStatus cspo:Actual ; cspo:summarizes ex:Leg3 ;
+    cspo:validFrom "2026-09-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2026-10-01T00:00:00Z"^^xsd:dateTime ;
+    skos:scopeNote "Aggregiert alle Schienenabschnitte der Relation im Monat; hier nur ex:Leg3 modelliert."@de .
+
+#################################################################
+#  (4) AUSFÜHRUNGSEBENE – individuelle Lieferkette Charge 4711
+#################################################################
+
+ex:LotGC4711 a cspo:MaterialLot ; rdfs:label "Rohkaffee-Charge BR-MG-2026-4711"@de ;
+    cspo:ofCommodity ex:GreenCoffee ; cspo:lotNumber "BR-MG-2026-4711" ;
+    cspo:hasQuantity [ a cspo:QuantityValue ; cspo:numericValue 19.2 ; cspo:hasUnit cspo:Tonne ] ;
+    skos:scopeNote "320 Sack à 60 kg in einem 20-Fuß-Container."@de .
+ex:LotRC0815 a cspo:MaterialLot ; rdfs:label "Röstkaffee-Charge RRR-2026-0815"@de ;
+    cspo:ofCommodity ex:RoastedCoffee ; cspo:lotNumber "RRR-2026-0815" ;
+    cspo:hasQuantity [ a cspo:QuantityValue ; cspo:numericValue 15.936 ; cspo:hasUnit cspo:Tonne ] .
+ex:LotRCPack a cspo:MaterialLot ; rdfs:label "Röstkaffee 500 g, Charge RRR-2026-0815-P"@de ;
+    cspo:ofCommodity ex:RoastedCoffee ; cspo:lotNumber "RRR-2026-0815-P" ;
+    cspo:hasQuantity [ a cspo:QuantityValue ; cspo:numericValue 31872.0 ; cspo:hasUnit cspo:Piece ] .
+ex:ConsignmentGC a cspo:Consignment ; rdfs:label "Sendung Santos–Hamburg (B/L fiktiv)"@de ;
+    cspo:includesLot ex:LotGC4711 .
+
+ex:Exec_GC4711 a cspo:SupplyChainExecution ;
+    rdfs:label "Individuelle Lieferkette der Charge BR-MG-2026-4711"@de ;
+    cspo:conformsToNetwork ex:NetworkCoffeeNRW ; cspo:tracesGoods ex:LotGC4711 ;
+    cspo:hasStep ex:Harvest , ex:TC0 , ex:Stuffing , ex:TC1 , ex:Stripping , ex:BondedStorage1 ,
+        ex:Clearance1 , ex:TC2 , ex:Roast1 , ex:Pack1 , ex:TC3 , ex:Sale1 .
+
+ex:Harvest a cspo:PrimaryProduction ; rdfs:label "Ernte und Aufbereitung"@de ;
+    cspo:occursAtFacility ex:FarmBV ; cspo:executesNode ex:N_Farm ; cspo:performedBy ex:FazendaBoaVista ;
+    cspo:hasMaterialOutput ex:LotGC4711 ;
+    cspo:startTime "2026-05-15T06:00:00-03:00"^^xsd:dateTime ; cspo:endTime "2026-07-10T18:00:00-03:00"^^xsd:dateTime ;
+    cspo:nextStep ex:TC0 .
+
+ex:TC0 a cspo:TransportChain ; rdfs:label "Vorlauf Farm → Santos"@de ;
+    cspo:hasLeg ex:Leg0 ; cspo:departsFrom ex:FarmBV ; cspo:arrivesAt ex:TerminalSantos ;
+    cspo:consignor ex:FazendaBoaVista ; cspo:consignee ex:ExportadoraSantos ; cspo:transportsGoods ex:LotGC4711 ;
+    cspo:nextStep ex:Stuffing .
+ex:Leg0 a cspo:TransportLeg ; cspo:hasTransportMode cspo:Road ; cspo:hasLegType cspo:PreCarriage ;
+    cspo:departsFrom ex:FarmBV ; cspo:arrivesAt ex:TerminalSantos ; cspo:executesLane ex:L_Farm_Santos ;
+    cspo:usesTransportMeans ex:Truck00 ; cspo:carrier ex:TransportesMineiros ; cspo:transportsGoods ex:LotGC4711 ;
+    cspo:startTime "2026-07-20T06:00:00-03:00"^^xsd:dateTime ; cspo:endTime "2026-07-20T18:00:00-03:00"^^xsd:dateTime .
+
+ex:Stuffing a cspo:ConsolidationActivity ; rdfs:label "Containerbeladung"@de ;
+    cspo:occursAtFacility ex:TerminalSantos ; cspo:executesNode ex:N_Santos ; cspo:performedBy ex:ExportadoraSantos ;
+    cspo:handles ex:LotGC4711 ; cspo:usesLoadCarrier ex:ContainerGC ;
+    cspo:startTime "2026-07-28T08:00:00-03:00"^^xsd:dateTime ; cspo:endTime "2026-07-28T11:00:00-03:00"^^xsd:dateTime ;
+    cspo:nextStep ex:TC1 .
+
+ex:TC1 a cspo:IntermodalTransportChain ; rdfs:label "Seetransport und Nachlauf Santos → Zolllager Hamburg"@de ;
+    cspo:hasLeg ex:Leg1 , ex:Leg2 ; cspo:hasTransshipment ex:TS1 ;
+    cspo:departsFrom ex:TerminalSantos ; cspo:arrivesAt ex:BondedWHHamburg ;
+    cspo:consignor ex:ExportadoraSantos ; cspo:consignee ex:ImporterHanse ;
+    cspo:transportsGoods ex:ConsignmentGC ; cspo:usesLoadCarrier ex:ContainerGC ;
+    cspo:nextStep ex:Stripping .
+ex:Leg1 a cspo:TransportLeg ; cspo:hasTransportMode cspo:Maritime ; cspo:hasLegType cspo:MainCarriage ;
+    cspo:departsFrom ex:TerminalSantos ; cspo:arrivesAt ex:CTHamburg ; cspo:executesLane ex:L_Santos_CTH ;
+    cspo:usesTransportMeans ex:VesselAtlantic ; cspo:usesLoadCarrier ex:ContainerGC ;
+    cspo:carrier ex:ShippingLineAtlantic ; cspo:transportsGoods ex:ConsignmentGC ;
+    cspo:startTime "2026-08-03T10:00:00-03:00"^^xsd:dateTime ; cspo:endTime "2026-08-24T07:00:00+02:00"^^xsd:dateTime ;
+    cspo:nextStep ex:TS1 .
+ex:TS1 a cspo:TransshipmentActivity ; rdfs:label "Umschlag Schiff → Lkw"@de ;
+    cspo:occursAtFacility ex:CTHamburg ; cspo:executesNode ex:N_CTH ; cspo:performedBy ex:TerminalOperatorHH ;
+    cspo:fromLeg ex:Leg1 ; cspo:toLeg ex:Leg2 ; cspo:usesLoadCarrier ex:ContainerGC ;
+    cspo:startTime "2026-08-24T07:00:00+02:00"^^xsd:dateTime ; cspo:endTime "2026-08-25T09:00:00+02:00"^^xsd:dateTime ;
+    cspo:nextStep ex:Leg2 .
+ex:Leg2 a cspo:TransportLeg ; cspo:hasTransportMode cspo:Road ; cspo:hasLegType cspo:OnCarriage ;
+    cspo:departsFrom ex:CTHamburg ; cspo:arrivesAt ex:BondedWHHamburg ; cspo:executesLane ex:L_CTH_Bonded ;
+    cspo:usesTransportMeans ex:Truck01 ; cspo:usesLoadCarrier ex:ContainerGC ;
+    cspo:carrier ex:HaulierNord ; cspo:transportsGoods ex:ConsignmentGC ;
+    cspo:startTime "2026-08-25T09:00:00+02:00"^^xsd:dateTime ; cspo:endTime "2026-08-25T10:30:00+02:00"^^xsd:dateTime .
+
+ex:Stripping a cspo:DeconsolidationActivity ; rdfs:label "Containerentladung"@de ;
+    cspo:occursAtFacility ex:BondedWHHamburg ; cspo:executesNode ex:N_Bonded ; cspo:performedBy ex:ImporterHanse ;
+    cspo:handles ex:LotGC4711 ; cspo:usesLoadCarrier ex:ContainerGC ;
+    cspo:startTime "2026-08-25T11:00:00+02:00"^^xsd:dateTime ; cspo:endTime "2026-08-25T13:00:00+02:00"^^xsd:dateTime ;
+    cspo:nextStep ex:BondedStorage1 .
+
+ex:BondedStorage1 a cspo:StorageActivity ; rdfs:label "Lagerung im Zolllagerverfahren"@de ;
+    cspo:occursAtFacility ex:BondedWHHamburg ; cspo:executesNode ex:N_Bonded ; cspo:performedBy ex:ImporterHanse ;
+    cspo:stores ex:LotGC4711 ; cspo:underProcedure cspo:CustomsWarehousing ;
+    cspo:startTime "2026-08-25T13:00:00+02:00"^^xsd:dateTime ; cspo:endTime "2026-09-10T08:00:00+02:00"^^xsd:dateTime ;
+    cspo:nextStep ex:Clearance1 .
+
+ex:Clearance1 a cspo:CustomsClearance ; rdfs:label "Überlassung zum freien Verkehr"@de ;
+    cspo:occursAtFacility ex:BondedWHHamburg ; cspo:executesNode ex:N_Bonded ;
+    cspo:performedBy ex:ImporterHanse ; cspo:involvesAgent ex:CustomsDE ;
+    cspo:involvesGoods ex:LotGC4711 ; cspo:underProcedure cspo:ReleaseForFreeCirculation ;
+    cspo:startTime "2026-09-10T08:00:00+02:00"^^xsd:dateTime ; cspo:endTime "2026-09-10T10:00:00+02:00"^^xsd:dateTime ;
+    cspo:nextStep ex:TC2 .
+
+ex:TC2 a cspo:TransportChain ; rdfs:label "Schienentransport Hamburg → Duisburg"@de ;
+    cspo:hasLeg ex:Leg3 ; cspo:departsFrom ex:BondedWHHamburg ; cspo:arrivesAt ex:RoasteryDuisburg ;
+    cspo:consignor ex:ImporterHanse ; cspo:consignee ex:RoasterRheinRuhr ; cspo:transportsGoods ex:LotGC4711 ;
+    cspo:nextStep ex:Roast1 .
+ex:Leg3 a cspo:TransportLeg ; cspo:hasTransportMode cspo:Rail ; cspo:hasLegType cspo:MainCarriage ;
+    cspo:departsFrom ex:BondedWHHamburg ; cspo:arrivesAt ex:RoasteryDuisburg ; cspo:executesLane ex:L_Bonded_Roastery ;
+    cspo:usesTransportMeans ex:Train01 ; cspo:usesLoadCarrier ex:SwapBody01 ;
+    cspo:carrier ex:RailOperatorWest ; cspo:transportsGoods ex:LotGC4711 ;
+    cspo:startTime "2026-09-11T20:00:00+02:00"^^xsd:dateTime ; cspo:endTime "2026-09-12T16:00:00+02:00"^^xsd:dateTime .
+
+ex:Roast1 a ex:Roasting ; rdfs:label "Röstung"@de ;
+    cspo:occursAtFacility ex:RoasteryDuisburg ; cspo:executesNode ex:N_Roastery ; cspo:performedBy ex:RoasterRheinRuhr ;
+    cspo:hasMaterialInput ex:LotGC4711 ; cspo:hasMaterialOutput ex:LotRC0815 ;
+    cspo:inputsComplete true ;   # Röstprotokoll nennt alle Eingänge
+    cspo:startTime "2026-09-14T06:00:00+02:00"^^xsd:dateTime ; cspo:endTime "2026-09-14T22:00:00+02:00"^^xsd:dateTime ;
+    cspo:nextStep ex:Pack1 .
+
+ex:Pack1 a cspo:PackagingActivity ; rdfs:label "Verpackung 500 g"@de ;
+    cspo:occursAtFacility ex:RoasteryDuisburg ; cspo:executesNode ex:N_Roastery ; cspo:performedBy ex:RoasterRheinRuhr ;
+    cspo:hasMaterialInput ex:LotRC0815 ; cspo:hasMaterialOutput ex:LotRCPack ;
+    cspo:inputsComplete true ;   # Packprotokoll nennt alle Eingänge
+    cspo:startTime "2026-09-15T06:00:00+02:00"^^xsd:dateTime ; cspo:endTime "2026-09-15T20:00:00+02:00"^^xsd:dateTime ;
+    cspo:nextStep ex:TC3 .
+
+ex:TC3 a cspo:TransportChain ; rdfs:label "Distribution Duisburg → Zentrallager Dortmund"@de ;
+    cspo:hasLeg ex:Leg4 ; cspo:departsFrom ex:RoasteryDuisburg ; cspo:arrivesAt ex:DCDortmund ;
+    cspo:consignor ex:RoasterRheinRuhr ; cspo:consignee ex:RetailerWest ; cspo:transportsGoods ex:LotRCPack ;
+    cspo:nextStep ex:Sale1 .
+ex:Leg4 a cspo:TransportLeg ; cspo:hasTransportMode cspo:Road ; cspo:hasLegType cspo:MainCarriage ;
+    cspo:departsFrom ex:RoasteryDuisburg ; cspo:arrivesAt ex:DCDortmund ; cspo:executesLane ex:L_Roastery_DC ;
+    cspo:usesTransportMeans ex:Truck02 ; cspo:carrier ex:HaulierNord ; cspo:transportsGoods ex:LotRCPack ;
+    cspo:startTime "2026-09-16T05:00:00+02:00"^^xsd:dateTime ; cspo:endTime "2026-09-16T07:00:00+02:00"^^xsd:dateTime .
+
+ex:Sale1 a cspo:TradeTransaction ; rdfs:label "Verkauf Röster → LEH"@de ;
+    cspo:seller ex:RoasterRheinRuhr ; cspo:buyer ex:RetailerWest ; cspo:transfersOwnershipOf ex:LotRCPack ;
+    cspo:startTime "2026-09-16T07:00:00+02:00"^^xsd:dateTime .
+
+#################################################################
+#  (4) AUSFÜHRUNGSEBENE – Banane: Konditionierung vs. Transformation
+#################################################################
+
+ex:LotBan77 a cspo:MaterialLot ; rdfs:label "Bananen-Charge EC-2026-077"@de ;
+    cspo:ofCommodity ex:Bananas ; cspo:lotNumber "EC-2026-077" ;
+    cspo:hasQuantity [ a cspo:QuantityValue ; cspo:numericValue 21.6 ; cspo:hasUnit cspo:Tonne ] .
+ex:LotBan77A a cspo:MaterialLot ; rdfs:label "Bananen Klasse I, sortiert und verpackt"@de ;
+    cspo:ofCommodity ex:Bananas ; cspo:lotNumber "EC-2026-077-A" ;
+    cspo:hasQuantity [ a cspo:QuantityValue ; cspo:numericValue 20.9 ; cspo:hasUnit cspo:Tonne ] .
+
+ex:Exec_Ban77 a cspo:SupplyChainExecution ;
+    rdfs:label "Individuelle Lieferkette der Charge EC-2026-077"@de ;
+    cspo:tracesGoods ex:LotBan77 ;
+    cspo:hasStep ex:TCB1 , ex:StrippingB , ex:Ripen1 , ex:SortPack1 .
+
+ex:TCB1 a cspo:IntermodalTransportChain ; rdfs:label "Guayaquil → Reifecenter Köln (Reefer)"@de ;
+    cspo:hasLeg ex:LegB1 , ex:LegB2 ; cspo:hasTransshipment ex:TSB1 ;
+    cspo:departsFrom ex:TerminalGuayaquil ; cspo:arrivesAt ex:RipeningCenterKoeln ;
+    cspo:consignee ex:FruitImportRhein ; cspo:transportsGoods ex:LotBan77 ; cspo:usesLoadCarrier ex:ReeferBan ;
+    cspo:nextStep ex:StrippingB .
+ex:LegB1 a cspo:TransportLeg ; cspo:hasTransportMode cspo:Maritime ; cspo:hasLegType cspo:MainCarriage ;
+    cspo:departsFrom ex:TerminalGuayaquil ; cspo:arrivesAt ex:CTHamburg ;
+    cspo:usesTransportMeans ex:VesselPacific ; cspo:usesLoadCarrier ex:ReeferBan ; cspo:transportsGoods ex:LotBan77 ;
+    cspo:startTime "2026-09-01T12:00:00-05:00"^^xsd:dateTime ; cspo:endTime "2026-09-17T06:00:00+02:00"^^xsd:dateTime ;
+    cspo:nextStep ex:TSB1 .
+ex:TSB1 a cspo:TransshipmentActivity ; cspo:occursAtFacility ex:CTHamburg ;
+    cspo:fromLeg ex:LegB1 ; cspo:toLeg ex:LegB2 ; cspo:usesLoadCarrier ex:ReeferBan ;
+    cspo:startTime "2026-09-17T06:00:00+02:00"^^xsd:dateTime ; cspo:endTime "2026-09-18T06:00:00+02:00"^^xsd:dateTime ;
+    cspo:nextStep ex:LegB2 .
+ex:LegB2 a cspo:TransportLeg ; cspo:hasTransportMode cspo:Road ; cspo:hasLegType cspo:OnCarriage ;
+    cspo:departsFrom ex:CTHamburg ; cspo:arrivesAt ex:RipeningCenterKoeln ;
+    cspo:usesTransportMeans ex:Truck03 ; cspo:usesLoadCarrier ex:ReeferBan ; cspo:transportsGoods ex:LotBan77 ;
+    cspo:startTime "2026-09-18T06:00:00+02:00"^^xsd:dateTime ; cspo:endTime "2026-09-18T15:00:00+02:00"^^xsd:dateTime .
+
+ex:StrippingB a cspo:DeconsolidationActivity ; cspo:occursAtFacility ex:RipeningCenterKoeln ;
+    cspo:handles ex:LotBan77 ; cspo:usesLoadCarrier ex:ReeferBan ;
+    cspo:startTime "2026-09-18T15:00:00+02:00"^^xsd:dateTime ; cspo:endTime "2026-09-18T16:00:00+02:00"^^xsd:dateTime ;
+    cspo:nextStep ex:Ripen1 .
+
+ex:Ripen1 a ex:Ripening ; rdfs:label "Reifung (identitätserhaltend)"@de ;
+    cspo:occursAtFacility ex:RipeningCenterKoeln ; cspo:performedBy ex:FruitImportRhein ; cspo:affects ex:LotBan77 ;
+    cspo:startTime "2026-09-18T16:00:00+02:00"^^xsd:dateTime ; cspo:endTime "2026-09-23T08:00:00+02:00"^^xsd:dateTime ;
+    cspo:nextStep ex:SortPack1 .
+
+ex:SortPack1 a cspo:SortingActivity , cspo:PackagingActivity ; rdfs:label "Sortierung und Verpackung"@de ;
+    cspo:occursAtFacility ex:RipeningCenterKoeln ; cspo:performedBy ex:FruitImportRhein ;
+    cspo:hasMaterialInput ex:LotBan77 ; cspo:hasMaterialOutput ex:LotBan77A ;
+    cspo:startTime "2026-09-23T08:00:00+02:00"^^xsd:dateTime ; cspo:endTime "2026-09-23T14:00:00+02:00"^^xsd:dateTime .
+
+#################################################################
+#  (4) AUSFÜHRUNGSEBENE – EPCIS-Ereignisdatensätze zu Leg1
+#  Datensätze beschreiben Beginn/Ende des Abschnitts; sie sind nicht
+#  der Abschnitt selbst.
+#################################################################
+
+ex:EvtLeg1Departing a cspo:EventRecord ;
+    rdfs:label "EPCIS ObjectEvent: Abfahrt Santos"@de ;
+    cspo:recordsStartOf ex:Leg1 ;
+    cspo:hasBizStep cbv:BizStep-departing ;
+    cspo:readPoint ex:TerminalSantos ;
+    cspo:eventTime "2026-08-03T10:05:00-03:00"^^xsd:dateTime ;
+    cspo:recordTime "2026-08-03T10:07:00-03:00"^^xsd:dateTime ;
+    cspo:epcisEventID "urn:uuid:7c1e4f9a-2b6d-4c1e-9a0b-3f4d5e6a7b8c" .
+
+ex:EvtLeg1Arriving a cspo:EventRecord ;
+    rdfs:label "EPCIS ObjectEvent: Ankunft Hamburg"@de ;
+    cspo:recordsEndOf ex:Leg1 ;
+    cspo:hasBizStep cbv:BizStep-arriving ;
+    cspo:readPoint ex:CTHamburg ;
+    cspo:eventTime "2026-08-24T06:55:00+02:00"^^xsd:dateTime ;
+    cspo:recordTime "2026-08-24T07:02:00+02:00"^^xsd:dateTime ;
+    cspo:epcisEventID "urn:uuid:0d9e8f7a-6b5c-4d3e-8f2a-1b0c9d8e7f6a" .

@@ -1,0 +1,21 @@
+# V2, Teil Verkehrsträger (Datenraum-CQ N5): Über welche Verkehrsträger läuft die Zufuhr von ⟨G⟩
+# (auch Untergruppen) nach ⟨R⟩, getrennt nach Grundlage (siehe F1)? Anteil des dominanten
+# Verkehrsträgers: größte Menge / Summe je Grundlage (nicht über Grundlagen addieren).
+# Parameter: ?G (Warenkategorie), ?R (Region)
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+SELECT ?basis ?mode (SUM(?t) AS ?tonnes) WHERE {
+  ?f a cspo:MaterialFlow ; cspo:toNode ?dn ; cspo:flowMode ?mode ; cspo:flowRate ?q ;
+     cspo:ofCommodity ?g ; cspo:accordingTo ?m .
+  ?q cspo:numericValue ?t .
+  ?m a ?basis .
+  FILTER (?basis IN (cspo:StatisticalSurvey, cspo:EstimationModel))
+  ?dn cspo:representsArea|cspo:representsFacility ?d .
+  ?d cspo:locatedIn* ?R .
+  ?g skos:broader* ?G .
+}
+GROUP BY ?basis ?mode
+ORDER BY ?basis DESC(?tonnes)

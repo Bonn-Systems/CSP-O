@@ -1,0 +1,179 @@
+###############################################################################
+#  E1 – Konfiguration IOF SCRO (IOF Core + Supply Chain, Release 202603)
+#
+#  Die Beispielfakten aus csp-o-examples.ttl und csp-o-resilience-examples.ttl,
+#  soweit SCRO sie ausdrücken kann. Fakten-IDs (F1 …) und die Begründung für
+#  jedes nicht übersetzte Faktum stehen in eval/e1/README.md.
+#  Lokale Namen = lokale Namen der CSP-O-Beispiele.
+#
+#  Zeit nach IOF Core (Erläuterung an bfo:BFO_0000202): Prozess
+#  bfo:BFO_0000199 (occupies temporal region) ein Intervall (bfo:BFO_0000202)
+#  bzw. ein Zeitpunkt (bfo:BFO_0000203); erster/letzter Zeitpunkt
+#  bfo:BFO_0000222 / bfo:BFO_0000224; jeder Zeitpunkt
+#  iof:hasValueExpressionAtAllTimes eine iof:TemporalInstantValueExpression mit
+#  iof:hasDateTimeInstantValue.
+#
+#  Orte: iof:occursAt verbindet einen Prozess mit einem Ort (site) oder
+#  Raumbereich, nicht mit einer Anlage (iof:Facility ist ein materielles
+#  System). Jede CSP-O-Anlage steht hier daher als ihr Ort, iof:SupplyChainNode,
+#  unter dem lokalen Namen der Anlage. Relationen (Lanes) stehen als
+#  iof:ShippingRoute; ein Abschnitt iof:occursAt seine Route.
+###############################################################################
+
+@prefix s:    <https://w3id.org/csp-o/example/e1/scro#> .
+@prefix iof:  <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix bfo:  <http://purl.obolibrary.org/obo/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# --- F13 Chargen und Sendung -------------------------------------------------
+s:LotGC4711     a iof:Lot .
+s:LotRC0815     a iof:Lot .
+s:LotRCPack     a iof:Lot .
+s:LotSample4711 a iof:Lot .
+s:LotGC4710     a iof:Lot .
+s:LotRC0814     a iof:Lot .
+s:LotBan88      a iof:Lot .
+s:LotBan77      a iof:Lot .
+s:LotBan77A     a iof:Lot .
+s:ConsignmentGC a iof:Shipment .
+
+# --- Orte (aus den Anlagen der Beispiele) und Routen (aus den Lanes) ---------
+s:FarmBV              a iof:SupplyChainNode .
+s:TerminalSantos      a iof:SupplyChainNode .
+s:CTHamburg           a iof:SupplyChainNode .
+s:BondedWHHamburg     a iof:SupplyChainNode .
+s:RoasteryDuisburg    a iof:SupplyChainNode .
+s:CTB                 a iof:SupplyChainNode .
+s:RipeningCenterKoeln a iof:SupplyChainNode .
+
+# Nur die Routen, auf denen ein übersetzter Abschnitt läuft. Von/nach, Netz,
+# Verkehrsträger, Regellaufzeit und Stufenübergang einer Route hat SCRO nicht
+# (F14–F17, F22); die Straßenrelation L_Bonded_Roastery_Road ohne Abschnitt
+# wäre hier eine Route ohne jede Aussage und fehlt deshalb.
+s:L_Bonded_Roastery a iof:ShippingRoute .
+s:L_Santos_CTH      a iof:ShippingRoute .
+s:LB_CTB_Koeln      a iof:ShippingRoute .
+
+# --- F1, F3 Störereignisse: als iof:Event mit Intervall -----------------------
+# Die Wirkungen (ImpactClosureRail auf L_Bonded_Roastery, ImpactStrikeCTB auf
+# NB_CTB: Element, Gültigkeit, Art, Grundlage, Restkapazität; F2) hat SCRO nicht.
+s:ClosureRailHHRuhr a iof:Event ;
+    bfo:BFO_0000199 [ a bfo:BFO_0000202 ;
+        bfo:BFO_0000222 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-12T00:00:00+02:00"^^xsd:dateTime ] ] ;
+        bfo:BFO_0000224 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-15T00:00:00+02:00"^^xsd:dateTime ] ] ] .
+s:StrikeCTB a iof:Event ;
+    iof:occursAt s:CTB ;   # cspo:eventOccursIn ex:CTB
+    bfo:BFO_0000199 [ a bfo:BFO_0000202 ;
+        bfo:BFO_0000222 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-17T06:00:00+02:00"^^xsd:dateTime ] ] ;
+        bfo:BFO_0000224 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-19T06:00:00+02:00"^^xsd:dateTime ] ] ] .
+
+# --- F4, F5 Abschnitte auf der Bahnrelation ---------------------------------
+s:Leg3 a iof:TransportProcess ;
+    iof:occursAt s:L_Bonded_Roastery ; iof:startsAt s:BondedWHHamburg ; iof:endsAt s:RoasteryDuisburg ;
+    bfo:BFO_0000057 s:LotGC4711 ;
+    bfo:BFO_0000199 [ a bfo:BFO_0000202 ;
+        bfo:BFO_0000222 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-11T20:00:00+02:00"^^xsd:dateTime ] ] ;
+        bfo:BFO_0000224 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-12T16:00:00+02:00"^^xsd:dateTime ] ] ] .
+s:Leg3b a iof:TransportProcess ;   # Vergleichscharge, endete vor der Sperrung
+    iof:occursAt s:L_Bonded_Roastery ; iof:startsAt s:BondedWHHamburg ; iof:endsAt s:RoasteryDuisburg ;
+    bfo:BFO_0000057 s:LotGC4710 ;
+    bfo:BFO_0000199 [ a bfo:BFO_0000202 ;
+        bfo:BFO_0000222 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-10T20:00:00+02:00"^^xsd:dateTime ] ] ;
+        bfo:BFO_0000224 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-11T16:00:00+02:00"^^xsd:dateTime ] ] ] .
+
+# --- F6 Umschlag am CTB (cspo:TransshipmentActivity ⊑ iof:MaterialLocationChangeProcess)
+s:TSB88 a iof:MaterialLocationChangeProcess ;
+    iof:occursAt s:CTB ; bfo:BFO_0000057 s:LotBan88 ;
+    bfo:BFO_0000199 [ a bfo:BFO_0000202 ;
+        bfo:BFO_0000222 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-17T06:00:00+02:00"^^xsd:dateTime ] ] ;
+        bfo:BFO_0000224 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-19T05:00:00+02:00"^^xsd:dateTime ] ] ] .
+
+# --- F7–F11 Transformationen (Eingabe iof:hasInput, Ausgabe iof:hasOutput) ----
+# cspo:inputsComplete (vollständige Eingänge) hat SCRO nicht.
+s:Roast1 a iof:ManufacturingProcess ;
+    iof:occursAt s:RoasteryDuisburg ; iof:hasInput s:LotGC4711 ; iof:hasOutput s:LotRC0815 ;
+    bfo:BFO_0000199 [ a bfo:BFO_0000202 ;
+        bfo:BFO_0000222 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-14T06:00:00+02:00"^^xsd:dateTime ] ] ;
+        bfo:BFO_0000224 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-14T22:00:00+02:00"^^xsd:dateTime ] ] ] .
+s:Pack1 a iof:PackagingProcess ;
+    iof:occursAt s:RoasteryDuisburg ; iof:hasInput s:LotRC0815 ; iof:hasOutput s:LotRCPack ;
+    bfo:BFO_0000199 [ a bfo:BFO_0000202 ;
+        bfo:BFO_0000222 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-15T06:00:00+02:00"^^xsd:dateTime ] ] ;
+        bfo:BFO_0000224 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-15T20:00:00+02:00"^^xsd:dateTime ] ] ] .
+s:SampleRoast4711 a iof:ManufacturingProcess ;   # Röstmuster vom 08.09., vor der Exposition
+    iof:occursAt s:BondedWHHamburg ; iof:hasInput s:LotGC4711 ; iof:hasOutput s:LotSample4711 ;
+    bfo:BFO_0000199 [ a bfo:BFO_0000202 ;
+        bfo:BFO_0000222 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-08T09:00:00+02:00"^^xsd:dateTime ] ] ;
+        bfo:BFO_0000224 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-08T10:30:00+02:00"^^xsd:dateTime ] ] ] .
+s:Roast0 a iof:ManufacturingProcess ;   # Vergleichscharge 4710 → 0814
+    iof:occursAt s:RoasteryDuisburg ; iof:hasInput s:LotGC4710 ; iof:hasOutput s:LotRC0814 ;
+    bfo:BFO_0000199 [ a bfo:BFO_0000202 ;
+        bfo:BFO_0000222 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-11T18:00:00+02:00"^^xsd:dateTime ] ] ;
+        bfo:BFO_0000224 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-11T23:00:00+02:00"^^xsd:dateTime ] ] ] .
+s:SortPack1 a iof:PackagingProcess ;   # Banane: Sortierung und Verpackung
+    iof:occursAt s:RipeningCenterKoeln ; iof:hasInput s:LotBan77 ; iof:hasOutput s:LotBan77A ;
+    bfo:BFO_0000199 [ a bfo:BFO_0000202 ;
+        bfo:BFO_0000222 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-23T08:00:00+02:00"^^xsd:dateTime ] ] ;
+        bfo:BFO_0000224 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-23T14:00:00+02:00"^^xsd:dateTime ] ] ] .
+
+# --- F12 Ernte und Aufbereitung am Erzeugungsstandort -------------------------
+# IOF hat keine Klasse für Urproduktion (CSP-O richtet cspo:PrimaryProduction nur an
+# iof:PlannedProcess aus). Gewählt ist iof:ProductProductionProcess; die Abfrage zu
+# CQ17 hängt nicht an dieser Klasse (siehe eval/e1/scro/CQ17.rq).
+s:Harvest a iof:ProductProductionProcess ;
+    iof:occursAt s:FarmBV ; iof:hasOutput s:LotGC4711 ;
+    bfo:BFO_0000199 [ a bfo:BFO_0000202 ;
+        bfo:BFO_0000222 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-05-15T06:00:00-03:00"^^xsd:dateTime ] ] ;
+        bfo:BFO_0000224 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-07-10T18:00:00-03:00"^^xsd:dateTime ] ] ] .
+
+# --- F19–F21 Abschnitte mit Ereignisdatensätzen (CQ13) ------------------------
+# Einen Datensatz mit Ereignis- und Erfassungszeit hat SCRO nicht. Übersetzt ist, was
+# er meldet: Abfahrt bzw. Ankunft als iof:DepartureProcess / iof:ArrivalProcess, Teil
+# (bfo:BFO_0000132, occurrent part of) des Abschnitts, zur gemeldeten Ereigniszeit am
+# Lesepunkt. Die Erfassungszeit (cspo:recordTime) geht verloren.
+s:Leg1 a iof:TransportProcess ;
+    iof:occursAt s:L_Santos_CTH ; iof:startsAt s:TerminalSantos ; iof:endsAt s:CTHamburg ;
+    bfo:BFO_0000057 s:ConsignmentGC , s:LotGC4711 ;   # die Sendung mit Charge 4711
+    bfo:BFO_0000199 [ a bfo:BFO_0000202 ;
+        bfo:BFO_0000222 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-08-03T10:00:00-03:00"^^xsd:dateTime ] ] ;
+        bfo:BFO_0000224 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-08-24T07:00:00+02:00"^^xsd:dateTime ] ] ] .
+s:EvtLeg1Departing a iof:DepartureProcess ; bfo:BFO_0000132 s:Leg1 ; iof:occursAt s:TerminalSantos ;
+    bfo:BFO_0000199 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+        iof:hasDateTimeInstantValue "2026-08-03T10:05:00-03:00"^^xsd:dateTime ] ] .
+s:EvtLeg1Arriving a iof:ArrivalProcess ; bfo:BFO_0000132 s:Leg1 ; iof:occursAt s:CTHamburg ;
+    bfo:BFO_0000199 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+        iof:hasDateTimeInstantValue "2026-08-24T06:55:00+02:00"^^xsd:dateTime ] ] .
+
+s:LegB88_2 a iof:TransportProcess ;
+    iof:occursAt s:LB_CTB_Koeln ; iof:startsAt s:CTB ; iof:endsAt s:RipeningCenterKoeln ;
+    bfo:BFO_0000057 s:LotBan88 ;
+    bfo:BFO_0000199 [ a bfo:BFO_0000202 ;   # kein Ende bekannt
+        bfo:BFO_0000222 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+            iof:hasDateTimeInstantValue "2026-09-19T05:00:00+02:00"^^xsd:dateTime ] ] ] .
+s:EvtB88Departing a iof:DepartureProcess ; bfo:BFO_0000132 s:LegB88_2 ; iof:occursAt s:CTB ;
+    bfo:BFO_0000199 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+        iof:hasDateTimeInstantValue "2026-09-19T05:10:00+02:00"^^xsd:dateTime ] ] .

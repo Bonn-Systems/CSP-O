@@ -1,0 +1,129 @@
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix ex: <urn:example:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/csp-o/data/case-hamburg> a owl:Ontology ;
+    owl:imports <https://w3id.org/csp-o/assessment> .
+
+ex:bad-correction-replayable cspo:correction ex:ok-assertion ;
+    cspo:evidenceClass "replayable" ;
+    cspo:valueProvenance "corrected" .
+
+ex:bad-correction-target cspo:correction ex:not-an-assertion ;
+    cspo:evidenceClass "attested" ;
+    cspo:valueProvenance "corrected" .
+
+ex:bad-derivation-informed-by-entity a cspo:Derivation ;
+    rdfs:label "Kritikalitäts-Scoring" ;
+    prov:wasInformedBy ex:ok-warehouse .
+
+ex:bad-derivation-no-label a cspo:Derivation ;
+    prov:used ex:ok-warehouse .
+
+ex:bad-derivation-string-start a cspo:StructuralTransformation ;
+    rdfs:label "export run" ;
+    prov:startedAtTime "2026-10-19" ;
+    prov:used ex:ok-warehouse .
+
+ex:bad-derivation-two-labels a cspo:DeductiveInference ;
+    rdfs:label "rules/a.rq",
+        "rules/b.rq" .
+
+ex:bad-derivation-two-starts a cspo:StructuralTransformation ;
+    rdfs:label "export run" ;
+    prov:startedAtTime "2026-10-19T09:00:00+00:00"^^xsd:dateTime,
+        "2026-10-19T10:00:00+00:00"^^xsd:dateTime ;
+    prov:used ex:ok-warehouse .
+
+ex:bad-derivation-used-string a cspo:Derivation ;
+    rdfs:label "Kritikalitäts-Scoring" ;
+    prov:used "warehouse" .
+
+ex:bad-ec-lang cspo:evidenceClass "attested"@en .
+
+ex:bad-ec-legacy cspo:evidenceClass "A" .
+
+ex:bad-ec-two cspo:evidenceClass "external",
+        "replayable" .
+
+ex:bad-ha-int-code a cspo:ManualSuppression ;
+    prov:startedAtTime "2026-10-19T10:00:00+00:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith ex:analyst1 ;
+    cspo:reasonCode 42 ;
+    cspo:reasonText "x" .
+
+ex:bad-ha-int-text a cspo:HumanAssertion ;
+    prov:startedAtTime "2026-10-19T10:00:00+00:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith ex:analyst1 ;
+    cspo:reasonCode "X" ;
+    cspo:reasonText 1 .
+
+ex:bad-ha-literal-agent a cspo:ManualCorrection ;
+    prov:startedAtTime "2026-10-19T10:00:00+00:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith "analyst1" ;
+    cspo:reasonCode "X" ;
+    cspo:reasonText "x" .
+
+ex:bad-ha-no-agent a cspo:ManualCorrection ;
+    prov:startedAtTime "2026-10-19T10:00:00+00:00"^^xsd:dateTime ;
+    cspo:reasonCode "X" ;
+    cspo:reasonText "x" .
+
+ex:bad-ha-no-code a cspo:ManualSuppression ;
+    prov:startedAtTime "2026-10-19T10:00:00+00:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith ex:analyst1 ;
+    cspo:reasonText "x" .
+
+ex:bad-ha-no-text a cspo:HumanAssertion ;
+    prov:startedAtTime "2026-10-19T10:00:00+00:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith ex:analyst1 ;
+    cspo:reasonCode "X" .
+
+ex:bad-ha-no-time a cspo:ManualAnnotation ;
+    prov:wasAssociatedWith ex:analyst1 ;
+    cspo:reasonCode "X" ;
+    cspo:reasonText "x" .
+
+ex:bad-ha-string-time a cspo:ManualAnnotation ;
+    prov:startedAtTime "2026-10-19" ;
+    prov:wasAssociatedWith ex:analyst1 ;
+    cspo:reasonCode "X" ;
+    cspo:reasonText "x" .
+
+ex:bad-lossy-no-kind a cspo:LossyTransformation ;
+    rdfs:label "cut" ;
+    prov:wasInformedBy ex:ok-run .
+
+ex:bad-lossy-string-kind a cspo:LossyTransformation ;
+    rdfs:label "cut" ;
+    prov:wasInformedBy ex:ok-run ;
+    cspo:lossKind "rounding" .
+
+ex:bad-transformation-no-input a cspo:StructuralTransformation ;
+    rdfs:label "export run" .
+
+ex:bad-vp-corrected-without-correction cspo:valueProvenance "corrected" .
+
+ex:bad-vp-lang cspo:valueProvenance "source"@en .
+
+ex:bad-vp-two cspo:valueProvenance "correction_suspended",
+        "source" .
+
+ex:bad-vp-unknown cspo:valueProvenance "guessed" .
+
+ex:ok-assertion a cspo:ManualCorrection ;
+    prov:startedAtTime "2026-10-19T10:00:00+00:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith ex:analyst1 ;
+    cspo:reasonCode "UNIT_FIX" ;
+    cspo:reasonText "kt instead of t" .
+
+ex:ok-run a cspo:StructuralTransformation ;
+    rdfs:label "export run" ;
+    prov:startedAtTime "2026-10-19T09:00:00+00:00"^^xsd:dateTime ;
+    prov:used ex:ok-warehouse .
+
+ex:ok-warehouse a prov:Entity .
+

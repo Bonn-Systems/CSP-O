@@ -1,0 +1,29 @@
+# C3 (Datenraum-CQ K3): Welche Güter sind laut einer normativen Liste (BfArM, EMA, WHO) kritisch,
+# und wo weicht das von der datenbasierten Bewertung ab? Verglichen wird die Klasse der Liste mit
+# den Dimensionen der Bewertung, die nicht aus der Liste stammen: Bedarfsintensität und
+# Importabhängigkeit. Ohne Gewichtung: eine Dimension ab ⟨threshold⟩ (Standard 0,5) zählt als
+# „kritisch nach Daten“.
+#   Liste strenger: Klasse kritisch oder hoch, beide Dimensionen unter der Schwelle
+#   Daten strenger: Klasse mittel oder niedrig, eine Dimension ab der Schwelle
+#   keine Datenbewertung: keine der beiden Dimensionen bewertet
+# Parameter: optional ?threshold (Zahl)
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+SELECT ?substance ?list ?class ?rank ?intensity ?importDependency ?deviation WHERE {
+  ?l a cspo:CriticalityListing ; cspo:lists ?substance ; cspo:hasCriticalityClass ?class ;
+     cspo:accordingTo ?list .
+  ?class cspo:classRank ?rank .
+  OPTIONAL { ?a1 a cspo:CriticalityAssessment ; cspo:assesses ?substance ; cspo:hasIndicatorValue ?v1 .
+             ?v1 cspo:ofIndicator cspo:DemandIntensity ; cspo:numericValue ?intensity }
+  OPTIONAL { ?a2 a cspo:CriticalityAssessment ; cspo:assesses ?substance ; cspo:hasIndicatorValue ?v2 .
+             ?v2 cspo:ofIndicator cspo:ImportDependencyDimension ; cspo:numericValue ?importDependency }
+  BIND (COALESCE(?threshold, 0.5) AS ?t)
+  BIND (COALESCE(?intensity >= ?t, false) || COALESCE(?importDependency >= ?t, false) AS ?criticalByData)
+  BIND (IF(!BOUND(?intensity) && !BOUND(?importDependency), "keine Datenbewertung",
+        IF(?rank <= 2 && !?criticalByData, "Liste strenger",
+        IF(?rank >= 3 && ?criticalByData, "Daten strenger", "übereinstimmend"))) AS ?deviation)
+}
+ORDER BY ?deviation ?rank ?substance

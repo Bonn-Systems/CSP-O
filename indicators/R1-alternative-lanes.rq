@@ -1,0 +1,11 @@
+# R1 – Ausweichrelationen materialisieren (cspo:alternativeLaneTo)
+# Zwei verschiedene Relationen desselben Netzwerks, die demselben
+# Stufenübergang entsprechen.
+PREFIX cspo: <https://w3id.org/csp-o#>
+CONSTRUCT { ?l1 cspo:alternativeLaneTo ?l2 . }
+WHERE {
+  ?net cspo:hasLane ?l1 , ?l2 .
+  ?l1 cspo:conformsToTransition ?t .
+  ?l2 cspo:conformsToTransition ?t .
+  FILTER (?l1 != ?l2)
+}

@@ -1,0 +1,14 @@
+# F6 (Datenraum-CQ D6): Über welche Klassifikationsbrücke ist ⟨G⟩ mit Codes anderer Klassifikationen
+# verbunden, mit welcher Konfidenz, und ist die Brücke eine Heuristik?
+# Parameter: ?G (Warenkategorie)
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+SELECT ?other ?confidence ?heuristic ?table WHERE {
+  { ?c cspo:fromCode ?G ; cspo:toCode ?other } UNION { ?c cspo:toCode ?G ; cspo:fromCode ?other }
+  ?c cspo:confidence ?confidence ; cspo:accordingTo ?table .
+  OPTIONAL { ?table cspo:isHeuristic ?heuristic }
+}
+ORDER BY DESC(?confidence)

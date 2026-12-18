@@ -1,0 +1,15 @@
+# CQ20: Welche Ereignisdatensätze dokumentieren die Abschnitte einer gegebenen Charge?
+# Abschnitte, die die Charge befördern, auch in einer Sendung; Datensätze zu Beginn, Ende oder
+# Durchführung des Abschnitts.
+# Parameter: ?lot (VALUES unten)
+PREFIX cspo: <https://w3id.org/csp-o#>
+PREFIX ex: <https://w3id.org/csp-o/example#>
+SELECT ?lot ?leg ?record ?bizStep ?time WHERE {
+  VALUES ?lot { ex:LotGC4711 }
+  ?leg a cspo:TransportLeg ; cspo:transportsGoods ?g .
+  ?g cspo:includesLot? ?lot .
+  ?record cspo:recordsActivity|cspo:recordsStartOf|cspo:recordsEndOf ?leg .
+  OPTIONAL { ?record cspo:hasBizStep ?bizStep }
+  OPTIONAL { ?record cspo:eventTime ?time }
+}
+ORDER BY ?leg ?time

@@ -1,0 +1,14 @@
+# Netzfall 3, Gegenprobe zu 1 und 2: ein geplantes Netz mit Relation, eine Ausführung, die ihm folgt, und
+# ein Abschnitt auf der Relation. Erwartet: konsistent; die Relation schreibt den Abschnitt vor
+# (cspo:executesLane ⊑ iof:prescribedBy).
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix ex: <https://w3id.org/csp-o/example#> .
+# Deklarationen: ROBOT liest jede Eingabe für sich; ohne sie läse die OWL API die Property als Annotation.
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+cspo:hasLane a owl:ObjectProperty .
+cspo:conformsToNetwork a owl:ObjectProperty .
+cspo:executesLane a owl:ObjectProperty .
+ex:PlanNet a cspo:SupplyNetwork , owl:NamedIndividual ; cspo:hasLane ex:PlanLane .
+ex:PlanLane a cspo:Lane , owl:NamedIndividual .
+ex:PlanExec a cspo:SupplyChainExecution , owl:NamedIndividual ; cspo:conformsToNetwork ex:PlanNet .
+ex:PlanLeg a cspo:TransportLeg , owl:NamedIndividual ; cspo:executesLane ex:PlanLane .

@@ -1,0 +1,10 @@
+# Fall 1 zur IOF-Charge (Paper, Diskussion): Charge 4711 nimmt an keinem Herstellungsprozess teil.
+# Zusammen mit den Beispielen erwartet: inkonsistent, denn 4711 ist Material-Input der Röstung, und
+# ex:Roasting ⊑ cspo:ProcessingActivity ⊑ iof:ManufacturingProcess; cspo:hasMaterialInput ⊑
+# iof:hasInput ⊑ BFO has participant.
+@prefix ex: <https://w3id.org/csp-o/example#> .
+@prefix iof: <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+ex:LotGC4711 a [ a owl:Class ; owl:complementOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000056 ;
+                                                  owl:someValuesFrom iof:ManufacturingProcess ] ] .

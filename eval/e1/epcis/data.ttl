@@ -1,0 +1,118 @@
+###############################################################################
+#  E1 – Konfiguration EPCIS 2.0 / CBV 2.0
+#
+#  Die Beispielfakten aus csp-o-examples.ttl und csp-o-resilience-examples.ttl,
+#  soweit EPCIS-Ereignisse mit CBV-Codes sie ausdrücken können. Fakten-IDs
+#  (F1 …) und die Begründung für jedes nicht übersetzte Faktum stehen in
+#  eval/e1/README.md.
+#
+#  Kennungen wie im EPCIS-Anwendungsprofil (docs/epcis-profile.md): Chargen als
+#  LGTIN (GTIN + Charge, epcis:epcClass in Mengenlisten), Orte als GLN, beide als
+#  GS1 Digital Link. Die GS1-Basisnummer 0614141 ist die Beispielnummer aus den
+#  GS1-Standards; GTINs und GLNs sind fiktiv, die Chargennummern sind die
+#  cspo:lotNumber der Beispiele. Zuordnung Kennung → CSP-O-Name: eval/e1/ids.tsv.
+#  Ereignis-IRIs tragen den CSP-O-Namen (EPCIS 2.0 lässt jede URI als eventID zu).
+#
+#  Zeiten: epcis:eventTime und epcis:recordTime haben den Wertebereich
+#  xsd:dateTimeStamp; die Abfragen wandeln sie mit STRDT in xsd:dateTime, weil
+#  rdflib xsd:dateTimeStamp nicht vergleicht.
+###############################################################################
+
+@prefix e:     <https://w3id.org/csp-o/example/e1/epcis#> .
+@prefix epcis: <https://ref.gs1.org/epcis/> .
+@prefix cbv:   <https://ref.gs1.org/cbv/> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+
+# --- F12 Ernte: Charge 4711 entsteht am Erzeugungsstandort ---------------------
+# CBV: commissioning umfasst ausdrücklich „harvesting (of fruit/vegetable)“. Zeit =
+# Ende von Ernte und Aufbereitung (ab dann gibt es die Charge).
+e:Harvest a epcis:ObjectEvent ;
+    epcis:action "ADD" ; epcis:bizStep cbv:BizStep-commissioning ;
+    epcis:eventTime "2026-07-10T18:00:00-03:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "-03:00" ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000012> ;
+    epcis:bizLocation <https://id.gs1.org/414/0614141000012> ;               # FarmBV
+    epcis:quantityList [ a epcis:QuantityElement ;
+        epcis:epcClass <https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4711> ] .
+
+# --- F7–F11 Transformationen -----------------------------------------------------
+# Ein TransformationEvent meldet Ein- und Ausgaben; wie in EPCIS kann jede Eingabe zu
+# jeder Ausgabe beigetragen haben. eventTime = Ende der Transformation (ab dann gibt es
+# die Ausgabe). cspo:inputsComplete hat EPCIS nicht (Profil: nur eine Quelle außerhalb
+# von EPCIS erklärt die Eingänge für vollständig).
+e:Roast1 a epcis:TransformationEvent ;
+    epcis:bizStep cbv:BizStep-commissioning ;   # neue Charge 0815 (erste Verwendung der LGTIN)
+    epcis:eventTime "2026-09-14T22:00:00+02:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "+02:00" ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000050> ; epcis:bizLocation <https://id.gs1.org/414/0614141000050> ;
+    epcis:inputQuantityList  [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4711> ] ;
+    epcis:outputQuantityList [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100026/10/RRR-2026-0815> ] .
+e:Pack1 a epcis:TransformationEvent ;
+    epcis:bizStep cbv:BizStep-commissioning ;   # Packungen 0815-P; CBV hat keinen eigenen Schritt für Verpacken in Verbrauchereinheiten
+    epcis:eventTime "2026-09-15T20:00:00+02:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "+02:00" ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000050> ; epcis:bizLocation <https://id.gs1.org/414/0614141000050> ;
+    epcis:inputQuantityList  [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100026/10/RRR-2026-0815> ] ;
+    epcis:outputQuantityList [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100033/10/RRR-2026-0815-P> ] .
+e:SampleRoast4711 a epcis:TransformationEvent ;   # Röstmuster (Cupping) am 08.09., vor der Exposition
+    epcis:bizStep cbv:BizStep-sampling ;
+    epcis:eventTime "2026-09-08T10:30:00+02:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "+02:00" ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000043> ; epcis:bizLocation <https://id.gs1.org/414/0614141000043> ;
+    epcis:inputQuantityList  [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4711> ] ;
+    epcis:outputQuantityList [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100026/10/BR-MG-2026-4711-M> ] .
+e:Roast0 a epcis:TransformationEvent ;   # Vergleichscharge 4710 → 0814
+    epcis:bizStep cbv:BizStep-commissioning ;
+    epcis:eventTime "2026-09-11T23:00:00+02:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "+02:00" ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000050> ; epcis:bizLocation <https://id.gs1.org/414/0614141000050> ;
+    epcis:inputQuantityList  [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4710> ] ;
+    epcis:outputQuantityList [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100026/10/RRR-2026-0814> ] .
+e:SortPack1 a epcis:TransformationEvent ;   # Banane: sortiert und verpackt (CBV-Beispiel zu creating_class_instance)
+    epcis:bizStep cbv:BizStep-creating_class_instance ;
+    epcis:eventTime "2026-09-23T14:00:00+02:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "+02:00" ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000081> ; epcis:bizLocation <https://id.gs1.org/414/0614141000081> ;
+    epcis:inputQuantityList  [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100057/10/EC-2026-077> ] ;
+    epcis:outputQuantityList [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100064/10/EC-2026-077-A> ] .
+
+# --- F4, F5 Bahnabschnitte als Abfahrt und Ankunft am Lesepunkt ------------------
+# Aus Beginn und Ende der Aktivitäten (die Beispiele haben zu Leg3 und Leg3b keine
+# Ereignisdatensätze, daher ohne recordTime). Abschnitt, Relation und Verkehrsträger
+# hat EPCIS nicht: Bahn- und Straßenrelation verbinden dieselben beiden Anlagen.
+e:Leg3Departing a epcis:ObjectEvent ;
+    epcis:action "OBSERVE" ; epcis:bizStep cbv:BizStep-departing ;
+    epcis:eventTime "2026-09-11T20:00:00+02:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "+02:00" ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000043> ;                 # BondedWHHamburg
+    epcis:quantityList [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4711> ] .
+e:Leg3Arriving a epcis:ObjectEvent ;
+    epcis:action "OBSERVE" ; epcis:bizStep cbv:BizStep-arriving ;
+    epcis:eventTime "2026-09-12T16:00:00+02:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "+02:00" ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000050> ;                 # RoasteryDuisburg
+    epcis:quantityList [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4711> ] .
+e:Leg3bDeparting a epcis:ObjectEvent ;
+    epcis:action "OBSERVE" ; epcis:bizStep cbv:BizStep-departing ;
+    epcis:eventTime "2026-09-10T20:00:00+02:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "+02:00" ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000043> ;
+    epcis:quantityList [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4710> ] .
+e:Leg3bArriving a epcis:ObjectEvent ;
+    epcis:action "OBSERVE" ; epcis:bizStep cbv:BizStep-arriving ;
+    epcis:eventTime "2026-09-11T16:00:00+02:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "+02:00" ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000050> ;
+    epcis:quantityList [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4710> ] .
+
+# --- F19, F20 Ereignisdatensätze der Beispiele (CQ13) -----------------------------
+# Die Datensätze nennen ihren Abschnitt (cspo:recordsStartOf/-EndOf); EPCIS hat keinen
+# Abschnitt. Gemeldet wird das Objekt des Abschnitts: Leg1 befördert die Sendung mit
+# Charge 4711, LegB88_2 die Charge EC-2026-088.
+e:EvtLeg1Departing a epcis:ObjectEvent ;
+    epcis:action "OBSERVE" ; epcis:bizStep cbv:BizStep-departing ;
+    epcis:eventTime  "2026-08-03T10:05:00-03:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "-03:00" ;
+    epcis:recordTime "2026-08-03T10:07:00-03:00"^^xsd:dateTimeStamp ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000029> ;                 # TerminalSantos
+    epcis:quantityList [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4711> ] .
+e:EvtLeg1Arriving a epcis:ObjectEvent ;
+    epcis:action "OBSERVE" ; epcis:bizStep cbv:BizStep-arriving ;
+    epcis:eventTime  "2026-08-24T06:55:00+02:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "+02:00" ;
+    epcis:recordTime "2026-08-24T07:02:00+02:00"^^xsd:dateTimeStamp ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000036> ;                 # CTHamburg
+    epcis:quantityList [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4711> ] .
+e:EvtB88Departing a epcis:ObjectEvent ;
+    epcis:action "OBSERVE" ; epcis:bizStep cbv:BizStep-departing ;
+    epcis:eventTime "2026-09-19T05:10:00+02:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "+02:00" ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000074> ;                 # CTB
+    epcis:quantityList [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100057/10/EC-2026-088> ] .

@@ -1,0 +1,179 @@
+###############################################################################
+#  CSP-O – Gefährdungsmodul 1.0.0: Ereignisarten, Gefährdungslagen,
+#  Knotenzustände
+#
+#  Auf dem Resilienzmodul: Ereignisse aus EM-DAT (Katastrophen), UCDP (Konflikte) und
+#  CAMEO (politische Ereignisse) sind Störereignisse (cspo:DisruptiveEvent),
+#  Niedrigwasser ein Unwetter im Sinn des Resilienzmoduls.
+#  - Gefährdungslage: die Gefährdungen eines Ortes (meist eines Staates) in
+#    einem Zeitraum, mit ihren Ereignissen; beschreibende Informationsentität
+#    wie cspo:DisruptionImpact. Wie schwer sie ist, sagt die Risikobewertung des
+#    Ortes (Bewertungsmodul).
+#  - Knotenzustand: eine Aussage über den Zustand einer Anlage oder eines Ortes
+#    in einem Gültigkeitszeitraum (z. B. ein Pegel unter mittlerem Niedrigwasser),
+#    belegt durch eine Beobachtung; kein Ereignis.
+###############################################################################
+
+@prefix cspo:    <https://w3id.org/csp-o#> .
+@prefix iof:     <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://w3id.org/csp-o/hazard> a owl:Ontology ;
+    owl:versionIRI <https://w3id.org/csp-o/hazard/1.0.0> ;
+    owl:imports <https://w3id.org/csp-o/reference> , <https://w3id.org/csp-o/resilience> ;
+    dcterms:title "CSP-O – Gefährdungsmodul"@de , "CSP-O – hazard module"@en ;
+    dcterms:description "Ereignisarten (Katastrophe, Konflikt, politisches Ereignis, Niedrigwasser), Ereignis- und Gefährdungsarten, Gefährdungslagen und Knotenzustände; auf dem Resilienzmodul."@de ,
+        "Kinds of events (disaster, conflict, political event, low water), event and hazard types, hazard situations and node states; on top of the resilience module."@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    owl:versionInfo "1.0.0" .
+
+#################################################################
+#  Ereignisse
+#################################################################
+
+cspo:DisasterEvent a owl:Class ; rdfs:subClassOf cspo:DisruptiveEvent ;
+    rdfs:label "Katastrophe"@de , "disaster event"@en ;
+    skos:definition "A disaster such as a flood, storm or earthquake, as recorded in EM-DAT, with fatalities and damage where the source gives them."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:ConflictEvent a owl:Class ; rdfs:subClassOf cspo:DisruptiveEvent ;
+    rdfs:label "Konfliktereignis"@de , "conflict event"@en ;
+    skos:definition "An event of organised violence, e.g. a battle or an attack as recorded in UCDP GED, with its fatalities."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:PoliticalEvent a owl:Class ; rdfs:subClassOf cspo:DisruptiveEvent ;
+    rdfs:label "politisches Ereignis"@de , "political event"@en ;
+    skos:definition "A political interaction between actors that can impair supply, e.g. a protest, a threat or a sanction, coded with CAMEO event codes."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:LowWaterEvent a owl:Class ; rdfs:subClassOf cspo:SevereWeatherEvent ;
+    rdfs:label "Niedrigwasser"@de , "low water event"@en ;
+    skos:definition "A period in which the water level of a waterway is so low that vessels cannot load fully or cannot pass."@en ;
+    skos:scopeNote "Unterklasse von cspo:SevereWeatherEvent: Das Resilienzmodul nennt Niedrigwasser unter den hydrologischen Unwettern."@de ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:fatalities a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:DisruptiveEvent ; rdfs:range xsd:integer ;
+    rdfs:label "Todesopfer"@de , "fatalities"@en ;
+    skos:definition "Number of people killed in an event, as the source reports it (EM-DAT total deaths, UCDP best estimate)."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:damageUSD a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:DisruptiveEvent ; rdfs:range xsd:decimal ;
+    rdfs:label "Schaden (USD)"@de , "damage (USD)"@en ;
+    skos:definition "Economic damage of an event in US dollars, as the source reports it (e.g. EM-DAT total damage)."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+#################################################################
+#  Ereignis- und Gefährdungsarten (Wertelisten)
+#################################################################
+
+cspo:EventType a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Ereignisart"@de , "event type"@en ;
+    skos:definition "A code of an event classification, e.g. an EM-DAT disaster type or a CAMEO event code (cspo:code, cspo:inScheme)."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:hasEventType a owl:ObjectProperty ; rdfs:range cspo:EventType ;
+    rdfs:label "hat Ereignisart"@de , "has event type"@en ;
+    skos:definition "Classifies an event or a hazard situation by a code of an event classification."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:HazardType a owl:Class ; rdfs:subClassOf cspo:EventType ;
+    rdfs:label "Gefährdungsart"@de , "hazard type"@en ;
+    skos:definition "Kind of risk source (ISO 31073) that classifies events."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:HazardTypes a owl:NamedIndividual , cspo:ClassificationScheme ;
+    rdfs:label "CSP-O-Gefährdungsarten"@de , "CSP-O hazard types"@en ; cspo:code "csp-o-hazard" .
+cspo:ArmedConflict a owl:NamedIndividual , cspo:HazardType ; rdfs:label "Bewaffneter Konflikt"@de , "armed conflict"@en ;
+    cspo:code "conflict" ; cspo:inScheme cspo:HazardTypes .
+cspo:NaturalDisaster a owl:NamedIndividual , cspo:HazardType ; rdfs:label "Naturkatastrophe"@de , "natural disaster"@en ;
+    cspo:code "disaster" ; cspo:inScheme cspo:HazardTypes .
+cspo:LowWater a owl:NamedIndividual , cspo:HazardType ; rdfs:label "Niedrigwasser"@de , "low water"@en ;
+    cspo:code "low-water" ; cspo:inScheme cspo:HazardTypes ;
+    skos:definition "Water levels too low for inland vessels to load fully or to pass, e.g. on the Rhine in late summer."@en .
+cspo:LabourDispute a owl:NamedIndividual , cspo:HazardType ; rdfs:label "Arbeitskampf"@de , "labour dispute"@en ;
+    cspo:code "strike" ; cspo:inScheme cspo:HazardTypes .
+cspo:CyberAttack a owl:NamedIndividual , cspo:HazardType ; rdfs:label "Cyberangriff"@de , "cyber attack"@en ;
+    cspo:code "cyber" ; cspo:inScheme cspo:HazardTypes .
+cspo:InfrastructureFailure a owl:NamedIndividual , cspo:HazardType ; rdfs:label "Infrastrukturausfall"@de , "infrastructure failure"@en ;
+    cspo:code "infrastructure" ; cspo:inScheme cspo:HazardTypes ;
+    skos:definition "Failure, closure or restriction of a facility, e.g. a lock closure announced by a navigational notice."@en .
+[ a owl:AllDifferent ; owl:distinctMembers ( cspo:ArmedConflict cspo:NaturalDisaster cspo:LowWater cspo:LabourDispute
+                                             cspo:CyberAttack cspo:InfrastructureFailure ) ] .
+
+#################################################################
+#  Gefährdungslage
+#################################################################
+
+cspo:HazardSituation a owl:Class ; rdfs:subClassOf iof:DescriptiveInformationContentEntity ;
+    rdfs:label "Gefährdungslage"@de , "hazard situation"@en ;
+    skos:definition "A statement of the hazards (risk sources, ISO 31073) of a place in a period, with the events that make them up. Items are exposed to it; how severe it is says the risk assessment of the place."@en ;
+    skos:scopeNote "Zeitraum über cspo:validFrom/cspo:validUntil. Eine beschreibende Angabe wie cspo:DisruptionImpact, kein Prozess: Die Ereignisse sind Prozesse, die Lage ist eine Aussage über sie und den Ort."@de ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:hazardIn a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf iof:isAbout ;
+    rdfs:domain cspo:HazardSituation ; rdfs:range cspo:Location ;
+    rdfs:label "Gefährdung in"@de , "hazard in"@en ;
+    skos:definition "The place, usually a country, whose hazards the hazard situation states."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:includesEvent a owl:ObjectProperty ; rdfs:subPropertyOf iof:describes ;
+    rdfs:domain cspo:HazardSituation ; rdfs:range cspo:DisruptiveEvent ;
+    rdfs:label "umfasst Ereignis"@de , "includes event"@en ;
+    skos:definition "An event that is part of the hazard situation, e.g. a flood in the country in the case year."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+#################################################################
+#  Knotenzustand
+#################################################################
+
+cspo:NodeStateRecord a owl:Class ; rdfs:subClassOf iof:DescriptiveInformationContentEntity ;
+    rdfs:label "Knotenzustand"@de , "node state record"@en ;
+    skos:definition "A statement that a facility or place is in a status (e.g. closed, below mean low water) during a validity interval, usually evidenced by an observation."@en ;
+    skos:scopeNote "Kein Ereignis, sondern wie cspo:DisruptionImpact eine Aussage. Gültig über cspo:validFrom/cspo:validUntil; ein zu einem Zeitpunkt beobachteter Zustand hat kein Ende."@de ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:stateOf a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf iof:isAbout ;
+    rdfs:domain cspo:NodeStateRecord ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( iof:Facility cspo:Location ) ] ;
+    rdfs:label "Zustand von"@de , "state of"@en ;
+    skos:definition "The facility or place whose state the record states, e.g. a gauging station or a lock."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:hasNodeStatus a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:NodeStateRecord ; rdfs:range cspo:NodeStatus ;
+    rdfs:label "hat Status"@de , "has node status"@en ;
+    skos:definition "The status the record states."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:evidencedBy a owl:ObjectProperty ;
+    rdfs:domain cspo:NodeStateRecord ; rdfs:range cspo:Observation ;
+    rdfs:label "belegt durch"@de , "evidenced by"@en ;
+    skos:definition "An observation on which the state record rests, e.g. the water level measured at a gauge."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:NodeStatus a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Knotenstatus"@de , "node status"@en ;
+    skos:definition "The status of a facility or place in a state record: operating, restricted or closed, or a water level class of a gauge."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:NodeStatuses a owl:NamedIndividual , cspo:ClassificationScheme ;
+    rdfs:label "CSP-O-Knotenstatus"@de , "CSP-O node statuses"@en ; cspo:code "csp-o-node-status" .
+cspo:Operating a owl:NamedIndividual , cspo:NodeStatus ; rdfs:label "in Betrieb"@de , "operating"@en ;
+    cspo:code "operating" ; cspo:inScheme cspo:NodeStatuses .
+cspo:RestrictedOperation a owl:NamedIndividual , cspo:NodeStatus ; rdfs:label "eingeschränkter Betrieb"@de , "restricted operation"@en ;
+    cspo:code "restricted" ; cspo:inScheme cspo:NodeStatuses .
+cspo:Closed a owl:NamedIndividual , cspo:NodeStatus ; rdfs:label "gesperrt"@de , "closed"@en ;
+    cspo:code "closed" ; cspo:inScheme cspo:NodeStatuses .
+cspo:BelowMeanLowWater a owl:NamedIndividual , cspo:NodeStatus ; rdfs:label "unter mittlerem Niedrigwasser"@de , "below mean low water"@en ;
+    cspo:code "low" ; cspo:inScheme cspo:NodeStatuses ;
+    skos:definition "Water level below the mean low water of the gauge (PEGELONLINE class “low”)."@en .
+cspo:NormalWater a owl:NamedIndividual , cspo:NodeStatus ; rdfs:label "normaler Wasserstand"@de , "normal water"@en ;
+    cspo:code "normal" ; cspo:inScheme cspo:NodeStatuses .
+cspo:AboveMeanHighWater a owl:NamedIndividual , cspo:NodeStatus ; rdfs:label "über mittlerem Hochwasser"@de , "above mean high water"@en ;
+    cspo:code "high" ; cspo:inScheme cspo:NodeStatuses .
+cspo:StatusUnknown a owl:NamedIndividual , cspo:NodeStatus ; rdfs:label "Status unbekannt"@de , "status unknown"@en ;
+    cspo:code "unknown" ; cspo:inScheme cspo:NodeStatuses .
+[ a owl:AllDifferent ; owl:distinctMembers ( cspo:Operating cspo:RestrictedOperation cspo:Closed cspo:BelowMeanLowWater
+                                             cspo:NormalWater cspo:AboveMeanHighWater cspo:StatusUnknown ) ] .
+
+#################################################################
+#  Disjunktheit (innerhalb der Informationsentitäten)
+#################################################################
+
+[ a owl:AllDisjointClasses ;
+  owl:members ( cspo:EventType cspo:HazardSituation cspo:NodeStateRecord cspo:NodeStatus cspo:DisruptionImpact
+                cspo:CriticalityRating cspo:Node cspo:Flow cspo:Commodity cspo:QuantityValue ) ] .

@@ -1,0 +1,394 @@
+###############################################################################
+#  CSP-O – Bewertungsmodul 1.0.0: Abhängigkeiten und Kritikalität
+#
+#  Wer hängt wovon ab, welcher Art, wie stark, für welche Region und welchen
+#  Zeitraum, nach welcher Methode. Eine Abhängigkeit ist eine beschreibende
+#  Informationsentität über die abhängige Seite und die Bezugsseite (Muster
+#  von DisruptionImpact); die Methode nennt cspo:accordingTo.
+#  Die Abkürzungen (cspo:dependsOn, requiresInput, demands, importsFrom)
+#  leitet eine Regel aus den Abhängigkeiten ab.
+#
+#  Teil 2: Kritikalitätsbewertungen, Kritikalitätslisten, Mindestverfügbarkeit.
+#  Teil 3 (unten): Exposition gegenüber Gefährdungslagen und Ereignissen,
+#  Expositionsregeln, Risikobewertung.
+###############################################################################
+
+@prefix cspo:    <https://w3id.org/csp-o#> .
+@prefix iof:     <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://w3id.org/csp-o/assessment> a owl:Ontology ;
+    owl:versionIRI <https://w3id.org/csp-o/assessment/1.0.0> ;
+    owl:imports <https://w3id.org/csp-o/statistics> , <https://w3id.org/csp-o/hazard> ;
+    dcterms:title "CSP-O – Bewertungsmodul"@de , "CSP-O – assessment module"@en ;
+    dcterms:description "Abhängigkeiten zwischen Waren, Regionen, Bedarfsorten, Herkunftsländern, Knoten und Verkehrsträgern; Kritikalitätsbewertungen, Kritikalitätslisten und Mindestverfügbarkeiten; Exposition und Risikobewertung."@de ,
+        "Dependencies between commodities, regions, demand sites, origin countries, nodes and transport modes; criticality assessments, criticality lists and minimum availability requirements; exposure and risk assessment."@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    owl:versionInfo "1.0.0" .
+
+#################################################################
+#  Abhängigkeiten
+#################################################################
+
+cspo:Dependency a owl:Class ; rdfs:subClassOf iof:DescriptiveInformationContentEntity ;
+    rdfs:label "Abhängigkeit"@de , "dependency"@en ;
+    skos:definition "A statement that a dependent (a region, a demand site or a commodity) needs a dependee (a commodity, an origin country, a node or a transport mode) to be supplied, of a kind and with a strength, for a region and period, according to a method."@en ;
+    skos:scopeNote "Verwandt mit iof:SupplyRelationship (dort eine relationale Qualität zwischen Lieferant und Kunde); hier eine Aussage, die auch aus Statistik oder einer Input-Output-Tabelle stammen kann."@de ;
+    cspo:level cspo:FlowLevel .
+
+cspo:dependent a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf iof:isAbout ;
+    rdfs:domain cspo:Dependency ;
+    rdfs:label "hat abhängige Seite"@de , "has dependent"@en ;
+    skos:definition "Relates a dependency to the side that relies on the dependee: a region, a demand site or a commodity."@en ;
+    cspo:level cspo:FlowLevel .
+cspo:dependee a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf iof:isAbout ;
+    rdfs:domain cspo:Dependency ;
+    rdfs:label "hat Bezugsseite"@de , "has dependee"@en ;
+    skos:definition "Relates a dependency to what the dependent relies on: a commodity, an origin country, a node or a transport mode."@en ;
+    cspo:level cspo:FlowLevel .
+
+cspo:forRegion a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf iof:isAbout ;
+    rdfs:range cspo:Location ;
+    rdfs:label "für Region"@de , "for region"@en ;
+    skos:definition "Relates a dependency or an assessment to the region it holds for, e.g. Germany for a national input-output table."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:DependencyType a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Abhängigkeitsart"@de , "dependency type"@en ;
+    skos:definition "The kind of a dependency; it decides which shortcut property a rule derives."@en ;
+    cspo:level cspo:FlowLevel .
+cspo:InputDependency a owl:NamedIndividual , cspo:DependencyType ; rdfs:label "Vorleistungsabhängigkeit"@de , "input dependency"@en ;
+    skos:definition "A commodity needs another as input for its production (input-output)."@en .
+cspo:DemandDependency a owl:NamedIndividual , cspo:DependencyType ; rdfs:label "Bedarfsabhängigkeit"@de , "demand dependency"@en ;
+    skos:definition "A demand site or region needs a commodity to operate."@en .
+cspo:ImportOriginDependency a owl:NamedIndividual , cspo:DependencyType ; rdfs:label "Herkunftsabhängigkeit"@de , "import origin dependency"@en ;
+    skos:definition "A commodity is supplied from an origin country."@en .
+cspo:TransportDependency a owl:NamedIndividual , cspo:DependencyType ; rdfs:label "Transportabhängigkeit"@de , "transport dependency"@en ;
+    skos:definition "Supply relies on a transport mode, route or node."@en .
+cspo:InfrastructureDependency a owl:NamedIndividual , cspo:DependencyType ; rdfs:label "Infrastrukturabhängigkeit"@de , "infrastructure dependency"@en ;
+    skos:definition "Supply relies on a facility such as a lock, a terminal or a bridge."@en .
+cspo:OperatorDependency a owl:NamedIndividual , cspo:DependencyType ; rdfs:label "Betreiberabhängigkeit"@de , "operator dependency"@en ;
+    skos:definition "Supply relies on the agent that operates a facility or a transport service."@en .
+[ a owl:AllDifferent ; owl:distinctMembers ( cspo:InputDependency cspo:DemandDependency cspo:ImportOriginDependency
+                                             cspo:TransportDependency cspo:InfrastructureDependency cspo:OperatorDependency ) ] .
+
+cspo:hasDependencyType a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:Dependency ; rdfs:range cspo:DependencyType ;
+    rdfs:label "hat Abhängigkeitsart"@de , "has dependency type"@en ;
+    skos:definition "Relates a dependency to its kind, e.g. a demand, input or import-origin dependency."@en ;
+    cspo:level cspo:FlowLevel .
+
+cspo:DependencyMethod a owl:Class ; rdfs:subClassOf iof:PlanSpecification ;
+    rdfs:label "Abhängigkeits-Methode"@de , "dependency method"@en ;
+    skos:definition "How a dependency was derived: from an input-output table, from import statistics or by a rule such as 'every hospital demands the critical product list'."@en ;
+    cspo:level cspo:FlowLevel .
+
+cspo:share a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:range xsd:decimal ;
+    rdfs:label "Anteil"@de , "share"@en ;
+    skos:definition "A share between 0 and 1, e.g. of the dependee in the supply of the dependent (the import share of an origin country)."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:inputCoefficient a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:Dependency ; rdfs:range xsd:decimal ;
+    rdfs:label "Inputkoeffizient"@de , "input coefficient"@en ;
+    skos:definition "Direct input-output (Leontief) coefficient: input of the dependee needed per unit of output of the dependent."@en ;
+    cspo:level cspo:FlowLevel .
+cspo:isHeuristic a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:range xsd:boolean ;
+    rdfs:label "ist Heuristik"@de , "is heuristic"@en ;
+    skos:definition "The method or table is an own heuristic, not an official correspondence or statistic."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+[ a owl:AllDisjointClasses ; owl:members ( cspo:Dependency cspo:DependencyType cspo:DependencyMethod cspo:Network cspo:Flow cspo:Node ) ] .
+
+#################################################################
+#  Abkürzungen (abgeleitet aus den Abhängigkeiten)
+#################################################################
+
+cspo:dependsOn a owl:ObjectProperty ;
+    rdfs:label "hängt ab von"@de , "depends on"@en ;
+    skos:definition "Shortcut from the dependent to the dependee of some dependency."@en ;
+    cspo:level cspo:FlowLevel .
+cspo:requiresInput a owl:ObjectProperty ; rdfs:subPropertyOf cspo:dependsOn ;
+    rdfs:domain cspo:Commodity ; rdfs:range cspo:Commodity ;
+    rdfs:label "benötigt Vorleistung"@de , "requires input"@en ;
+    skos:definition "Shortcut of an input dependency: the commodity needs the other as a direct input to its production; the coefficient stays on the dependency."@en ;
+    cspo:level cspo:FlowLevel .
+cspo:demands a owl:ObjectProperty ; rdfs:subPropertyOf cspo:dependsOn ;
+    rdfs:range cspo:Commodity ;
+    rdfs:label "fragt nach"@de , "demands"@en ;
+    skos:definition "Shortcut of a demand dependency: the demand site or region needs the commodity, e.g. a hospital needs insulin."@en ;
+    cspo:level cspo:FlowLevel .
+cspo:importsFrom a owl:ObjectProperty ; rdfs:subPropertyOf cspo:dependsOn ;
+    rdfs:domain cspo:Commodity ; rdfs:range cspo:Location ;
+    rdfs:label "importiert aus"@de , "imported from"@en ;
+    skos:definition "Shortcut of an import origin dependency: the commodity is imported from the country; the share stays on the dependency."@en ;
+    cspo:level cspo:FlowLevel .
+
+cspo:DependencyShortcutRule a owl:NamedIndividual , cspo:DerivationRule ;
+    rdfs:label "Kurzformen der Abhängigkeiten"@de , "dependency shortcuts"@en ;
+    cspo:ruleFile "rules/dependency-shortcuts.rq" ;
+    skos:definition "Derives cspo:dependsOn and its subproperties from the dependencies, and skos:closeMatch from the code correspondences."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+#################################################################
+#  Teil 2: Kritikalität
+#
+#  Kritikalität ist eine kontextabhängige Bewertung, keine Eigenschaft einer
+#  Ware: eine Bewertung einer Ware für eine Region und einen Zeitraum, gemäß
+#  einer Methode, mit getrennten Indikatorwerten und bewusst ohne Gesamtwert.
+#  Vorläufig: das Verhältnis von cspo:CriticalityAssessment und
+#  cspo:CriticalityClass zu cspo:CriticalityRating und dessen drei Stufen
+#  (Resilienzmodul) ist offen; es lässt sich später additiv festlegen.
+#################################################################
+
+cspo:Assessment a owl:Class ; rdfs:subClassOf iof:DescriptiveInformationContentEntity ;
+    rdfs:label "Bewertung"@de , "assessment"@en ;
+    skos:definition "An evaluation of an item in a context (region, period) according to an assessment method, reported as indicator values. Its provenance (prov:wasGeneratedBy a replayable derivation or an attested human assertion) says whether it can be recomputed."@en ;
+    cspo:level cspo:FlowLevel .
+
+cspo:CriticalityAssessment a owl:Class ; rdfs:subClassOf cspo:Assessment ;
+    rdfs:label "Kritikalitätsbewertung"@de , "criticality assessment"@en ;
+    skos:definition "An assessment of how critical a commodity is in a region and period, reported as separate indicator values, e.g. demand intensity, substitutability, import dependency and cascade relevance, without a composite score."@en ;
+    skos:scopeNote "Vorläufig nur unter cspo:Assessment. Ob sie eine Unterklasse von cspo:CriticalityRating wird oder deren Grundlage, entscheidet sich mit dem Resilienzmodul."@de ;
+    cspo:level cspo:FlowLevel .
+
+cspo:AssessmentMethod a owl:Class ; rdfs:subClassOf iof:PlanSpecification ;
+    rdfs:label "Bewertungsmethode"@de , "assessment method"@en ;
+    skos:definition "How an assessment is computed, e.g. a four-dimensional criticality scoring. A weighting of the dimensions is a method of its own."@en ;
+    cspo:level cspo:FlowLevel .
+
+cspo:assesses a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf iof:isAbout ;
+    rdfs:domain cspo:Assessment ;
+    rdfs:label "bewertet"@de , "assesses"@en ;
+    skos:definition "Relates an assessment to the item it evaluates: a commodity, a food group, a country or a dependency."@en ;
+    cspo:level cspo:FlowLevel .
+
+# --- Indikatoren und ihre Werte ---
+
+cspo:Indicator a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Indikator"@de , "indicator"@en ;
+    skos:definition "A quantity an assessment or a requirement reports, e.g. demand intensity or source concentration."@en ;
+    cspo:level cspo:FlowLevel .
+cspo:CriticalityDimension a owl:Class ; rdfs:subClassOf cspo:Indicator ;
+    rdfs:label "Kritikalitätsdimension"@de , "criticality dimension"@en ;
+    skos:definition "One of the four criticality dimensions: demand intensity, substitutability, import dependency and cascade relevance."@en ;
+    cspo:level cspo:FlowLevel .
+cspo:DemandIntensity a owl:NamedIndividual , cspo:CriticalityDimension ; rdfs:label "Bedarfsintensität"@de , "demand intensity"@en ;
+    skos:definition "Percentile rank (0–1) of the yearly demand within its classification."@en .
+cspo:Substitutability a owl:NamedIndividual , cspo:CriticalityDimension ; rdfs:label "Substituierbarkeit"@de , "substitutability"@en ;
+    skos:definition "0–1; 1 = fully substitutable. High values lower criticality."@en .
+cspo:ImportDependencyDimension a owl:NamedIndividual , cspo:CriticalityDimension ; rdfs:label "Importabhängigkeit"@de , "import dependency"@en ;
+    skos:definition "0–1; 1 minus self-sufficiency."@en .
+cspo:CascadeRelevance a owl:NamedIndividual , cspo:CriticalityDimension ; rdfs:label "Kaskadenrelevanz"@de , "cascade relevance"@en ;
+    skos:definition "Largest total Leontief multiplier of the branches that use the good as input (at least 1)."@en .
+cspo:DemandVolume a owl:NamedIndividual , cspo:Indicator ; rdfs:label "Bedarfsmenge"@de , "demand volume"@en ;
+    skos:definition "Yearly demand for the assessed item in the unit of its classification (tonnes for food, defined daily doses for substances)."@en .
+cspo:RegionalDemandShare a owl:NamedIndividual , cspo:Indicator ; rdfs:label "Regionaler Bedarfsanteil"@de , "regional demand share"@en ;
+    skos:definition "Share (0–1) of the national demand that falls in the region."@en .
+cspo:NonDeferrableShare a owl:NamedIndividual , cspo:Indicator ; rdfs:label "Anteil nicht aufschiebbar"@de , "non-deferrable share"@en ;
+    skos:definition "Share (0–1) of the demand for the item that cannot be postponed."@en .
+cspo:SourceConcentration a owl:NamedIndividual , cspo:Indicator ; rdfs:label "Herkunftskonzentration (HHI)"@de , "source concentration (HHI)"@en ;
+    skos:definition "Herfindahl-Hirschman index of the import shares of the origin countries (0–1)."@en .
+cspo:DependentBranchCount a owl:NamedIndividual , cspo:Indicator ; rdfs:label "Anzahl abhängiger Branchen"@de , "number of dependent branches"@en ;
+    skos:definition "Number of branches that use the good as a direct input in the input-output table."@en .
+cspo:SumDirectCoefficients a owl:NamedIndividual , cspo:Indicator ; rdfs:label "Summe direkter Inputkoeffizienten"@de , "sum of direct input coefficients"@en ;
+    skos:definition "Sum of the direct input coefficients of the good over the branches that use it."@en .
+cspo:MinimumStockCoverage a owl:NamedIndividual , cspo:Indicator ; rdfs:label "Mindestbevorratung"@de , "minimum stock coverage"@en ;
+    skos:definition "Required stock, e.g. in months of consumption."@en .
+[ a owl:AllDifferent ; owl:distinctMembers ( cspo:DemandIntensity cspo:Substitutability cspo:ImportDependencyDimension cspo:CascadeRelevance
+                                             cspo:DemandVolume cspo:RegionalDemandShare cspo:NonDeferrableShare cspo:SourceConcentration
+                                             cspo:DependentBranchCount cspo:SumDirectCoefficients cspo:MinimumStockCoverage ) ] .
+
+cspo:IndicatorValue a owl:Class ; rdfs:subClassOf cspo:QuantityValue ;
+    rdfs:label "Indikatorwert"@de , "indicator value"@en ;
+    skos:definition "The value of one indicator in one assessment or requirement: a quantity value with its unit (cspo:One for dimensionless values)."@en ;
+    cspo:level cspo:FlowLevel .
+cspo:ofIndicator a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:IndicatorValue ; rdfs:range cspo:Indicator ;
+    rdfs:label "zu Indikator"@de , "of indicator"@en ;
+    skos:definition "Relates an indicator value to the indicator it is a value of."@en ; cspo:level cspo:FlowLevel .
+cspo:hasIndicatorValue a owl:ObjectProperty ; rdfs:range cspo:IndicatorValue ;
+    rdfs:label "hat Indikatorwert"@de , "has indicator value"@en ;
+    skos:definition "Relates an assessment or a requirement to an indicator value it reports or sets."@en ;
+    cspo:level cspo:FlowLevel .
+
+cspo:MonthUnit a owl:NamedIndividual , cspo:UnitOfMeasure ;
+    rdfs:label "Monat (als Maßeinheit)"@de , "month (as unit)"@en ; cspo:uneceRec20Code "MON" ;
+    skos:scopeNote "Nicht cspo:Month: das ist eine Bezugsperiode, und Bezugsperiode und Maßeinheit sind im Kern disjunkt."@de .
+[ a owl:AllDifferent ; owl:distinctMembers ( cspo:Tonne cspo:Kilogram cspo:Piece cspo:TEU cspo:Centimetre cspo:CubicMetrePerSecond
+                                             cspo:One cspo:DefinedDailyDose cspo:TonneKilometre cspo:MonthUnit ) ] .
+
+# --- Normative Kritikalitätslisten ---
+
+cspo:CriticalProductList a owl:Class ; rdfs:subClassOf cspo:Regime ;
+    rdfs:label "Kritikalitätsliste"@de , "critical product list"@en ;
+    skos:definition "A normative list of critical products, e.g. the Union list of critical medicines or a national list of supply-relevant medicines."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:CriticalityListing a owl:Class ; rdfs:subClassOf iof:DescriptiveInformationContentEntity ;
+    rdfs:label "Listeneintrag"@de , "criticality listing"@en ;
+    skos:definition "A statement that a commodity is on a critical product list with a class (cspo:accordingTo the list)."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:lists a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf iof:isAbout ;
+    rdfs:domain cspo:CriticalityListing ; rdfs:range cspo:Commodity ;
+    rdfs:label "listet"@de , "lists"@en ;
+    skos:definition "Relates a criticality listing to the commodity it puts on the list."@en ; cspo:level cspo:CrossCuttingLevel .
+
+cspo:CriticalityClass a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Kritikalitätsklasse"@de , "criticality class"@en ;
+    skos:definition "A class of a critical product list, from critical to low, ordered by cspo:classRank."@en ;
+    skos:scopeNote "Vorläufig eigene Werteliste mit vier Klassen; das Verhältnis zu den drei Stufen von cspo:CriticalityRating ist offen."@de ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:CriticalClass a owl:NamedIndividual , cspo:CriticalityClass ; rdfs:label "kritisch"@de , "critical"@en ; cspo:classRank 1 .
+cspo:HighClass a owl:NamedIndividual , cspo:CriticalityClass ; rdfs:label "hoch"@de , "high"@en ; cspo:classRank 2 .
+cspo:MediumClass a owl:NamedIndividual , cspo:CriticalityClass ; rdfs:label "mittel"@de , "medium"@en ; cspo:classRank 3 .
+cspo:LowClass a owl:NamedIndividual , cspo:CriticalityClass ; rdfs:label "niedrig"@de , "low"@en ; cspo:classRank 4 .
+[ a owl:AllDifferent ; owl:distinctMembers ( cspo:CriticalClass cspo:HighClass cspo:MediumClass cspo:LowClass ) ] .
+
+cspo:hasCriticalityClass a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:CriticalityListing ; rdfs:range cspo:CriticalityClass ;
+    rdfs:label "hat Kritikalitätsklasse"@de , "has criticality class"@en ;
+    skos:definition "Relates a criticality listing to the class the listed commodity has on the list."@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:classRank a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:CriticalityClass ; rdfs:range xsd:integer ;
+    rdfs:label "Rang der Klasse"@de , "class rank"@en ;
+    skos:definition "Order of the classes, 1 = most critical."@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:nonDeferrable a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:range xsd:boolean ;
+    rdfs:label "nicht aufschiebbar"@de , "non-deferrable"@en ;
+    skos:definition "The demand cannot be postponed (e.g. insulin): stated on a demand dependency for the demand of one site, or on a criticality listing where the list says so for the commodity."@en ; cspo:level cspo:CrossCuttingLevel .
+
+# --- Mindestverfügbarkeit ---
+
+cspo:AvailabilityRequirement a owl:Class ; rdfs:subClassOf iof:RequirementSpecification ;
+    rdfs:label "Mindestverfügbarkeit"@de , "availability requirement"@en ;
+    skos:definition "A requirement that a commodity be available at least at a level (e.g. three months of stock) under a regime; the level is an indicator value of cspo:MinimumStockCoverage."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:requirementFor a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf iof:isAbout ;
+    rdfs:domain cspo:AvailabilityRequirement ; rdfs:range cspo:Commodity ;
+    rdfs:label "Anforderung für"@de , "requirement for"@en ;
+    skos:definition "Relates an availability requirement to the commodity whose availability it requires."@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:isModelAssumption a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:range xsd:boolean ;
+    rdfs:label "ist Modellannahme"@de , "is model assumption"@en ;
+    skos:definition "The value is an assumption of the data platform, not a norm (e.g. a consumption percentile where no legal threshold exists)."@en ;
+    skos:scopeNote "Vorläufig; geht später in die Grundlage der Aussage (Änderungsantrag K3)."@de ;
+    cspo:level cspo:CrossCuttingLevel .
+
+[ a owl:AllDisjointClasses ;
+  owl:members ( cspo:Assessment cspo:AssessmentMethod cspo:Indicator cspo:CriticalityListing cspo:CriticalityClass
+                cspo:Dependency cspo:DependencyType cspo:DependencyMethod ) ] .
+
+#################################################################
+#  Teil 3: Exposition und Risiko
+#
+#  Eine Exposition sagt, dass ein Gegenstand (Warenkategorie, Strom, Knoten,
+#  Bedarfsort) einer Gefährdung ausgesetzt ist: einer Gefährdungslage, einem
+#  Ereignis, oft über eine Abhängigkeit oder
+#  einen Strom, mit einem Anteil und einer Stärke. Sie ist eine beschreibende
+#  Angabe wie cspo:DisruptionImpact und gilt auf der aggregierten Ebene.
+#  cspo:exposedTo des Resilienzmoduls (Regel R2) ist die Betroffenheit von
+#  Tätigkeiten und Gütern auf der Ausführungsebene; beide bleiben getrennt.
+#################################################################
+
+cspo:Exposure a owl:Class ; rdfs:subClassOf iof:DescriptiveInformationContentEntity ;
+    rdfs:label "Exposition"@de , "exposure"@en ;
+    skos:definition "A statement that an item (commodity, flow, node, demand site) is exposed to a hazard (a hazard situation or an event), possibly via a dependency or flow, with a share and a level; derived by an exposure rule."@en ;
+    skos:scopeNote "Nicht cspo:exposedTo (Regel R2): Das gilt für Tätigkeiten und Güter gegenüber einem Ereignis, diese Angabe für Warenkategorien, Ströme und Bedarfsorte gegenüber einer Gefährdung."@de ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:exposedItem a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf iof:isAbout ;
+    rdfs:domain cspo:Exposure ;
+    rdfs:label "exponiert"@de , "exposed item"@en ;
+    skos:definition "The item that is exposed: a commodity, a flow, a node or a demand site."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:exposureSource a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf iof:isAbout ;
+    rdfs:domain cspo:Exposure ;
+    rdfs:label "ausgesetzt gegenüber"@de , "exposure source"@en ;
+    skos:definition "What the item is exposed to: a hazard situation or an event."@en ;
+    skos:scopeNote "Nicht cspo:exposedTo: Das verbindet im Resilienzmodul Tätigkeiten und Güter mit Ereignissen. Ohne Wertebereich, damit spätere Module weitere Arten von Gefährdung anschließen können; die Art prüft shp:ExposureShape."@de ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:exposureVia a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:Exposure ; rdfs:range [ a owl:Class ; owl:unionOf ( cspo:Dependency cspo:Flow ) ] ;
+    rdfs:label "über"@de , "exposure via"@en ;
+    skos:definition "The dependency or flow through which the item is exposed."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:exposureLevel a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:Exposure ; rdfs:range xsd:decimal ;
+    rdfs:label "Expositionsstärke"@de , "exposure level"@en ;
+    skos:definition "Share of the item that comes from the hazard's place times the event risk score of the place (0–1); a flow comes from its origin with share 1."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:propagationStep a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:range xsd:integer ;
+    rdfs:label "Ausbreitungsschritt"@de , "propagation step"@en ;
+    skos:definition "1 = directly at the disrupted node or mode; 2 = one step onward. On an exposure: the earliest step of the losses behind it."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:isUpperBound a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:range xsd:boolean ;
+    rdfs:label "ist Obergrenze"@de , "is upper bound"@en ;
+    skos:definition "The value (a loss) or the finding (an exposure) may be smaller or not hold: it comes from a bound or from goods coarser than the link it rests on."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:ExposureRule a owl:Class ; rdfs:subClassOf cspo:DerivationRule ;
+    rdfs:label "Expositionsregel"@de , "exposure rule"@en ;
+    skos:definition "A derivation rule that derives exposures of commodities, flows or demand sites; where it compares a level, it has a default threshold."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:exposureThreshold a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:ExposureRule ; rdfs:range xsd:decimal ;
+    rdfs:label "Expositionsschwelle"@de , "exposure threshold"@en ;
+    skos:definition "Least exposure level the rule counts as an exposure, set in a data graph for a sensitivity run. Without it the rule uses its default (cspo:defaultExposureThreshold)."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:defaultExposureThreshold a owl:AnnotationProperty ;
+    rdfs:label "Vorgabe der Expositionsschwelle"@de , "default exposure threshold"@en ;
+    skos:definition "The threshold the rule file uses when the data graph sets no cspo:exposureThreshold. An annotation, so that a data graph may set its own threshold without contradicting the functional cspo:exposureThreshold."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:ImportOriginExposureRule a owl:NamedIndividual , cspo:ExposureRule ;
+    rdfs:label "Exposition über Herkunftsland"@de , "exposure through import origin"@en ;
+    cspo:ruleFile "rules/exposure.rq" ; cspo:defaultExposureThreshold 0.1 ;
+    skos:definition "A commodity is exposed to the hazard situation of an origin country it imports from if import share times event risk score is at least the threshold (default 0.1)."@en .
+cspo:FlowOriginExposureRule a owl:NamedIndividual , cspo:ExposureRule ;
+    rdfs:label "Exposition eines Stroms über seine Herkunft"@de , "exposure of a flow through its origin"@en ;
+    cspo:ruleFile "rules/exposure.rq" ; cspo:defaultExposureThreshold 0.5 ;
+    skos:definition "A flow of a network is exposed to the hazard situation of the country it starts in, if that country lies outside the country of the network's focus regions and its event risk score is at least the threshold (default 0.5)."@en .
+
+cspo:RiskAssessment a owl:Class ; rdfs:subClassOf cspo:Assessment ;
+    rdfs:label "Risikobewertung"@de , "risk assessment"@en ;
+    skos:definition "Assessment of the risk of an item: a country (its event situation), a commodity (import-weighted origin risk) or a dependency."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:considersCriticality a owl:ObjectProperty ;
+    rdfs:domain cspo:RiskAssessment ; rdfs:range cspo:CriticalityAssessment ;
+    rdfs:label "berücksichtigt Kritikalität"@de , "considers criticality"@en ;
+    skos:definition "The vulnerability side of a risk: the criticality assessment of the same item."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:considersExposure a owl:ObjectProperty ;
+    rdfs:domain cspo:RiskAssessment ; rdfs:range cspo:Exposure ;
+    rdfs:label "berücksichtigt Exposition"@de , "considers exposure"@en ;
+    skos:definition "An exposure that the risk assessment takes into account, e.g. the exposure of a commodity to the hazard situation of an origin country."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:eventWindowStart a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:Assessment ; rdfs:range xsd:integer ;
+    rdfs:label "Ereignisfenster ab"@de , "event window start year"@en ;
+    skos:definition "First year of the events an assessment counts."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+# --- Risikoindikatoren ---
+
+cspo:EventRiskScore a owl:NamedIndividual , cspo:Indicator ; rdfs:label "Ereignisrisiko"@de , "event risk score"@en ;
+    skos:definition "0–1; log-scaled fatalities of conflicts and disasters in a country since a start year, relative to the worst country, as computed in the CritSupPort data space."@en .
+cspo:ConflictEventCount a owl:NamedIndividual , cspo:Indicator ; rdfs:label "Konfliktereignisse"@de , "conflict events"@en ;
+    skos:definition "Number of conflict events (UCDP GED) in the country that the assessment counts, from the event window start on."@en .
+cspo:DisasterEventCount a owl:NamedIndividual , cspo:Indicator ; rdfs:label "Katastrophenereignisse"@de , "disaster events"@en ;
+    skos:definition "Number of disaster events (EM-DAT) in the country that the assessment counts, from the event window start on."@en .
+cspo:ConflictFatalities a owl:NamedIndividual , cspo:Indicator ; rdfs:label "Konflikttote"@de , "conflict fatalities"@en ;
+    skos:definition "Fatalities of the conflict events the assessment counts (UCDP best estimate)."@en .
+cspo:DisasterFatalities a owl:NamedIndividual , cspo:Indicator ; rdfs:label "Katastrophentote"@de , "disaster fatalities"@en ;
+    skos:definition "Fatalities of the disaster events the assessment counts (EM-DAT total deaths)."@en .
+cspo:WeightedOriginRisk a owl:NamedIndividual , cspo:Indicator ; rdfs:label "importgewichtetes Herkunftsrisiko"@de , "import-weighted origin risk"@en ;
+    skos:definition "Import share times event risk score of the origin, summed over the origins of a commodity, as computed in the CritSupPort data space."@en .
+[ a owl:AllDifferent ; owl:distinctMembers ( cspo:EventRiskScore cspo:ConflictEventCount cspo:DisasterEventCount
+                                             cspo:ConflictFatalities cspo:DisasterFatalities cspo:WeightedOriginRisk
+                                             cspo:DemandIntensity cspo:Substitutability cspo:ImportDependencyDimension
+                                             cspo:CascadeRelevance cspo:DemandVolume cspo:RegionalDemandShare
+                                             cspo:NonDeferrableShare cspo:SourceConcentration cspo:MinimumStockCoverage ) ] .
+
+[ a owl:AllDisjointClasses ;
+  owl:members ( cspo:Exposure cspo:Assessment cspo:Dependency cspo:Indicator cspo:CriticalityListing
+                cspo:HazardSituation cspo:DisruptionImpact cspo:QuantityValue ) ] .

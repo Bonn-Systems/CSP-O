@@ -1,0 +1,20 @@
+# F5 (Datenraum-CQ D2): Welche Vorleistungen benötigt ⟨G⟩ (direkter Koeffizient), und welche
+# Warenkategorien sind betroffen, wenn ⟨G⟩ ausfällt?
+# Parameter: ?G (Warenkategorie, CPA)
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+SELECT ?direction ?other ?coefficient WHERE {
+  {
+    ?d cspo:hasDependencyType cspo:InputDependency ; cspo:dependent ?G ; cspo:dependee ?other ;
+       cspo:inputCoefficient ?coefficient .
+    BIND ("needs input" AS ?direction)
+  } UNION {
+    ?d cspo:hasDependencyType cspo:InputDependency ; cspo:dependent ?other ; cspo:dependee ?G ;
+       cspo:inputCoefficient ?coefficient .
+    BIND ("affected if G fails" AS ?direction)
+  }
+}
+ORDER BY ?direction DESC(?coefficient)

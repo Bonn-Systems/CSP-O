@@ -1,0 +1,22 @@
+# Erklärung der Herkunft (U4): Grundlage je Paar aus Ein- und Ausgabe einer Transformation
+# Für jede Transformation, jede Eingabe und jede Ausgabe eine Zeile mit der Grundlage, auf der
+# Regel R5 die Herkunft bestätigt (cspo:DocumentedAssignment, cspo:CompleteMixing,
+# cspo:SingleCompleteInput), oder ohne Grundlage, wenn sie nur potenziell ist. Die Bedingungen sind
+# dieselben wie in R5; tests/test_genealogy.py prüft, dass R5 genau die Paare mit Grundlage liefert.
+# Liegen mehrere Grundlagen vor, nennt die Abfrage die erste in dieser Reihenfolge.
+# Parameter: keine (für ein Gut: VALUES ?output { … } ergänzen)
+PREFIX cspo: <https://w3id.org/csp-o#>
+SELECT ?transformation ?input ?output ?basis
+WHERE {
+  ?transformation cspo:hasMaterialInput ?input ; cspo:hasMaterialOutput ?output .
+  FILTER (?input != ?output)
+  BIND (IF(EXISTS { ?asg cspo:assignmentOfTransformation ?transformation ;
+                         cspo:assignmentBasis cspo:DocumentedAssignment ;
+                         cspo:assignsInput ?input ; cspo:assignsOutput ?output }, cspo:DocumentedAssignment,
+        IF(EXISTS { ?mix cspo:assignmentOfTransformation ?transformation ; cspo:assignmentBasis cspo:CompleteMixing },
+           cspo:CompleteMixing,
+        IF(EXISTS { ?transformation cspo:inputsComplete true }
+           && NOT EXISTS { ?transformation cspo:hasMaterialInput ?other . FILTER (?other != ?input) },
+           cspo:SingleCompleteInput, ?none))) AS ?basis)
+}
+ORDER BY ?transformation ?input ?output

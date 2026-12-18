@@ -1,0 +1,80 @@
+# Gültige Testdaten zum Bewertungsmodul (Teil Abhängigkeiten): müssen alle Shapes erfüllen
+# (tools/check_shapes.py). Orte real, Einrichtungen fiktiv, Zahlen Beispielwerte.
+
+@prefix ex:   <https://w3id.org/csp-o/test#> .
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# --- Orte, Einrichtung, Waren ---
+ex:DE a cspo:Country ; rdfs:label "Deutschland"@de ; cspo:isoCountryCode "DE" .
+ex:CN a cspo:Country ; rdfs:label "China"@de ; cspo:isoCountryCode "CN" .
+ex:DE6 a cspo:AdministrativeRegion ; rdfs:label "Hamburg"@de ; cspo:nutsCode "DE6" ; cspo:nutsLevel 1 ; cspo:locatedIn ex:DE .
+ex:Klinikum a cspo:Hospital ; rdfs:label "Klinikum Nord (fiktiv)"@de ; cspo:locatedIn ex:DE6 .
+ex:CPA_20 a cspo:Commodity ; rdfs:label "Chemische Erzeugnisse"@de ; cspo:inScheme cspo:CPA21 ; cspo:code "20" .
+ex:CPA_21 a cspo:Commodity ; rdfs:label "Pharmazeutische Erzeugnisse"@de ; cspo:inScheme cspo:CPA21 ; cspo:code "21" .
+ex:ATC_A10 a cspo:Commodity ; rdfs:label "Antidiabetika"@de ; cspo:inScheme cspo:ATC ; cspo:code "A10" .
+ex:HS_300490 a cspo:Commodity ; rdfs:label "Arzneiwaren, dosiert"@de ; cspo:hsCode "300490" .
+
+# --- Quellen und Methoden ---
+ex:SrcIO a cspo:DataSource ; rdfs:label "Input-Output-Tabelle (Beispiel)"@de ; cspo:hasSovereignty cspo:EUSovereign .
+ex:SrcTrade a cspo:DataSource ; rdfs:label "Außenhandelsstatistik (Beispiel)"@de ; cspo:hasSovereignty cspo:OpenReplicable .
+ex:SrcList a cspo:DataSource ; rdfs:label "Liste kritischer Arzneimittel (Beispiel)"@de ; cspo:hasSovereignty cspo:EUSovereign .
+ex:MethodIO a cspo:DependencyMethod ; rdfs:label "Direkte Inputkoeffizienten (Beispiel)"@de ; cspo:isHeuristic false .
+ex:MethodTrade a cspo:DependencyMethod ; rdfs:label "Importanteile nach Herkunftsland (Beispiel)"@de ; cspo:isHeuristic false .
+ex:MethodRule a cspo:DependencyMethod ; rdfs:label "Jedes Krankenhaus fragt die Liste nach (Regel)"@de ; cspo:isHeuristic true .
+
+# --- Abhängigkeiten ---
+ex:DepInput a cspo:Dependency ; cspo:dependent ex:CPA_21 ; cspo:dependee ex:CPA_20 ;
+    cspo:hasDependencyType cspo:InputDependency ; cspo:inputCoefficient 0.12 ;
+    cspo:accordingTo ex:MethodIO ; cspo:forRegion ex:DE ; cspo:fromSource ex:SrcIO ;
+    cspo:validFrom "2020-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2021-01-01T00:00:00Z"^^xsd:dateTime .
+ex:DepImport a cspo:Dependency ; cspo:dependent ex:HS_300490 ; cspo:dependee ex:CN ;
+    cspo:hasDependencyType cspo:ImportOriginDependency ; cspo:share 0.35 ;
+    cspo:accordingTo ex:MethodTrade ; cspo:forRegion ex:DE ; cspo:fromSource ex:SrcTrade ;
+    cspo:validFrom "2024-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2025-01-01T00:00:00Z"^^xsd:dateTime .
+ex:DepDemand a cspo:Dependency ; cspo:dependent ex:Klinikum ; cspo:dependee ex:ATC_A10 ;
+    cspo:hasDependencyType cspo:DemandDependency ; cspo:accordingTo ex:MethodRule ; cspo:fromSource ex:SrcList ;
+    cspo:nonDeferrable true .
+ex:DepTransport a cspo:Dependency ; cspo:dependent ex:DE6 ; cspo:dependee cspo:Maritime ;
+    cspo:hasDependencyType cspo:TransportDependency ; cspo:share 0.6 ;
+    cspo:accordingTo ex:MethodTrade ; cspo:fromSource ex:SrcTrade .
+
+# --- Abkürzungen, wie die Regel sie ableitet ---
+ex:CPA_21 cspo:requiresInput ex:CPA_20 .
+ex:HS_300490 cspo:importsFrom ex:CN .
+ex:Klinikum cspo:demands ex:ATC_A10 .
+
+# --- Kritikalitätsbewertung (Teil 2) ---
+@prefix prov: <http://www.w3.org/ns/prov#> .
+ex:RunScoring a cspo:Derivation ; rdfs:label "Kritikalitätsbewertung für 2024 (Beispiellauf)" .
+ex:MethodScoring a cspo:AssessmentMethod ; rdfs:label "Vierdimensionale Kritikalitätsbewertung (Beispiel)"@de .
+ex:CritA10 a cspo:CriticalityAssessment ; cspo:assesses ex:ATC_A10 ; cspo:forRegion ex:DE ;
+    cspo:accordingTo ex:MethodScoring ; prov:wasGeneratedBy ex:RunScoring ;
+    cspo:validFrom "2024-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2025-01-01T00:00:00Z"^^xsd:dateTime ;
+    cspo:hasIndicatorValue ex:CritA10_DI , ex:CritA10_SU , ex:CritA10_ID , ex:CritA10_CR , ex:CritA10_DV .
+ex:CritA10_DI a cspo:IndicatorValue ; cspo:ofIndicator cspo:DemandIntensity ; cspo:numericValue 0.92 ; cspo:hasUnit cspo:One .
+ex:CritA10_SU a cspo:IndicatorValue ; cspo:ofIndicator cspo:Substitutability ; cspo:numericValue 0.15 ; cspo:hasUnit cspo:One .
+ex:CritA10_ID a cspo:IndicatorValue ; cspo:ofIndicator cspo:ImportDependencyDimension ; cspo:numericValue 0.7 ; cspo:hasUnit cspo:One .
+ex:CritA10_CR a cspo:IndicatorValue ; cspo:ofIndicator cspo:CascadeRelevance ; cspo:numericValue 1.3 ; cspo:hasUnit cspo:One .
+ex:CritA10_DV a cspo:IndicatorValue ; cspo:ofIndicator cspo:DemandVolume ; cspo:numericValue 250000000.0 ;
+    cspo:hasUnit cspo:DefinedDailyDose ; cspo:perPeriod cspo:Year .
+
+# --- Kritikalitätsliste und Mindestverfügbarkeit ---
+ex:ListCritical a cspo:CriticalProductList ; rdfs:label "Liste versorgungskritischer Arzneimittel (Beispiel)"@de ;
+    cspo:fromSource ex:SrcList .
+ex:ListingA10 a cspo:CriticalityListing ; cspo:lists ex:ATC_A10 ; cspo:accordingTo ex:ListCritical ;
+    cspo:hasCriticalityClass cspo:CriticalClass ; cspo:nonDeferrable true .
+ex:StockRule a cspo:Regime ; rdfs:label "Bevorratungsregel (Beispiel)"@de ; cspo:fromSource ex:SrcList .
+ex:ReqA10 a cspo:AvailabilityRequirement ; cspo:requirementFor ex:ATC_A10 ; cspo:accordingTo ex:StockRule ;
+    cspo:hasIndicatorValue ex:ReqA10_Level ; cspo:isModelAssumption false .
+ex:ReqA10_Level a cspo:IndicatorValue ; cspo:ofIndicator cspo:MinimumStockCoverage ; cspo:numericValue 3.0 ; cspo:hasUnit cspo:MonthUnit .
+
+# --- Exposition und Risiko (Teil 3) ---
+ex:HS_CN a cspo:HazardSituation ; cspo:hazardIn ex:CN ;
+    cspo:validFrom "2024-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2025-01-01T00:00:00Z"^^xsd:dateTime .
+ex:ExpImport a cspo:Exposure ; cspo:exposedItem ex:HS_300490 ; cspo:exposureSource ex:HS_CN ; cspo:exposureVia ex:DepImport ;
+    cspo:share 0.3 ; cspo:exposureLevel 0.24 ; cspo:accordingTo cspo:ImportOriginExposureRule .
+ex:ScoreCN a cspo:IndicatorValue ; cspo:ofIndicator cspo:EventRiskScore ; cspo:numericValue 0.8 ; cspo:hasUnit cspo:One .
+ex:RiskCN a cspo:RiskAssessment ; cspo:assesses ex:CN ; cspo:accordingTo ex:MethodScoring ; prov:wasGeneratedBy ex:RunScoring ;
+    cspo:hasIndicatorValue ex:ScoreCN ; cspo:eventWindowStart 2020 ; cspo:considersExposure ex:ExpImport .

@@ -1,0 +1,23 @@
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix ex: <urn:example:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/csp-o/data/case-hamburg> a owl:Ontology ;
+    owl:imports <https://w3id.org/csp-o/assessment> .
+
+ex:ok-assertion a cspo:ManualCorrection ;
+    prov:startedAtTime "2026-10-19T10:00:00+00:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith ex:analyst1 ;
+    cspo:reasonCode "UNIT_FIX" ;
+    cspo:reasonText "kt instead of t" .
+
+ex:ok-run a cspo:StructuralTransformation ;
+    rdfs:label "export run" ;
+    prov:startedAtTime "2026-10-19T09:00:00+00:00"^^xsd:dateTime ;
+    prov:used ex:ok-warehouse .
+
+ex:ok-warehouse a prov:Entity .
+

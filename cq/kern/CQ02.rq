@@ -1,0 +1,18 @@
+# CQ2 (Kern-ID X3): Welche Abschnitte und stationären Aktivitäten realisierten ein betroffenes Element
+# während des Wirkungsintervalls?
+# Wie Regel R2: Ein Abschnitt befährt eine betroffene Relation (cspo:executesLane), eine stationäre
+# Aktivität realisiert einen betroffenen Knoten (cspo:executesNode); ihr Zeitintervall überlappt die
+# Gültigkeit der Wirkung (halboffen, ohne Ende andauernd).
+# Parameter: keine
+PREFIX cspo: <https://w3id.org/csp-o#>
+SELECT ?event ?element ?activity ?kind ?start ?end WHERE {
+  ?imp cspo:impactOf ?event ; cspo:impactOn ?element ; cspo:validFrom ?vf .
+  OPTIONAL { ?imp cspo:validUntil ?vu }
+  { ?activity cspo:executesLane ?element . BIND ("leg" AS ?kind) }
+  UNION
+  { ?activity cspo:executesNode ?element . BIND ("stationary" AS ?kind) }
+  ?activity cspo:startTime ?start .
+  OPTIONAL { ?activity cspo:endTime ?end }
+  FILTER ((!BOUND(?vu) || ?start < ?vu) && (!BOUND(?end) || ?end > ?vf))
+}
+ORDER BY ?event ?activity

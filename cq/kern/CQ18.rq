@@ -1,0 +1,15 @@
+# CQ18: Welche Chargen haben ein Zolllager durchlaufen, und unter welchem Verfahren?
+# Eine Aktivität an einer Anlage der Klasse cspo:CustomsWarehouse (auch Unterklasse), an der die
+# Charge beteiligt war, auch in einer Sendung; das Verfahren, soweit angegeben.
+# Parameter: keine
+PREFIX cspo: <https://w3id.org/csp-o#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?lot ?facility ?activity ?procedure WHERE {
+  ?activity cspo:occursAtFacility ?facility ;
+            cspo:transportsGoods|cspo:handles|cspo:stores|cspo:hasMaterialInput|cspo:involvesGoods|cspo:affects ?g .
+  ?facility a/rdfs:subClassOf* cspo:CustomsWarehouse .
+  ?g cspo:includesLot? ?lot .
+  ?lot a cspo:MaterialLot .
+  OPTIONAL { ?activity cspo:underProcedure ?procedure }
+}
+ORDER BY ?lot ?activity

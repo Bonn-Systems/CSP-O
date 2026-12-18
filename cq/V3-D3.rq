@@ -1,0 +1,17 @@
+# V3, Teil Herkünfte (Datenraum-CQ D3): Wie importabhängig ist ⟨G⟩, aus welchen Ländern mit welchem
+# Anteil, und wie konzentriert sind die Herkünfte (HHI)?
+# Parameter: ?G (Warenkategorie, CPA)
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+SELECT ?country ?share ?importDependency ?hhi WHERE {
+  ?d cspo:hasDependencyType cspo:ImportOriginDependency ; cspo:dependent ?G ; cspo:dependee ?country ;
+     cspo:share ?share .
+  OPTIONAL { ?a cspo:assesses ?G ; cspo:hasIndicatorValue ?v .
+             ?v cspo:ofIndicator cspo:SourceConcentration ; cspo:numericValue ?hhi }
+  OPTIONAL { ?a2 cspo:assesses ?G ; cspo:hasIndicatorValue ?v2 .
+             ?v2 cspo:ofIndicator cspo:ImportDependencyDimension ; cspo:numericValue ?importDependency }
+}
+ORDER BY DESC(?share)

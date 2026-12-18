@@ -1,0 +1,18 @@
+# E1, CSP-O – CQ4 ab gegebener Charge: Welche Chargen sind aus der exponierten Charge 4711 nach Beginn
+# ihrer Exposition potenziell abgeleitet und damit potenziell exponiert (Genealogie vorwärts)?
+# Dieselbe Eingabe wie bei SCRO, EPCIS und SCRO + EPCIS: Startcharge
+# und Expositionsbeginn sind Parameter der Frage; R2 wird nicht gebraucht. Derselbe Gegenfall: Das
+# Röstmuster aus 4711 vom 08.09. entstand vor dem Expositionsbeginn und erscheint nicht.
+# Genealogie über cspo:hasMaterialInput → cspo:hasMaterialOutput, über eine oder mehrere Stufen; wie R2
+# zählt der erste Ableitungsschritt nur, wenn er nicht vor Beginn der Exposition endete.
+PREFIX cspo: <https://w3id.org/csp-o#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+PREFIX ex:   <https://w3id.org/csp-o/example#>
+SELECT DISTINCT ?source ?lot WHERE {
+  VALUES (?source ?exposedFrom) { (ex:LotGC4711 "2026-09-12T00:00:00+02:00"^^xsd:dateTime) }
+  ?step cspo:hasMaterialInput ?source ; cspo:hasMaterialOutput ?first .      # erster Ableitungsschritt
+  ?first (^cspo:hasMaterialInput/cspo:hasMaterialOutput)* ?lot .              # weitere Schritte
+  OPTIONAL { ?step cspo:endTime ?se }
+  FILTER (!BOUND(?se) || ?se > ?exposedFrom)
+}
+ORDER BY ?lot

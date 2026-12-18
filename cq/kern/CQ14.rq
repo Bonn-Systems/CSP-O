@@ -1,0 +1,25 @@
+# CQ14 (Kern-ID W2): Auf welchen Relationen häufen sich verspätete Ankünfte in einem Zeitraum?
+# Verspätet wie in I7: Ankunftsmeldung später als Abfahrtsmeldung + Regellaufzeit der Relation mal
+# (1 + Toleranz). Gezählt werden Ankünfte im Zeitraum [?from, ?until); gelistet, wenn mindestens
+# ?min verspätet sind. Die Fälligkeit rechnet die Abfrage wie I7 (STRDT für rdflib, Umwandlung für
+# Oxigraph).
+# Parameter: ?from, ?until, ?tol, ?min (VALUES unten)
+PREFIX cspo: <https://w3id.org/csp-o#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?lane (COUNT(DISTINCT ?leg) AS ?arrivals) (SUM(?late) AS ?lateArrivals) WHERE {
+  VALUES (?from ?until ?tol ?min) {
+    ("2026-09-01T00:00:00+02:00"^^xsd:dateTime "2026-10-01T00:00:00+02:00"^^xsd:dateTime 0.25 2)
+  }
+  ?ed cspo:recordsStartOf ?leg ; cspo:eventTime ?dep .
+  ?ea cspo:recordsEndOf ?leg ; cspo:eventTime ?arr .
+  FILTER (?arr >= ?from && ?arr < ?until)
+  ?leg cspo:executesLane ?lane . ?lane cspo:transitTimeHours ?h .
+  BIND (xsd:integer(ROUND(?h * (1 + ?tol) * 60)) AS ?minutes)
+  BIND (CONCAT("PT", STR(?minutes), "M") AS ?dur)
+  BIND (?dep + STRDT(?dur, xsd:dayTimeDuration) AS ?dueA)
+  BIND (IF(BOUND(?dueA), ?dueA, ?dep + xsd:dayTimeDuration(?dur)) AS ?due)
+  BIND (IF(?arr > ?due, 1, 0) AS ?late)
+}
+GROUP BY ?lane ?min
+HAVING (SUM(?late) >= ?min)
+ORDER BY ?lane

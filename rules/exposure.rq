@@ -1,0 +1,119 @@
+# Exposition gegenüber der Gefährdungslage eines Landes.
+#
+# Gefährdungslage: cspo:HazardSituation mit cspo:hazardIn dem Land. Ihre Stärke ist das
+# Ereignisrisiko (cspo:EventRiskScore) der Risikobewertung des Landes für denselben Zeitraum.
+# Expositionsstärke = Anteil × Ereignisrisiko. Eine Exposition gibt es nur, wenn die Stärke die
+# Schwelle der Regel erreicht:
+#   Herkunft der Einfuhr: Eine Warenkategorie führt aus einem Land ein
+#                         (cspo:ImportOriginDependency), mit ihrem Einfuhranteil; Schwelle 0,1.
+#   Herkunft des Stroms:  Ein Strom des Netzes beginnt an einem Knoten, dessen Ort in einem Land
+#                         außerhalb der Länder der Fokusregionen liegt; Anteil 1; Schwelle 0,5.
+# Die Vorgaben der Schwellen nennt csp-o-assessment als cspo:defaultExposureThreshold der Regeln
+# (tests/test_rules.py prüft, dass sie zu den Werten unten passen). Ein Datengraph darf einer
+# Regel mit cspo:exposureThreshold einen anderen Wert geben (Sensitivität).
+# Die Risikobewertungen der Abhängigkeit und der Warenkategorie berücksichtigen die Exposition
+# (cspo:considersExposure).
+#
+# Zeit: Haben zwei der Beteiligten (Gefährdungslage, Risikobewertung, Abhängigkeit oder Strom)
+# einen Gültigkeitszeitraum (cspo:validFrom/validUntil, halboffen, ohne Ende andauernd), müssen
+# sie sich überschneiden.
+# Gibt es für eine Gefährdungslage mehrere passende Bewertungen, zählt das höchste Ereignisrisiko.
+# Eine Exposition je Gegenstand und Gefährdungslage: Die IRI enthält beide.
+#
+# Aufbau: Jeder Zweig wählt erst die wenigen Gefährdungslagen mit Wert in einer
+# Unterabfrage. Erst dann folgt er ihren Abhängigkeiten oder Strömen, damit keine Engine alle
+# Ströme mit allen Orten verknüpft (auf Fall A in einem früheren Stand über 2,5 h, so 3 s). Ein
+# Ausgangsmuster je Block und Typprüfungen als FILTER EXISTS: rdflib legt die Reihenfolge der
+# Verknüpfung beim Parsen fest. FILTER (BOUND(?score)): rdflib gibt für eine
+# leere Unterabfrage mit GROUP BY eine Zeile ohne Werte zurück, Oxigraph keine.
+
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+CONSTRUCT {
+  ?e a cspo:Exposure ;
+     cspo:exposedItem ?item ;
+     cspo:exposureSource ?hs ;
+     cspo:exposureVia ?via ;
+     cspo:share ?share ;
+     cspo:exposureLevel ?level ;
+     cspo:accordingTo ?rule .
+  ?raVia cspo:considersExposure ?e .
+  ?raItem cspo:considersExposure ?e .
+}
+WHERE {
+  {
+    {
+      SELECT ?hs ?country ?hFrom ?hUntil (MAX(?s) AS ?score) WHERE {
+        ?v cspo:ofIndicator cspo:EventRiskScore ; cspo:numericValue ?s .
+        ?ra cspo:hasIndicatorValue ?v ; cspo:assesses ?country .
+        ?hs cspo:hazardIn ?country .
+        FILTER EXISTS { ?ra a cspo:RiskAssessment }
+        FILTER EXISTS { ?hs a cspo:HazardSituation }
+        OPTIONAL { ?hs cspo:validFrom ?hFrom }
+        OPTIONAL { ?hs cspo:validUntil ?hUntil }
+        OPTIONAL { ?ra cspo:validFrom ?rFrom }
+        OPTIONAL { ?ra cspo:validUntil ?rUntil }
+        FILTER (!BOUND(?rFrom) || !BOUND(?hFrom)
+                || ((!BOUND(?hUntil) || ?rFrom < ?hUntil) && (!BOUND(?rUntil) || ?hFrom < ?rUntil)))
+      }
+      GROUP BY ?hs ?country ?hFrom ?hUntil
+    }
+    FILTER (BOUND(?score))
+    ?via cspo:dependee ?country ; cspo:dependent ?item ; cspo:share ?share .
+    FILTER EXISTS { ?via a cspo:Dependency ; cspo:hasDependencyType cspo:ImportOriginDependency }
+    BIND (cspo:ImportOriginExposureRule AS ?rule)
+    BIND (0.1 AS ?default)
+    BIND (?share AS ?weight)
+    BIND (IRI(CONCAT(STR(?via), "/exposure/", MD5(STR(?hs)))) AS ?e)
+    OPTIONAL { ?via cspo:validFrom ?from }
+    OPTIONAL { ?via cspo:validUntil ?until }
+    FILTER (!BOUND(?from) || !BOUND(?hFrom)
+            || ((!BOUND(?hUntil) || ?from < ?hUntil) && (!BOUND(?until) || ?hFrom < ?until)))
+    OPTIONAL { ?rule cspo:exposureThreshold ?t }
+    BIND (?weight * ?score AS ?level)
+    FILTER (?level >= COALESCE(?t, ?default))
+    OPTIONAL { ?raVia a cspo:RiskAssessment ; cspo:assesses ?via }
+    OPTIONAL { ?raItem a cspo:RiskAssessment ; cspo:assesses ?item }
+  }
+  UNION
+  {
+    # erst die Orte in Ländern mit Gefährdungslage außerhalb des Fokus, dann ihre Knoten und Ströme
+    {
+      SELECT ?net ?hs ?country ?hFrom ?hUntil ?o (MAX(?s) AS ?score) WHERE {
+        ?v cspo:ofIndicator cspo:EventRiskScore ; cspo:numericValue ?s .
+        ?ra cspo:hasIndicatorValue ?v ; cspo:assesses ?country .
+        ?hs cspo:hazardIn ?country .
+        ?net a cspo:ObservedNetwork .
+        ?o cspo:locatedIn* ?country .
+        FILTER EXISTS { ?ra a cspo:RiskAssessment }
+        FILTER EXISTS { ?hs a cspo:HazardSituation }
+        FILTER EXISTS { ?country a cspo:Country }
+        # die Länder der Fokusregionen, einmal berechnet (ein NOT EXISTS je Ort wächst in
+        # Oxigraph mit Orte × Orte)
+        MINUS { ?net cspo:focusRegion ?focus . ?focus cspo:locatedIn* ?country }
+        OPTIONAL { ?hs cspo:validFrom ?hFrom }
+        OPTIONAL { ?hs cspo:validUntil ?hUntil }
+        OPTIONAL { ?ra cspo:validFrom ?rFrom }
+        OPTIONAL { ?ra cspo:validUntil ?rUntil }
+        FILTER (!BOUND(?rFrom) || !BOUND(?hFrom)
+                || ((!BOUND(?hUntil) || ?rFrom < ?hUntil) && (!BOUND(?rUntil) || ?hFrom < ?rUntil)))
+      }
+      GROUP BY ?net ?hs ?country ?hFrom ?hUntil ?o
+    }
+    FILTER (BOUND(?score))
+    ?n cspo:representsArea|cspo:representsFacility ?o .
+    ?item cspo:fromNode ?n .
+    FILTER EXISTS { ?item a cspo:MaterialFlow ; cspo:belongsToNetwork ?net }
+    BIND (cspo:FlowOriginExposureRule AS ?rule)
+    BIND (0.5 AS ?default)
+    BIND (1.0 AS ?weight)
+    BIND (IRI(CONCAT(STR(?item), "/exposure/", MD5(STR(?hs)))) AS ?e)
+    OPTIONAL { ?item cspo:validFrom ?from }
+    OPTIONAL { ?item cspo:validUntil ?until }
+    FILTER (!BOUND(?from) || !BOUND(?hFrom)
+            || ((!BOUND(?hUntil) || ?from < ?hUntil) && (!BOUND(?until) || ?hFrom < ?until)))
+    OPTIONAL { ?rule cspo:exposureThreshold ?t }
+    BIND (?weight * ?score AS ?level)
+    FILTER (?level >= COALESCE(?t, ?default))
+  }
+}

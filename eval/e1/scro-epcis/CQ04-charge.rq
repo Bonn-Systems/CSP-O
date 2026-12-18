@@ -1,0 +1,28 @@
+# E1, SCRO + EPCIS – CQ4 ab gegebener Charge: Welche Chargen sind aus der exponierten Charge 4711 nach
+# Beginn ihrer Exposition potenziell abgeleitet und damit potenziell exponiert (Genealogie vorwärts)?
+# Lesart von CQ4, in der die exponierte Startcharge und der Beginn ihrer Exposition gegeben sind; beide
+# sind hier Parameter der Frage. Die Charge ist ein iof:Lot (SCRO), ihre IRI
+# zugleich die LGTIN der EPCIS-Ereignisse (K1); die Genealogie läuft über die TransformationEvents. Der
+# erste Schritt zählt nur, wenn die Transformation nach Beginn der Exposition endete (eventTime; K7).
+# Inferenz: rdfs:subClassOf* für Klassen.
+# E1-Felder: lot
+# E1-Eingaben: source
+# E1-Frageparameter: Startcharge 4711, Expositionsbeginn 12.09. 00:00
+# E1-Kurz: Startcharge und Expositionsbeginn gegeben; Charge (K1) → EPCIS-Transformationen vorwärts
+PREFIX iof:   <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX epcis: <https://ref.gs1.org/epcis/>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?source ?lot WHERE {
+  VALUES (?source ?exposedFrom) {
+    (<https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4711> "2026-09-12T00:00:00+02:00"^^xsd:dateTime)
+  }
+  ?source a/rdfs:subClassOf* iof:Lot .
+  ?first a/rdfs:subClassOf* epcis:TransformationEvent ;
+         epcis:inputQuantityList/epcis:epcClass ?source ;          # K1
+         epcis:outputQuantityList/epcis:epcClass ?g2 ;
+         epcis:eventTime ?t1 .
+  ?g2 (^(epcis:inputQuantityList/epcis:epcClass)/(epcis:outputQuantityList/epcis:epcClass))* ?lot .
+  FILTER (STRDT(STR(?t1), xsd:dateTime) > ?exposedFrom)
+}
+ORDER BY ?lot

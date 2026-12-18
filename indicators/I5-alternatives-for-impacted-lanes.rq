@@ -1,0 +1,16 @@
+# I5 – Ausweichrelationen für betroffene Relationen, die im selben
+# Intervall nicht selbst betroffen sind (U2); setzt R1 voraus
+PREFIX cspo: <https://w3id.org/csp-o#>
+SELECT ?event ?lane ?alt ?mode
+WHERE {
+  ?imp cspo:impactOf ?event ; cspo:impactOn ?lane ; cspo:validFrom ?vf .
+  OPTIONAL { ?imp cspo:validUntil ?vu }
+  ?lane a cspo:Lane ; cspo:alternativeLaneTo ?alt .
+  ?alt cspo:hasTransportMode ?mode .
+  FILTER NOT EXISTS {
+    ?imp2 cspo:impactOn ?alt ; cspo:validFrom ?vf2 .
+    OPTIONAL { ?imp2 cspo:validUntil ?vu2 }
+    FILTER ( (!BOUND(?vu) || ?vf2 < ?vu) && (!BOUND(?vu2) || ?vu2 > ?vf) )
+  }
+}
+ORDER BY ?event ?lane

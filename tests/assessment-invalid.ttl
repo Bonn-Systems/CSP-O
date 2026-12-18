@@ -1,0 +1,115 @@
+# Fehlerhafte Testdaten zum Bewertungsmodul, Teil Abhängigkeiten (tools/check_shapes.py).
+# Jeder Knoten ex:bad_… nennt mit ex:violates die Shapes, die ihn melden müssen,
+# und keine anderen; die Knoten ex:ok_… sind gültige Helfer und dürfen nichts auslösen.
+
+@prefix ex:   <https://w3id.org/csp-o/test#> .
+@prefix shp:  <https://w3id.org/csp-o/shapes#> .
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# --- gültige Helfer ---
+ex:ok_DE a cspo:Country ; rdfs:label "Deutschland"@de ; cspo:isoCountryCode "DE" .
+ex:ok_Region a cspo:AdministrativeRegion ; rdfs:label "Hamburg"@de ; cspo:nutsCode "DE6" ; cspo:nutsLevel 1 ; cspo:locatedIn ex:ok_DE .
+ex:ok_A a cspo:Commodity ; rdfs:label "Ware A"@de ; cspo:inScheme cspo:CPA21 ; cspo:code "20" .
+ex:ok_B a cspo:Commodity ; rdfs:label "Ware B"@de ; cspo:inScheme cspo:CPA21 ; cspo:code "21" .
+ex:ok_Src a cspo:DataSource ; rdfs:label "Quelle (Beispiel)"@de ; cspo:hasSovereignty cspo:EUSovereign .
+ex:ok_Method a cspo:DependencyMethod ; rdfs:label "Methode (Beispiel)"@de .
+ex:ok_Method2 a cspo:DependencyMethod ; rdfs:label "Zweite Methode (Beispiel)"@de .
+
+# --- Abhängigkeiten ---
+ex:bad_DepNoType a cspo:Dependency ; cspo:dependent ex:ok_Region ; cspo:dependee ex:ok_A ;
+    cspo:accordingTo ex:ok_Method ; cspo:fromSource ex:ok_Src ;
+    ex:violates shp:DependencyShape .
+ex:bad_DepTwoMethods a cspo:Dependency ; cspo:dependent ex:ok_Region ; cspo:dependee ex:ok_A ;
+    cspo:hasDependencyType cspo:DemandDependency ; cspo:accordingTo ex:ok_Method , ex:ok_Method2 ; cspo:fromSource ex:ok_Src ;
+    ex:violates shp:DependencyShape .
+ex:bad_DepNoMethod a cspo:Dependency ; cspo:dependent ex:ok_Region ; cspo:dependee ex:ok_A ;
+    cspo:hasDependencyType cspo:DemandDependency ; cspo:fromSource ex:ok_Src ;
+    ex:violates shp:DependencyShape .
+ex:bad_DepShare a cspo:Dependency ; cspo:dependent ex:ok_Region ; cspo:dependee cspo:Rail ;
+    cspo:hasDependencyType cspo:TransportDependency ; cspo:share 1.2 ; cspo:accordingTo ex:ok_Method ; cspo:fromSource ex:ok_Src ;
+    ex:violates shp:DependencyShape .
+ex:bad_InputNoCoefficient a cspo:Dependency ; cspo:dependent ex:ok_B ; cspo:dependee ex:ok_A ;
+    cspo:hasDependencyType cspo:InputDependency ; cspo:accordingTo ex:ok_Method ; cspo:fromSource ex:ok_Src ;
+    ex:violates shp:DependencyShape .
+ex:bad_InputRegion a cspo:Dependency ; cspo:dependent ex:ok_Region ; cspo:dependee ex:ok_A ;
+    cspo:hasDependencyType cspo:InputDependency ; cspo:inputCoefficient 0.1 ; cspo:accordingTo ex:ok_Method ; cspo:fromSource ex:ok_Src ;
+    ex:violates shp:DependencyShape .
+ex:bad_DemandOfRegion a cspo:Dependency ; cspo:dependent ex:ok_A ; cspo:dependee ex:ok_Region ;
+    cspo:hasDependencyType cspo:DemandDependency ; cspo:accordingTo ex:ok_Method ; cspo:fromSource ex:ok_Src ;
+    ex:violates shp:DependencyShape .
+ex:bad_ImportNoShare a cspo:Dependency ; cspo:dependent ex:ok_A ; cspo:dependee ex:ok_DE ;
+    cspo:hasDependencyType cspo:ImportOriginDependency ; cspo:accordingTo ex:ok_Method ; cspo:fromSource ex:ok_Src ;
+    ex:violates shp:DependencyShape .
+ex:bad_ImportFromRegion a cspo:Dependency ; cspo:dependent ex:ok_A ; cspo:dependee ex:ok_Region ;
+    cspo:hasDependencyType cspo:ImportOriginDependency ; cspo:share 0.4 ; cspo:accordingTo ex:ok_Method ; cspo:fromSource ex:ok_Src ;
+    ex:violates shp:DependencyShape .
+
+# --- Methoden und Umsteigeschlüssel ---
+ex:bad_MethodNoLabel a cspo:DependencyMethod ;
+    ex:violates shp:MethodShape .
+ex:bad_TableHeuristic a cspo:CorrespondenceTable ; rdfs:label "Umsteigeschlüssel (Beispiel)"@de ; cspo:isHeuristic "ja" ;
+    ex:violates shp:MethodShape .
+
+# --- Kritikalität (Teil 2) ---
+@prefix prov: <http://www.w3.org/ns/prov#> .
+ex:ok_Run a cspo:Derivation ; rdfs:label "Beispiellauf" .
+ex:ok_Scoring a cspo:AssessmentMethod ; rdfs:label "Bewertung (Beispiel)"@de .
+ex:ok_List a cspo:CriticalProductList ; rdfs:label "Liste (Beispiel)"@de ; cspo:fromSource ex:ok_Src .
+ex:ok_Rule a cspo:Regime ; rdfs:label "Regel (Beispiel)"@de ; cspo:fromSource ex:ok_Src .
+ex:ok_V1 a cspo:IndicatorValue ; cspo:ofIndicator cspo:DemandIntensity ; cspo:numericValue 0.5 ; cspo:hasUnit cspo:One .
+ex:ok_V2 a cspo:IndicatorValue ; cspo:ofIndicator cspo:DemandIntensity ; cspo:numericValue 0.6 ; cspo:hasUnit cspo:One .
+ex:ok_V3 a cspo:IndicatorValue ; cspo:ofIndicator cspo:Substitutability ; cspo:numericValue 0.2 ; cspo:hasUnit cspo:One .
+ex:ok_Level a cspo:IndicatorValue ; cspo:ofIndicator cspo:DemandVolume ; cspo:numericValue 3.0 ; cspo:hasUnit cspo:MonthUnit .
+ex:ok_Level2 a cspo:IndicatorValue ; cspo:ofIndicator cspo:MinimumStockCoverage ; cspo:numericValue 3.0 ; cspo:hasUnit cspo:MonthUnit .
+
+ex:bad_AssessmentNoMethod a cspo:CriticalityAssessment ; cspo:assesses ex:ok_A ;
+    prov:wasGeneratedBy ex:ok_Run ; cspo:hasIndicatorValue ex:ok_V3 ;
+    ex:violates shp:AssessmentShape .
+ex:bad_AssessmentNoProv a cspo:CriticalityAssessment ; cspo:assesses ex:ok_A ; cspo:accordingTo ex:ok_Scoring ;
+    cspo:hasIndicatorValue ex:ok_V3 ;
+    ex:violates shp:AssessmentShape .
+ex:bad_AssessmentDoubleIndicator a cspo:CriticalityAssessment ; cspo:assesses ex:ok_B ; cspo:accordingTo ex:ok_Scoring ;
+    prov:wasGeneratedBy ex:ok_Run ; cspo:hasIndicatorValue ex:ok_V1 , ex:ok_V2 ;
+    ex:violates shp:AssessmentShape .
+ex:bad_ValueRange a cspo:IndicatorValue ; cspo:ofIndicator cspo:Substitutability ; cspo:numericValue 1.4 ; cspo:hasUnit cspo:One ;
+    ex:violates shp:IndicatorValueShape .
+ex:bad_ValueCascade a cspo:IndicatorValue ; cspo:ofIndicator cspo:CascadeRelevance ; cspo:numericValue 0.5 ; cspo:hasUnit cspo:One ;
+    ex:violates shp:IndicatorValueShape .
+ex:bad_ValueNoIndicator a cspo:IndicatorValue ; cspo:numericValue 0.5 ; cspo:hasUnit cspo:One ;
+    ex:violates shp:IndicatorValueShape .
+ex:bad_ListingClass a cspo:CriticalityListing ; cspo:lists ex:ok_A ; cspo:accordingTo ex:ok_List ;
+    cspo:hasCriticalityClass ex:VeryHigh ;
+    ex:violates shp:CriticalityListingShape .
+ex:bad_ListingNoList a cspo:CriticalityListing ; cspo:lists ex:ok_A ; cspo:hasCriticalityClass cspo:HighClass ;
+    ex:violates shp:CriticalityListingShape .
+ex:bad_RequirementLevel a cspo:AvailabilityRequirement ; cspo:requirementFor ex:ok_A ; cspo:accordingTo ex:ok_Rule ;
+    cspo:hasIndicatorValue ex:ok_Level ;
+    ex:violates shp:AvailabilityRequirementShape .
+ex:bad_RequirementNoRegime a cspo:AvailabilityRequirement ; cspo:requirementFor ex:ok_A ;
+    cspo:hasIndicatorValue ex:ok_Level2 ;
+    ex:violates shp:AvailabilityRequirementShape .
+ex:bad_AssessmentMethodNoLabel a cspo:AssessmentMethod ;
+    ex:violates shp:MethodShape .
+
+# --- Exposition und Risiko (Teil 3) ---
+ex:ok_HS a cspo:HazardSituation ; cspo:hazardIn ex:ok_DE .
+ex:bad_ExposureNoItem a cspo:Exposure ; cspo:exposureSource ex:ok_HS ; cspo:accordingTo cspo:ImportOriginExposureRule ;
+    ex:violates shp:ExposureShape .
+ex:bad_ExposureToRun a cspo:Exposure ; cspo:exposedItem ex:ok_A ; cspo:exposureSource ex:ok_Run ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    ex:violates shp:ExposureShape .
+ex:bad_ExposureLevel a cspo:Exposure ; cspo:exposedItem ex:ok_A ; cspo:exposureSource ex:ok_HS ; cspo:exposureLevel 1.5 ;
+    cspo:accordingTo cspo:ImportOriginExposureRule ;
+    ex:violates shp:ExposureShape .
+ex:bad_ExposureNoRule a cspo:Exposure ; cspo:exposedItem ex:ok_A ; cspo:exposureSource ex:ok_HS ;
+    ex:violates shp:ExposureShape .
+ex:ok_V_Score a cspo:IndicatorValue ; cspo:ofIndicator cspo:EventRiskScore ; cspo:numericValue 0.5 ; cspo:hasUnit cspo:One .
+ex:bad_RiskWindow a cspo:RiskAssessment ; cspo:assesses ex:ok_DE ; cspo:accordingTo ex:ok_Scoring ;
+    prov:wasGeneratedBy ex:ok_Run ; cspo:hasIndicatorValue ex:ok_V_Score ; cspo:eventWindowStart "2020" ;
+    ex:violates shp:RiskAssessmentShape .
+ex:bad_RiskScore a cspo:IndicatorValue ; cspo:ofIndicator cspo:EventRiskScore ; cspo:numericValue 1.4 ; cspo:hasUnit cspo:One ;
+    ex:violates shp:RiskIndicatorValueShape .
+ex:bad_RiskFatalities a cspo:IndicatorValue ; cspo:ofIndicator cspo:ConflictFatalities ; cspo:numericValue -3.0 ; cspo:hasUnit cspo:One ;
+    ex:violates shp:RiskIndicatorValueShape .

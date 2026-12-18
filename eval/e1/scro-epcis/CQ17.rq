@@ -1,0 +1,27 @@
+# E1, SCRO + EPCIS – CQ17: Aus welchen Erzeugungsstandorten kann eine verpackte Charge stammen
+# (mögliche Herkunft über die Genealogie rückwärts)?
+# Verpackt: Ausgabe eines TransformationEvent, dessen transformationID ein iof:PackagingProcess ist
+# (K3); anders als EPCIS allein braucht die Abfrage deshalb keine Charge als Parameter. Rückwärts über
+# TransformationEvents bis zu einer Charge, die keine Transformation ausgibt; Erzeugungsstandort ist
+# die bizLocation ihrer Inbetriebnahme (ObjectEvent, action ADD, bizStep commissioning; K6), ein
+# iof:SupplyChainNode (K2). „Belegt“ (R5) kann keine der beiden Ressourcen ausdrücken.
+# Parameter: keine. Inferenz: rdfs:subClassOf* für Klassen.
+# E1-Felder: lot site
+# E1-Zeigen: originLot
+# E1-Kurz: Verpackung über K3 erkannt; EPCIS-Transformationen rückwärts bis zur Inbetriebnahme am Standort
+PREFIX iof:   <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX epcis: <https://ref.gs1.org/epcis/>
+PREFIX cbv:   <https://ref.gs1.org/cbv/>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?lot ?site ?originLot WHERE {
+  ?packEvent a/rdfs:subClassOf* epcis:TransformationEvent ; epcis:transformationID ?process ;
+             epcis:outputQuantityList/epcis:epcClass ?lot .
+  ?process a/rdfs:subClassOf* iof:PackagingProcess .                                              # K3
+  ?lot (^(epcis:outputQuantityList/epcis:epcClass)/(epcis:inputQuantityList/epcis:epcClass))* ?originLot .
+  ?commissioning a/rdfs:subClassOf* epcis:ObjectEvent ; epcis:action "ADD" ;
+                 epcis:bizStep cbv:BizStep-commissioning ;
+                 epcis:quantityList/epcis:epcClass ?originLot ; epcis:bizLocation ?site .        # K6
+  ?site a/rdfs:subClassOf* iof:SupplyChainNode .                                                  # K2
+  FILTER NOT EXISTS { ?anyTransformation epcis:outputQuantityList/epcis:epcClass ?originLot }
+}
+ORDER BY ?lot ?site

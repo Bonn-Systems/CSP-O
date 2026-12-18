@@ -1,0 +1,43 @@
+# E1, EPCIS/CBV – CQ13: Welche Abschnitte sind zum Auswertungszeitpunkt t gegenüber der Regellaufzeit
+# ihrer Relation überfällig?
+# Bewertet für den Status „unbestätigt“ (bis t keine Ankunftsmeldung); den Status „verspätet
+# angekommen“ begründet ohne-abfrage.tsv (CQ13-verspaetet).
+# Teilantwort. EPCIS liefert die Datensätze, aus denen I7 rechnet: Abfahrt und Ankunft (bizStep
+# departing/arriving) mit Ereigniszeit und Erfassungszeit; es zählen nur Datensätze, die bis t erfasst
+# waren (recordTime, ersatzweise eventTime). Es fehlen Abschnitt, Relation und Regellaufzeit, also die
+# Fälligkeit D. Ein Abschnitt lässt sich nur als Paar aus Abfahrt und der nächsten Ankunft desselben
+# Objekts vor dessen nächster Abfahrt nachbilden. Die Abfrage liefert Abfahrten ohne solche Ankunft.
+# Parameter: ?now (t, Teil der Frage). Die Toleranz von I7 entfällt mit der Regellaufzeit.
+# E1-Felder: dep arr
+# E1-Zeigen: departure object
+# E1-Fehlt: leg, lane, due, status – kein Abschnitt, keine Relation, keine Regellaufzeit; geliefert werden Abfahrtsmeldung und Objekt
+# E1-Obermenge: Ohne Fälligkeit meldet die Abfrage jede Abfahrt ohne Ankunft, auch eine, die noch in der Regellaufzeit liegt (Variante t = 12:00).
+# E1-Kurz: Abfahrtsmeldung ohne Ankunftsmeldung bis t, ohne Abschnitt und Fälligkeit
+PREFIX epcis: <https://ref.gs1.org/epcis/>
+PREFIX cbv:   <https://ref.gs1.org/cbv/>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+SELECT ?departure ?object ?readPoint ?dep ?arr ?status WHERE {
+  VALUES ?now { "2026-09-19T18:00:00+02:00"^^xsd:dateTime }
+  ?departure a/rdfs:subClassOf* epcis:ObjectEvent ; epcis:bizStep cbv:BizStep-departing ;
+             epcis:eventTime ?depTs ; epcis:readPoint ?readPoint ;
+             epcis:quantityList/epcis:epcClass|epcis:epcList ?object .
+  OPTIONAL { ?departure epcis:recordTime ?depRec }
+  OPTIONAL {
+    ?arrival a/rdfs:subClassOf* epcis:ObjectEvent ; epcis:bizStep cbv:BizStep-arriving ;
+             epcis:eventTime ?arrTs ; epcis:quantityList/epcis:epcClass|epcis:epcList ?object .
+    OPTIONAL { ?arrival epcis:recordTime ?arrRec }
+    FILTER (STRDT(STR(?arrTs), xsd:dateTime) >= STRDT(STR(?depTs), xsd:dateTime)
+            && STRDT(STR(COALESCE(?arrRec, ?arrTs)), xsd:dateTime) <= ?now
+            && NOT EXISTS {
+                 ?next epcis:bizStep cbv:BizStep-departing ; epcis:eventTime ?nextTs ;
+                       epcis:quantityList/epcis:epcClass|epcis:epcList ?object .
+                 FILTER (STRDT(STR(?nextTs), xsd:dateTime) > STRDT(STR(?depTs), xsd:dateTime)
+                         && STRDT(STR(?nextTs), xsd:dateTime) < STRDT(STR(?arrTs), xsd:dateTime)) })
+  }
+  FILTER (STRDT(STR(COALESCE(?depRec, ?depTs)), xsd:dateTime) <= ?now && !BOUND(?arrTs))
+  BIND (STRDT(STR(?depTs), xsd:dateTime) AS ?dep)
+  BIND (?arrTs AS ?arr)
+  BIND ("ohne Ankunftsmeldung bis t" AS ?status)
+}
+ORDER BY ?departure

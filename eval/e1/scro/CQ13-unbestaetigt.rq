@@ -1,0 +1,35 @@
+# E1, IOF SCRO – CQ13: Welche Abschnitte sind zum Auswertungszeitpunkt t gegenüber der Regellaufzeit
+# ihrer Relation überfällig?
+# Bewertet für den Status „unbestätigt“ (bis t keine Ankunftsmeldung); den Status „verspätet
+# angekommen“ begründet ohne-abfrage.tsv (CQ13-verspaetet).
+# Teilantwort. SCRO kennt Abschnitte (iof:TransportProcess), ihre Route (iof:occursAt) und Abfahrt bzw.
+# Ankunft als Teilprozesse (iof:DepartureProcess, iof:ArrivalProcess, bfo:BFO_0000132) mit Zeitpunkt.
+# Eine Regellaufzeit der Route gibt es nicht (F22), also keine Fälligkeit D und keine Entscheidung
+# „überfällig“. Die Abfrage liefert, was ohne D geht: Abschnitte, deren Abfahrt bis t stattfand und die
+# bis t keine Ankunft haben. Erfassungszeiten gibt es in SCRO nicht; es zählt die Ereigniszeit.
+# Parameter: ?now (t, Teil der Frage). Die Toleranz von I7 entfällt mit der Regellaufzeit.
+# Inferenz: rdfs:subClassOf* für Klassen.
+# E1-Felder: leg lane dep arr
+# E1-Fehlt: due, status – keine Regellaufzeit einer Route in SCRO, daher keine Fälligkeit und kein „überfällig“
+# E1-Obermenge: Ohne Fälligkeit meldet die Abfrage jeden Abschnitt ohne Ankunft, auch einen, der noch in der Regellaufzeit liegt (Variante t = 12:00).
+# E1-Kurz: Abschnitt ohne Ankunft bis t, ohne Fälligkeit
+PREFIX iof:  <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX bfo:  <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+SELECT ?leg ?lane ?dep ?arr ?status WHERE {
+  VALUES ?now { "2026-09-19T18:00:00+02:00"^^xsd:dateTime }
+  ?leg a/rdfs:subClassOf* iof:TransportProcess ; iof:occursAt ?lane .
+  ?lane a/rdfs:subClassOf* iof:ShippingRoute .
+  ?d a/rdfs:subClassOf* iof:DepartureProcess ; bfo:BFO_0000132 ?leg ;
+     bfo:BFO_0000199/iof:hasValueExpressionAtAllTimes/iof:hasDateTimeInstantValue ?dep .
+  FILTER (?dep <= ?now)
+  OPTIONAL {
+    ?a a/rdfs:subClassOf* iof:ArrivalProcess ; bfo:BFO_0000132 ?leg ;
+       bfo:BFO_0000199/iof:hasValueExpressionAtAllTimes/iof:hasDateTimeInstantValue ?arr .
+    FILTER (?arr <= ?now)
+  }
+  FILTER (!BOUND(?arr))
+  BIND ("ohne Ankunft bis t" AS ?status)
+}
+ORDER BY ?leg

@@ -1,0 +1,48 @@
+cff-version: 1.2.0
+message: "If you use CSP-O, please cite it as below."
+title: "CSP-O: An IOF-Aligned Ontology and Validation Suite for Resilience-Oriented Supply Chain Knowledge Graphs"
+type: software
+version: "1.0.0"
+date-released: "2026-12-18"
+license:
+  - CC-BY-4.0
+  - MIT
+url: "https://w3id.org/csp-o"
+repository-code: "https://github.com/Bonn-Systems/CSP-O"
+abstract: >-
+  CSP-O is a modular OWL 2 DL ontology for resilience-oriented supply chain knowledge graphs, aligned
+  with BFO 2020 and IOF Core and Supply Chain. It links reference patterns, supply networks,
+  aggregated flows and lot-level executions, adds modules for disruptive events, hazards,
+  dependencies, criticality and provenance, and comes with SHACL shapes, SPARQL rules and
+  indicators, competency questions with expected answers, SSSOM mappings, an EPCIS application
+  profile and example data.
+keywords:
+  - ontology
+  - supply chain
+  - resilience
+  - BFO
+  - IOF
+  - SHACL
+  - knowledge graph
+authors:
+  - family-names: Redlich
+    given-names: Jan Christian
+    affiliation: "Bonn Systems GmbH"
+    orcid: "https://orcid.org/0000-0002-3935-4119"
+  - family-names: Thodeme
+    given-names: Tuhin
+    affiliation: "Bonn Systems GmbH"
+    orcid: "https://orcid.org/0009-0003-6733-9631"
+  - family-names: Kloke
+    given-names: Peter
+    affiliation: "Bonn Systems GmbH"
+    orcid: "https://orcid.org/0009-0001-6570-6958"
+  - family-names: Schneider
+    given-names: Marlena
+    affiliation: "TH Köln"
+  - family-names: Fekete
+    given-names: Alexander
+    affiliation: "TH Köln"
+  - family-names: Bosse
+    given-names: Sebastian
+    affiliation: "Fraunhofer HHI"

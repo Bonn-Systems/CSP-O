@@ -1,0 +1,23 @@
+# R5 – Belegte Herkunft materialisieren (cspo:confirmedDerivedFrom), U4
+# Ein- und Ausgaben einer Transformation ergeben nur potenzielle Herkunft: Wie bei einem EPCIS-
+# Transformationsereignis kann jede Eingabe zu jeder Ausgabe beigetragen haben. Belegt ist eine
+# Ausgabe aus einer Eingabe abgeleitet, wenn eine der drei Grundlagen (cspo:DerivationBasis) zutrifft:
+# (a) cspo:DocumentedAssignment: eine Ein-/Ausgabezuordnung der Transformation nennt beide;
+# (b) cspo:CompleteMixing: eine Zuordnung der Transformation dokumentiert die vollständige Mischung,
+#     dann gilt jedes Paar aus Ein- und Ausgabe;
+# (c) cspo:SingleCompleteInput: die Eingänge der Transformation sind als vollständig erklärt
+#     (cspo:inputsComplete true) und es gibt genau einen.
+# Ohne (c) bleibt ein einziger erfasster Eingang potenziell: Unter derselben transformationID kann
+# später ein zweiter gemeldet werden. Kommt er hinzu, entfällt die Bestätigung beim nächsten Lauf.
+# Welche Grundlage ein Paar trägt, nennt indicators/explain-derivation.rq (gleiche Bedingungen).
+PREFIX cspo: <https://w3id.org/csp-o#>
+CONSTRUCT { ?out cspo:confirmedDerivedFrom ?in . }
+WHERE {
+  ?tr cspo:hasMaterialInput ?in ; cspo:hasMaterialOutput ?out .
+  FILTER (?in != ?out)
+  FILTER ( EXISTS { ?asg cspo:assignmentOfTransformation ?tr ; cspo:assignmentBasis cspo:DocumentedAssignment ;
+                         cspo:assignsInput ?in ; cspo:assignsOutput ?out }
+           || EXISTS { ?mix cspo:assignmentOfTransformation ?tr ; cspo:assignmentBasis cspo:CompleteMixing }
+           || ( EXISTS { ?tr cspo:inputsComplete true }
+                && NOT EXISTS { ?tr cspo:hasMaterialInput ?other . FILTER (?other != ?in) } ) )
+}

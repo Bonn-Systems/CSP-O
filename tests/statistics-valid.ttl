@@ -1,0 +1,71 @@
+# Gültige Testdaten zum Statistikmodul: müssen alle Shapes erfüllen (tools/check_shapes.py).
+# Orte real, Anlagen fiktiv, Mengen Beispielwerte.
+
+@prefix ex:   <https://w3id.org/csp-o/test#> .
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# --- Orte und Knoten ---
+ex:DE a cspo:Country ; rdfs:label "Deutschland"@de ; cspo:isoCountryCode "DE" .
+ex:BE a cspo:Country ; rdfs:label "Belgien"@de ; cspo:isoCountryCode "BE" .
+ex:DEA23 a cspo:AdministrativeRegion ; rdfs:label "Köln"@de ; cspo:nutsCode "DEA23" ; cspo:nutsLevel 3 ; cspo:locatedIn ex:DE .
+ex:DE600 a cspo:AdministrativeRegion ; rdfs:label "Hamburg"@de ; cspo:nutsCode "DE600" ; cspo:nutsLevel 3 ; cspo:locatedIn ex:DE .
+ex:BE211 a cspo:AdministrativeRegion ; rdfs:label "Antwerpen"@de ; cspo:nutsCode "BE211" ; cspo:nutsLevel 3 ; cspo:locatedIn ex:BE .
+ex:LocHamburg a cspo:PortLocation ; rdfs:label "Hamburg"@de ; cspo:unlocode "DEHAM" ; cspo:locatedIn ex:DE600 .
+ex:Plant a cspo:IndustrialFacility ; rdfs:label "Raffinerie Elbufer (fiktiv)"@de ; cspo:locatedIn ex:DE600 .
+
+ex:N_DEA23 a cspo:Node ; rdfs:label "Köln (Statistik)"@de ; cspo:representsArea ex:DEA23 .
+ex:N_DE600 a cspo:Node ; rdfs:label "Hamburg (Statistik)"@de ; cspo:representsArea ex:DE600 .
+ex:N_DEHAM a cspo:Node ; rdfs:label "Hafen Hamburg (Statistik)"@de ; cspo:representsArea ex:LocHamburg .
+ex:N_BE211 a cspo:Node ; rdfs:label "Antwerpen (Statistik)"@de ; cspo:representsArea ex:BE211 .
+ex:N_Plant a cspo:ProductionNode ; rdfs:label "Raffinerie (Knoten)"@de ; cspo:representsFacility ex:Plant .
+
+ex:Net2024 a cspo:ObservedNetwork ; rdfs:label "Ströme der Region Hamburg 2024 (Beispiel)"@de ;
+    cspo:focusRegion ex:DE600 ;
+    cspo:includesNode ex:N_DEA23 , ex:N_DE600 , ex:N_DEHAM , ex:N_BE211 , ex:N_Plant .
+
+# --- Quellen, Methoden, Waren ---
+ex:SrcRail a cspo:DataSource ; rdfs:label "Eisenbahnstatistik (Beispiel)"@de ; cspo:hasSovereignty cspo:EUSovereign .
+ex:SrcModel a cspo:DataSource ; rdfs:label "Straßenschätzung (Beispiel)"@de ; cspo:hasSovereignty cspo:OpenReplicable .
+ex:SurveyRail a cspo:StatisticalSurvey ; rdfs:label "Eisenbahngüterstatistik (Beispiel)"@de ;
+    cspo:weightBasis cspo:GoodsWeight ; cspo:documentedIn ex:SrcRail .
+ex:ModelRoad a cspo:EstimationModel ; rdfs:label "Schätzung des Straßengüterverkehrs (Beispiel)"@de ;
+    cspo:weightBasis cspo:GoodsWeight ; cspo:documentedIn ex:SrcModel .
+ex:NST_07 a cspo:Commodity ; rdfs:label "Kokerei- und Mineralölerzeugnisse"@de ; cspo:inScheme cspo:NST2007 ; cspo:code "07" .
+
+# --- Statistikströme ---
+ex:F_Rail a cspo:MaterialFlow , cspo:ODFlow ;
+    cspo:fromNode ex:N_DEA23 ; cspo:toNode ex:N_DE600 ; cspo:flowMode cspo:Rail ; cspo:ofCommodity ex:NST_07 ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 1250.5 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Year ] ;
+    cspo:transportPerformance [ a cspo:QuantityValue ; cspo:numericValue 531462.5 ; cspo:hasUnit cspo:TonneKilometre ; cspo:perPeriod cspo:Year ] ;
+    cspo:hasFlowStatus cspo:Actual ; cspo:hasFlowRelation cspo:Domestic ;
+    cspo:accordingTo ex:SurveyRail ; cspo:flowBasis cspo:ObservedImpact ; cspo:fromSource ex:SrcRail ; cspo:belongsToNetwork ex:Net2024 ;
+    cspo:validFrom "2024-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2025-01-01T00:00:00Z"^^xsd:dateTime ;
+    cspo:referenceYear 2024 .
+
+ex:F_Road a cspo:MaterialFlow , cspo:ODFlow ;
+    cspo:fromNode ex:N_DE600 ; cspo:toNode ex:N_BE211 ; cspo:flowMode cspo:Road ; cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 830.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Year ] ;
+    cspo:hasFlowStatus cspo:Actual ; cspo:hasFlowRelation cspo:Outbound ;
+    cspo:accordingTo ex:ModelRoad ; cspo:flowBasis cspo:EstimatedImpact ; cspo:fromSource ex:SrcModel ; cspo:belongsToNetwork ex:Net2024 ;
+    cspo:validFrom "2024-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2025-01-01T00:00:00Z"^^xsd:dateTime ;
+    cspo:referenceYear 2024 .
+
+# --- Strom innerhalb eines Zonenknotens (K7): Quelle = Ziel ist bei Gebieten zulässig ---
+ex:F_WithinZone a cspo:MaterialFlow , cspo:ODFlow ;
+    cspo:fromNode ex:N_DE600 ; cspo:toNode ex:N_DE600 ; cspo:flowMode cspo:Rail ; cspo:ofCommodity ex:NST_07 ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 420.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Year ] ;
+    cspo:hasFlowStatus cspo:Actual ; cspo:hasFlowRelation cspo:Domestic ;
+    cspo:accordingTo ex:SurveyRail ; cspo:flowBasis cspo:ObservedImpact ; cspo:fromSource ex:SrcRail ; cspo:belongsToNetwork ex:Net2024 ;
+    cspo:validFrom "2024-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2025-01-01T00:00:00Z"^^xsd:dateTime ;
+    cspo:referenceYear 2024 .
+
+# --- geplanter Relationsstrom: Verkehrsträger gleich dem der Relation ---
+ex:Lane_HH_K a cspo:Lane ; cspo:fromNode ex:N_DEHAM ; cspo:toNode ex:N_DEA23 ; cspo:hasTransportMode cspo:InlandWaterway .
+ex:F_Planned a cspo:MaterialFlow ;
+    cspo:fromNode ex:N_DEHAM ; cspo:toNode ex:N_DEA23 ; cspo:viaLane ex:Lane_HH_K ; cspo:flowMode cspo:InlandWaterway ;
+    cspo:ofCommodity ex:NST_07 ;
+    cspo:flowRate [ a cspo:QuantityValue ; cspo:numericValue 200.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Month ] ;
+    cspo:hasFlowStatus cspo:Planned ;
+    cspo:validFrom "2027-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2028-01-01T00:00:00Z"^^xsd:dateTime .

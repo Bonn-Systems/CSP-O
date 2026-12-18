@@ -1,0 +1,15 @@
+# CQ5 (Kern-ID X6): Welche Empfänger erhalten exponierte Chargen?
+# Setzt Regel R2 voraus (exponierte Chargen samt Genealogie). Empfänger ist der consignee einer
+# Transportkette, die die Charge (oder eine Sendung mit ihr) befördert und die die Charge nach Beginn
+# der Wirkung erhält: Ein Abschnitt der Kette endet nach dem Beginn oder ist noch unterwegs.
+# Parameter: keine
+PREFIX cspo: <https://w3id.org/csp-o#>
+SELECT DISTINCT ?event ?lot ?consignee ?chain WHERE {
+  ?lot a cspo:MaterialLot ; cspo:exposedTo ?event .
+  ?imp cspo:impactOf ?event ; cspo:validFrom ?vf .
+  ?chain cspo:consignee ?consignee ; cspo:transportsGoods ?g ; cspo:hasLeg ?leg .
+  ?g cspo:includesLot? ?lot .
+  OPTIONAL { ?leg cspo:endTime ?end }
+  FILTER (!BOUND(?end) || ?end > ?vf)
+}
+ORDER BY ?event ?lot ?consignee

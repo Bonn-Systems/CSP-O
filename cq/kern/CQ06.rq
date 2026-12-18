@@ -1,0 +1,25 @@
+# CQ6 (Kern-ID O1, Teil aus CSP-O 0.2.0): Welche hoch kritisch eingestuften Senken sind nur über
+# betroffene Elemente erreichbar?
+# Zum Zeitpunkt ?at: Jede Relation, die in die Senke führt, ist selbst betroffen oder beginnt an einem
+# betroffenen Knoten. Das prüft eine Stufe tief wie Indikator I6; ob ein Umweg weiter oben
+# unbetroffen bleibt, prüft die Abfrage nicht (SPARQL-Pfade können Zwischenknoten nicht filtern).
+# Vollständig beantwortet CQ6 Indikator I8 (indicators/I8-*.rq) über einen Hilfsgraphen; getestet
+# in tests/test_indicators.py.
+# Parameter: ?at (VALUES unten)
+PREFIX cspo: <https://w3id.org/csp-o#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?net ?sink (COUNT(DISTINCT ?l) AS ?inflows) WHERE {
+  VALUES ?at { "2026-09-13T12:00:00+02:00"^^xsd:dateTime }
+  ?rating cspo:ratesEntity ?sink ; cspo:hasCriticalityLevel cspo:CriticalityHigh .
+  ?net cspo:hasLane ?l . ?l cspo:toNode ?sink .
+  FILTER NOT EXISTS {
+    ?net cspo:hasLane ?free . ?free cspo:toNode ?sink ; cspo:fromNode ?up .
+    FILTER NOT EXISTS {
+      ?imp cspo:impactOn ?hit ; cspo:validFrom ?vf .
+      OPTIONAL { ?imp cspo:validUntil ?vu }
+      FILTER ((?hit = ?free || ?hit = ?up) && ?vf <= ?at && (!BOUND(?vu) || ?at < ?vu))
+    }
+  }
+}
+GROUP BY ?net ?sink
+ORDER BY ?net ?sink

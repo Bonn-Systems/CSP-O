@@ -1,0 +1,16 @@
+# F4 (Datenraum-CQ D1): Wovon hängt ⟨S⟩ ab (Güter, Herkünfte, Vorleistungen), welcher Art und wie
+# stark?
+# Parameter: ?S (Bedarfsort, Region oder Warenkategorie)
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+SELECT ?dependee ?type ?share ?coefficient ?nonDeferrable ?method WHERE {
+  ?d a cspo:Dependency ; cspo:dependent ?S ; cspo:dependee ?dependee ; cspo:hasDependencyType ?type ;
+     cspo:accordingTo ?method .
+  OPTIONAL { ?d cspo:share ?share }
+  OPTIONAL { ?d cspo:inputCoefficient ?coefficient }
+  OPTIONAL { ?d cspo:nonDeferrable ?nonDeferrable }
+}
+ORDER BY ?type ?dependee

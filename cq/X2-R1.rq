@@ -1,0 +1,23 @@
+# X2 (Datenraum-CQ R1): Welche Gefährdungsereignisse betreffen das Land ⟨X⟩ im Jahr ⟨T⟩, und wie
+# hoch ist sein Ereignisrisiko?
+# Ereignisse: die Ereignisarten der Kataloge (Katastrophe, Konflikt, politisches Ereignis,
+# Sperrung, Niedrigwasser, Arbeitskampf, Cyber-Vorfall), mit cspo:eventOccursIn ⟨X⟩. Die
+# Gefährdungsart ist die Ereignisart, die eine cspo:HazardType ist.
+# Nur Ereignisse, die direkt im Land stattfinden; Knoten und Regionen des Landes fragt X1.
+# Parameter: ?X (Land), ?year (xsd:integer)
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+SELECT ?event ?kind ?hazard ?fatalities ?riskScore WHERE {
+  ?event cspo:eventOccursIn ?X ; cspo:eventStart ?start ; a ?kind .
+  FILTER (YEAR(?start) = ?year)
+  FILTER (?kind IN (cspo:DisasterEvent, cspo:ConflictEvent, cspo:PoliticalEvent, cspo:InfrastructureClosure,
+                    cspo:LowWaterEvent, cspo:LabourAction, cspo:CyberIncident))
+  OPTIONAL { ?event cspo:hasEventType ?hazard . ?hazard a cspo:HazardType }
+  OPTIONAL { ?event cspo:fatalities ?fatalities }
+  OPTIONAL { ?ra a cspo:RiskAssessment ; cspo:assesses ?X ; cspo:hasIndicatorValue ?v .
+             ?v cspo:ofIndicator cspo:EventRiskScore ; cspo:numericValue ?riskScore }
+}
+ORDER BY DESC(?fatalities)

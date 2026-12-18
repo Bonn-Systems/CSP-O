@@ -1,0 +1,4 @@
+# Python-Pakete für make check (getestet mit Python 3.13)
+rdflib==7.6.0
+pyshacl==0.40.1
+pyoxigraph==0.5.12

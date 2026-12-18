@@ -1,0 +1,14 @@
+# E1, FEDeRATED 0.3.0 – Abwandlung „spät angekommen“ (CQ13): LegB88_2 kommt um 16:10 an, eine Stunde
+# nach seiner Fälligkeit (15:10). Wie tests/test_cq_kern.py (late_arrival). Ankunft wie bei Leg1 in
+# data.ttl über die freie Ortsrolle; eine Erfassungszeit gibt es nicht.
+@prefix f:      <https://w3id.org/csp-o/example/e1/federated#> .
+@prefix fedevt: <https://ontology.tno.nl/logistics/federated/Event#> .
+@prefix fedloc: <https://ontology.tno.nl/logistics/federated/Location#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+
+f:EvtB88Arriving a fedevt:Event ;
+    fedevt:involvesTimestamp [ a fedevt:Timestamp ; fedevt:involvesTimeClassification "actual" ;
+        fedevt:involvesTimestampDateTime "2026-09-19T16:10:00+02:00"^^xsd:dateTimeStamp ] ;
+    fedevt:involvesLocation [ a fedloc:BusinessLocation ; fedloc:involvesPlace f:RipeningCenterKoeln ;
+        fedloc:locationRole "Place of arrival" ] ;
+    fedevt:involvesCargo f:LotBan88 ; fedevt:involvesTransportMeans f:Truck88 .

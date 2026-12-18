@@ -1,0 +1,22 @@
+# E1, IOF SCRO – CQ17: Aus welchen Erzeugungsstandorten kann eine verpackte Charge stammen (mögliche
+# Herkunft über die Genealogie rückwärts)?
+# Verpackt: Ausgabe eines iof:PackagingProcess. Rückwärts über iof:hasOutput ← Prozess ← iof:hasInput.
+# Ursprung: IOF hat keine Klasse für Urproduktion (iof:ProductProductionProcess und
+# iof:ManufacturingProcess umfassen auch die Röstung). Als Ursprung gilt deshalb das Ende der
+# Genealogie rückwärts: eine Charge, deren erzeugender Prozess selbst keine Eingabe hat. Dessen Ort
+# (iof:occursAt) ist der Erzeugungsstandort. CSP-O fragt stattdessen nach cspo:PrimaryProduction.
+# Ob die Herkunft belegt ist („evidenced“, Regel R5), kann SCRO nicht sagen: Es gibt weder
+# vollständige Eingänge noch eine Ein-/Ausgabezuordnung. Die Spalte ist keine Pflichtspalte von CQ17.
+# Parameter: keine. Inferenz: rdfs:subClassOf* für Klassen; iof:hasSpecifiedOutput ⊑ iof:hasOutput.
+# E1-Felder: lot site
+# E1-Zeigen: originLot
+# E1-Kurz: Verpackung → Röstung → Ernte am Standort, über iof:hasInput/iof:hasOutput
+PREFIX iof:  <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?lot ?site ?originLot WHERE {
+  ?pack a/rdfs:subClassOf* iof:PackagingProcess ; iof:hasOutput|iof:hasSpecifiedOutput ?lot .
+  ?lot (^(iof:hasOutput|iof:hasSpecifiedOutput)/iof:hasInput)* ?originLot .
+  ?production iof:hasOutput|iof:hasSpecifiedOutput ?originLot ; iof:occursAt ?site .
+  FILTER NOT EXISTS { ?production iof:hasInput ?anyInput }
+}
+ORDER BY ?lot ?site

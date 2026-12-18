@@ -1,0 +1,37 @@
+# CQ13 (Kern-ID W1): Welche Abschnitte sind gegenüber der Regellaufzeit ihrer Relation überfällig?
+# Gleich Indikator I7 (indicators/); hier als CQ-Abfrage geführt.
+# Parameter: ?now, ?tol (VALUES unten)
+# I7 – Frühindikation aus Ereignisdatensätzen (U3)
+# Zum Auswertungszeitpunkt ?now: Abschnitte, deren Abfahrt per Ereignisdatensatz gemeldet ist, mit
+# Fälligkeit D = Abfahrt + Regellaufzeit der Relation zuzüglich Toleranz ?tol.
+# - „überfällig“ (unbestätigt): ?now liegt nach D, und bis ?now ist keine Ankunftsmeldung erfasst.
+# - „verspätet angekommen“: die bis ?now erfasste Ankunftsmeldung nennt eine Zeit nach D.
+# Es zählen nur Datensätze, die bis ?now erfasst waren (cspo:recordTime, ersatzweise die
+# Ereigniszeit), wie EPCIS eventTime und recordTime trennt. Eine spät erfasste, aber rechtzeitige
+# Ankunft macht einen Abschnitt daher zunächst überfällig; die Warnung betrifft die fehlende
+# Bestätigung. ?now und ?tol sind Parameter. Benötigt die XPath-Operation dateTime +
+# dayTimeDuration; läuft in Jena ARQ, rdflib und Oxigraph.
+PREFIX cspo: <https://w3id.org/csp-o#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?leg ?lane ?dep ?due ?arr ?status
+WHERE {
+  VALUES (?now ?tol) { ("2026-09-19T18:00:00+02:00"^^xsd:dateTime 0.25) }
+  ?ed cspo:recordsStartOf ?leg ; cspo:eventTime ?dep .
+  OPTIONAL { ?ed cspo:recordTime ?depRecorded }
+  FILTER (COALESCE(?depRecorded, ?dep) <= ?now)
+  ?leg cspo:executesLane ?lane . ?lane cspo:transitTimeHours ?h .
+  OPTIONAL {
+    ?ea cspo:recordsEndOf ?leg ; cspo:eventTime ?arr .
+    OPTIONAL { ?ea cspo:recordTime ?arrRecorded }
+    FILTER (COALESCE(?arrRecorded, ?arr) <= ?now)
+  }
+  BIND (xsd:integer(ROUND(?h * (1 + ?tol) * 60)) AS ?min)
+  BIND (CONCAT("PT", STR(?min), "M") AS ?dur)
+  # Fälligkeit = Abfahrt + Dauer. Die Dauer per STRDT rechnen rdflib und Jena, Oxigraph nicht
+  # (Ergebnis bleibt leer); per xsd:dayTimeDuration(…) rechnet Oxigraph, rdflib nicht. Daher
+  # STRDT zuerst, die Umwandlung nur, wenn das leer bleibt (IF wertet nur den gewählten Zweig aus).
+  BIND (?dep + STRDT(?dur, xsd:dayTimeDuration) AS ?dueA)
+  BIND (IF(BOUND(?dueA), ?dueA, ?dep + xsd:dayTimeDuration(?dur)) AS ?due)
+  FILTER (COALESCE(?arr, ?now) > ?due)
+  BIND (IF(BOUND(?arr), "verspätet angekommen", "überfällig") AS ?status)
+}

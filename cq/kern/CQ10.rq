@@ -1,0 +1,19 @@
+# CQ10 (Kern-ID V4, Teil aus CSP-O 0.2.0): Welche Ausweichrelationen gibt es für eine betroffene
+# Relation, und sind sie im selben Intervall selbst betroffen?
+# Setzt Regel R1 voraus (cspo:alternativeLaneTo). Anders als Indikator I5, der nur die unbetroffenen
+# Ausweichrelationen nennt, nennt die CQ alle und sagt, ob sich eine Wirkung auf ihnen mit dem
+# Intervall überschneidet.
+# Parameter: keine
+PREFIX cspo: <https://w3id.org/csp-o#>
+SELECT ?event ?lane ?alternative ?mode ?alternativeAffected WHERE {
+  ?imp cspo:impactOf ?event ; cspo:impactOn ?lane ; cspo:validFrom ?vf .
+  OPTIONAL { ?imp cspo:validUntil ?vu }
+  ?lane a cspo:Lane ; cspo:alternativeLaneTo ?alternative .
+  ?alternative cspo:hasTransportMode ?mode .
+  BIND (EXISTS {
+    ?imp2 cspo:impactOn ?alternative ; cspo:validFrom ?vf2 .
+    OPTIONAL { ?imp2 cspo:validUntil ?vu2 }
+    FILTER ((!BOUND(?vu) || ?vf2 < ?vu) && (!BOUND(?vu2) || ?vu2 > ?vf))
+  } AS ?alternativeAffected)
+}
+ORDER BY ?event ?lane ?alternative

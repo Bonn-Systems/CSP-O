@@ -1,0 +1,104 @@
+# Fehlerhafte Testdaten zum Referenzmodul (tools/check_shapes.py).
+# Jeder Knoten ex:bad_… nennt mit ex:violates die Shapes, die ihn melden müssen,
+# und keine anderen; die Knoten ex:ok_… sind gültige Helfer und dürfen nichts auslösen.
+
+@prefix ex:      <https://w3id.org/csp-o/test#> .
+@prefix shp:     <https://w3id.org/csp-o/shapes#> .
+@prefix cspo:    <https://w3id.org/csp-o#> .
+@prefix iof:     <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix sosa:    <http://www.w3.org/ns/sosa/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# --- gültige Helfer ---
+ex:ok_DE a cspo:Country ; rdfs:label "Deutschland"@de ; cspo:isoCountryCode "DE" .
+ex:ok_Region a cspo:AdministrativeRegion ; rdfs:label "Hamburg"@de ; cspo:nutsCode "DE6" ; cspo:nutsLevel 1 ; cspo:locatedIn ex:ok_DE .
+ex:ok_Org a iof:Organization ; rdfs:label "Spedition Nord (fiktiv)"@de .
+ex:ok_HS a cspo:Commodity ; rdfs:label "Erdöl, nicht roh"@de ; cspo:hsCode "2710" .
+ex:ok_NST a cspo:Commodity ; rdfs:label "Mineralölerzeugnisse"@de ; cspo:inScheme cspo:NST2007 ; cspo:code "07" .
+ex:ok_Table a cspo:CorrespondenceTable ; rdfs:label "Umsteigeschlüssel (Beispiel)"@de .
+ex:ok_NST2 a cspo:Commodity ; rdfs:label "Chemische Erzeugnisse"@de ; cspo:inScheme cspo:NST2007 ; cspo:code "08" .
+ex:ok_Gauge a cspo:GaugingStation ; rdfs:label "Pegel (Beispiel)"@de ; cspo:locatedIn ex:ok_Region .
+ex:ok_Value a cspo:QuantityValue ; cspo:numericValue 512.0 ; cspo:hasUnit cspo:Centimetre .
+
+# --- Orte ---
+ex:bad_LocationNoLabel a cspo:Location ;
+    ex:violates shp:LocationLabelShape .
+ex:bad_CountryCode a cspo:Country ; rdfs:label "Deutschland"@de ; cspo:isoCountryCode "DEU" ;
+    ex:violates shp:CountryShape .
+ex:bad_RegionLevel a cspo:AdministrativeRegion ; rdfs:label "Hamburg (NUTS 2)"@de ;
+    cspo:nutsCode "DE60" ; cspo:nutsLevel 3 ; cspo:locatedIn ex:ok_Region ;
+    ex:violates shp:AdministrativeRegionShape .
+ex:bad_RegionPlaceholder a cspo:AdministrativeRegion ; rdfs:label "Region unbekannt"@de ;
+    cspo:nutsCode "DEZZZ" ; cspo:nutsLevel 3 ; cspo:locatedIn ex:ok_DE ;
+    ex:violates shp:AdministrativeRegionShape .
+ex:bad_Unspecified a cspo:UnspecifiedPlace ; rdfs:label "Region unbekannt"@de ; cspo:locatedIn ex:ok_Region ;
+    ex:violates shp:UnspecifiedPlaceShape .
+ex:bad_Unlocode a cspo:PortLocation ; rdfs:label "Hamburg"@de ; cspo:unlocode "DE HAM" ; cspo:locatedIn ex:ok_Region ;
+    ex:violates shp:TransportLocationShape .
+ex:bad_Iata a cspo:AirportLocation ; rdfs:label "Flughafen Hamburg"@de ; cspo:iataCode "ham" ; cspo:locatedIn ex:ok_Region ;
+    ex:violates shp:AirportLocationShape .
+
+# --- Gewässer und Anlagen ---
+ex:bad_WaterBodyNoLabel a cspo:WaterBody ;
+    ex:violates shp:WaterBodyShape .
+ex:bad_RiverKmDouble a cspo:GaugingStation ; rdfs:label "Pegel (Beispiel)"@de ; cspo:locatedIn ex:ok_Region ;
+    cspo:riverKm "623.1"^^xsd:double ;
+    ex:violates shp:RiverKmShape .
+ex:bad_FacilityNoLabel a cspo:Lock ; cspo:locatedIn ex:ok_Region ;
+    ex:violates shp:FacilityShape .
+
+ex:bad_RecordIdTwice a cspo:Lock ; rdfs:label "Schleuse (Beispiel)"@de ; cspo:locatedIn ex:ok_Region ;
+    cspo:recordIdentifier "euris/lock/1" , "euris/lock/2" ;
+    ex:violates shp:RecordIdentifierShape .
+ex:bad_RecordIdWithCode a cspo:PortLocation ; rdfs:label "Hamburg"@de ; cspo:unlocode "DEHAM" ; cspo:locatedIn ex:ok_Region ;
+    cspo:recordIdentifier "place/deham" ;
+    ex:violates shp:RecordIdentifierShape .
+
+# --- Akteure und Status ---
+ex:bad_AgentNoLabel a iof:Agent ;
+    ex:violates shp:AgentShape .
+ex:bad_Lei a iof:Organization ; rdfs:label "Reederei (fiktiv)"@de ; cspo:lei "123" ;
+    ex:violates shp:OrganizationShape .
+ex:bad_RegisteredTwice a iof:Organization ; rdfs:label "Händler (fiktiv)"@de ; cspo:registeredIn ex:ok_DE , ex:ok_Region ;
+    ex:violates shp:RegisteredInShape .
+ex:bad_StatusNoType a cspo:StatusAssertion ; cspo:statusOf ex:ok_Org ;
+    cspo:validFrom "2025-01-01T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:StatusAssertionShape .
+ex:bad_StatusPeriod a cspo:StatusAssertion ; cspo:statusOf ex:ok_Org ; cspo:hasStatusType cspo:SanctionTarget ;
+    cspo:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2025-01-01T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:StatusAssertionShape .
+ex:bad_RegimeNoSource a cspo:Regime ; rdfs:label "Sanktionsprogramm (Beispiel)"@de ;
+    ex:violates shp:RegimeShape .
+
+# --- Codes und Klassifikationsbrücken ---
+ex:bad_CommodityNoCode a cspo:Commodity ; rdfs:label "Ware ohne Code"@de ;
+    ex:violates shp:CommodityCodeShape .
+ex:bad_CorrespondenceNoTable a cspo:CodeCorrespondence ; cspo:fromCode ex:ok_HS ; cspo:toCode ex:ok_NST ; cspo:confidence 0.5 ;
+    ex:violates shp:CodeCorrespondenceShape .
+ex:bad_CorrespondenceConfidence a cspo:CodeCorrespondence ; cspo:fromCode ex:ok_HS ; cspo:toCode ex:ok_NST ;
+    cspo:confidence 1.5 ; cspo:accordingTo ex:ok_Table ;
+    ex:violates shp:CodeCorrespondenceShape .
+
+ex:bad_CorrespondenceSameScheme a cspo:CodeCorrespondence ; cspo:fromCode ex:ok_NST ; cspo:toCode ex:ok_NST2 ;
+    cspo:confidence 0.5 ; cspo:accordingTo ex:ok_Table ;
+    ex:violates shp:CodeCorrespondenceShape .
+ex:bad_CorrespondenceNoConfidence a cspo:CodeCorrespondence ; cspo:fromCode ex:ok_HS ; cspo:toCode ex:ok_NST ;
+    cspo:accordingTo ex:ok_Table ;
+    ex:violates shp:CodeCorrespondenceShape .
+
+# --- Beobachtungen ---
+ex:bad_ObservationSimpleNumber a cspo:Observation ; sosa:observedProperty cspo:WaterLevel ;
+    sosa:hasFeatureOfInterest ex:ok_Gauge ; sosa:hasSimpleResult 512.0 ;
+    sosa:resultTime "2026-09-01T12:00:00+02:00"^^xsd:dateTime ;
+    ex:violates shp:ObservationShape .
+ex:bad_ObservationNoTime a cspo:Observation ; sosa:observedProperty cspo:WaterLevel ;
+    sosa:hasFeatureOfInterest ex:ok_Gauge ; sosa:hasResult ex:ok_Value ;
+    ex:violates shp:ObservationShape .
+
+# --- Dokumente und Datenquellen ---
+ex:bad_DocumentNoLabel a cspo:Report ;
+    ex:violates shp:DocumentShape .
+ex:bad_SourceNoSovereignty a cspo:DataSource ; rdfs:label "Quelle (Beispiel)"@de ; dcterms:license "CC BY 4.0" ;
+    ex:violates shp:DataSourceShape .

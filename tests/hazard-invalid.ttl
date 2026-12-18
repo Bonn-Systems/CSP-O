@@ -1,0 +1,55 @@
+# Fehlerhafte Testdaten zum Gefährdungsmodul (tools/check_shapes.py).
+# Jeder Knoten ex:bad_… nennt mit ex:violates die Shapes, die ihn melden müssen,
+# und keine anderen; die Knoten ex:ok_… sind gültige Helfer und dürfen nichts auslösen.
+
+@prefix ex:   <https://w3id.org/csp-o/test#> .
+@prefix shp:  <https://w3id.org/csp-o/shapes#> .
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# --- gültige Helfer ---
+ex:ok_DE a cspo:Country ; rdfs:label "Deutschland"@de ; cspo:isoCountryCode "DE" .
+ex:ok_NL a cspo:Country ; rdfs:label "Niederlande"@de ; cspo:isoCountryCode "NL" .
+ex:ok_DE600 a cspo:AdministrativeRegion ; rdfs:label "Hamburg"@de ; cspo:nutsCode "DE600" ; cspo:nutsLevel 3 ; cspo:locatedIn ex:ok_DE .
+ex:ok_Elbe a cspo:WaterBody ; rdfs:label "Elbe"@de .
+ex:ok_Gauge a cspo:GaugingStation ; rdfs:label "Pegel (Beispiel)"@de ; cspo:locatedIn ex:ok_DE600 ; cspo:onWaterBody ex:ok_Elbe .
+
+# --- Ereignisse ---
+ex:bad_EventNegativeFatalities a cspo:ConflictEvent ; rdfs:label "Konflikt (fiktiv)"@de ;
+    cspo:eventStart "2024-03-01T00:00:00Z"^^xsd:dateTime ; cspo:fatalities -1 ;
+    ex:violates shp:EventDetailShape .
+ex:bad_EventTwoDamages a cspo:DisasterEvent ; rdfs:label "Sturm (fiktiv)"@de ;
+    cspo:eventStart "2024-03-01T00:00:00Z"^^xsd:dateTime ; cspo:damageUSD 10.0 , 20.0 ;
+    ex:violates shp:EventDetailShape .
+ex:bad_EventTwoEnds a cspo:PoliticalEvent ; rdfs:label "Protest (fiktiv)"@de ;
+    cspo:eventStart "2024-03-01T00:00:00Z"^^xsd:dateTime ;
+    cspo:eventEnd "2024-03-02T00:00:00Z"^^xsd:dateTime , "2024-03-03T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:EventDetailShape .
+
+# --- Gefährdungslagen ---
+ex:bad_HSNoPlace a cspo:HazardSituation ;
+    cspo:validFrom "2024-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2025-01-01T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:HazardSituationShape .
+ex:bad_HSTwoPlaces a cspo:HazardSituation ; cspo:hazardIn ex:ok_DE , ex:ok_NL ;
+    ex:violates shp:HazardSituationShape .
+ex:bad_HSReversed a cspo:HazardSituation ; cspo:hazardIn ex:ok_DE ;
+    cspo:validFrom "2025-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2024-01-01T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:HazardSituationShape .
+
+# --- Knotenzustände ---
+ex:bad_StateNoStatus a cspo:NodeStateRecord ; cspo:stateOf ex:ok_Gauge ;
+    cspo:validFrom "2024-08-21T06:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:NodeStateRecordShape .
+ex:bad_StateOtherStatus a cspo:NodeStateRecord ; cspo:stateOf ex:ok_Gauge ; cspo:hasNodeStatus ex:Flooded ;
+    cspo:validFrom "2024-08-21T06:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:NodeStateRecordShape .
+ex:bad_StateNoStart a cspo:NodeStateRecord ; cspo:stateOf ex:ok_Gauge ; cspo:hasNodeStatus cspo:NormalWater ;
+    ex:violates shp:NodeStateRecordShape .
+ex:bad_StateNoSubject a cspo:NodeStateRecord ; cspo:hasNodeStatus cspo:Closed ;
+    cspo:validFrom "2024-08-21T06:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:NodeStateRecordShape .
+
+# --- Ereignisarten ---
+ex:bad_EventTypeNoScheme a cspo:EventType ; cspo:code "x" ;
+    ex:violates shp:EventTypeShape .

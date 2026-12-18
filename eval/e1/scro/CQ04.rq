@@ -1,0 +1,37 @@
+# E1, IOF SCRO – CQ4: Welche Chargen sind aus einer exponierten Charge potenziell abgeleitet und damit
+# potenziell exponiert (Genealogie vorwärts)?
+# Teilantwort. SCRO hat keinen Begriff für eine Wirkung auf eine Route mit Gültigkeit (F2), also auch
+# kein Ereignis, dem eine Charge ausgesetzt wäre. Wirkung und Gültigkeit kommen deshalb von außen
+# (VALUES): die betroffene Route und das Intervall. Ab da rechnet SCRO mit eigenen Begriffen weiter:
+# Abschnitte (iof:TransportProcess), die iof:occursAt die Route und deren Intervall das der Wirkung
+# überlappt (wie R2), ihre Chargen (bfo:BFO_0000057, has participant at some time) und die Genealogie
+# vorwärts über iof:hasInput → iof:hasOutput. Wie R2 zählt der erste Ableitungsschritt nur, wenn er
+# nicht schon vor Beginn der Exposition endete (Ende > Beginn des Abschnitts und > Beginn der Wirkung).
+# Inferenz: rdfs:subClassOf* für Klassen; iof:hasSpecifiedOutput ⊑ iof:hasOutput ausgeschrieben.
+# E1-Felder: source lot
+# E1-Zusatzparameter: ?route, ?vf, ?vu – betroffene Route und Gültigkeit der Wirkung (nicht in SCRO darstellbar, aus ImpactClosureRail übernommen)
+# E1-Fehlt: event – kein Begriff für Wirkung oder Störereignis an einer Route; Schritt „Wirkung → Abschnitt“ nur mit Route und Intervall von außen
+# E1-Kurz: Wirkung von außen (Route L_Bonded_Roastery, 12.–15.09.); SCRO findet Leg3 → 4711 und vorwärts
+PREFIX iof:  <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX bfo:  <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+PREFIX s:    <https://w3id.org/csp-o/example/e1/scro#>
+SELECT DISTINCT ?source ?lot WHERE {
+  VALUES (?route ?vf ?vu) {
+    (s:L_Bonded_Roastery "2026-09-12T00:00:00+02:00"^^xsd:dateTime "2026-09-15T00:00:00+02:00"^^xsd:dateTime)
+  }
+  # Pflichtmuster zuerst (rdflib bindet so ?g2, bevor es den Pfad auswertet), OPTIONAL und FILTER danach
+  ?leg a/rdfs:subClassOf* iof:TransportProcess ; iof:occursAt ?route ; bfo:BFO_0000057 ?source ;
+       bfo:BFO_0000199 ?legTime .
+  ?source a/rdfs:subClassOf* iof:Lot .
+  ?legTime bfo:BFO_0000222/iof:hasValueExpressionAtAllTimes/iof:hasDateTimeInstantValue ?as .
+  ?step iof:hasInput ?source ; iof:hasOutput|iof:hasSpecifiedOutput ?g2 .      # erster Ableitungsschritt
+  ?g2 (^iof:hasInput/(iof:hasOutput|iof:hasSpecifiedOutput))* ?lot .            # weitere Schritte
+  OPTIONAL { ?legTime bfo:BFO_0000224/iof:hasValueExpressionAtAllTimes/iof:hasDateTimeInstantValue ?ae }
+  OPTIONAL { ?step bfo:BFO_0000199/bfo:BFO_0000224/iof:hasValueExpressionAtAllTimes/iof:hasDateTimeInstantValue ?se }
+  # Abschnitt überlappt die Wirkung; erster Schritt endete nicht vor Beginn der Exposition (wie R2)
+  FILTER (?as < ?vu && (!BOUND(?ae) || ?ae > ?vf))
+  FILTER (!BOUND(?se) || (?se > ?as && ?se > ?vf))
+}
+ORDER BY ?source ?lot

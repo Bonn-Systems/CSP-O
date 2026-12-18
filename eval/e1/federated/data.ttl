@@ -1,0 +1,144 @@
+###############################################################################
+#  E1 – Konfiguration FEDeRATED Semantic Model 0.3.0 (TNO)
+#  Quelle: github.com/federatedplatforms/FEDeRATED-Semantic-Model, Commit 756e1b5
+#  („version 0.3.0 hotfix“, 02.10.2026), Module DigitalTwin, Event, Location,
+#  LocationRoles, LegalPerson, ActorRoles (owl:versionInfo "v0.3.0").
+#
+#  Die Beispielfakten aus csp-o-examples.ttl und csp-o-resilience-examples.ttl,
+#  soweit FEDeRATED sie ausdrücken kann. Fakten-IDs (F1 …) und die Begründung
+#  für jedes nicht übersetzte Faktum stehen in eval/e1/README.md.
+#  Lokale Namen = lokale Namen der CSP-O-Beispiele.
+#
+#  FEDeRATED 0.3.0 kennt nur Ereignisse (fedevt:Event) mit Zeitstempel, Fracht,
+#  Ort, Akteur und Transportmittel. Ein Ereignis hat keinen Typ (Event.ttl,
+#  TODO: „the kind of event may not be recoverable from the triples“). Ob ein
+#  Ereignis Abfahrt oder Ankunft ist, steht hier deshalb nur in der freien
+#  Ortsrolle fedloc:locationRole ("Place of departure" / "Place of arrival",
+#  nach fedlcr:PlaceOfDeparture und fedlcr:PlaceOfArrival); das ist eine
+#  Konvention dieser Übersetzung, kein Begriff des Modells.
+#  Zeitstempel: fedevt:involvesTimestampDateTime hat den Wertebereich
+#  xsd:dateTimeStamp; die Abfrage wandelt mit STRDT in xsd:dateTime.
+###############################################################################
+
+@prefix f:      <https://w3id.org/csp-o/example/e1/federated#> .
+@prefix fedevt: <https://ontology.tno.nl/logistics/federated/Event#> .
+@prefix feddtw: <https://ontology.tno.nl/logistics/federated/DigitalTwin#> .
+@prefix fedloc: <https://ontology.tno.nl/logistics/federated/Location#> .
+@prefix fedlgp: <https://ontology.tno.nl/logistics/federated/LegalPerson#> .
+@prefix fedacr: <https://ontology.tno.nl/logistics/federated/ActorRoles#> .
+@prefix schema: <http://schema.org/> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+
+# --- F13 Chargen als Güter (keine Charge, keine Herkunftsbeziehung in FEDeRATED) ---
+f:LotGC4711     a feddtw:Goods .
+f:LotRC0815     a feddtw:Goods .
+f:LotRCPack     a feddtw:Goods .
+f:LotSample4711 a feddtw:Goods .
+f:LotGC4710     a feddtw:Goods .
+f:LotRC0814     a feddtw:Goods .
+f:LotBan88      a feddtw:Goods .
+f:LotBan77      a feddtw:Goods .
+f:LotBan77A     a feddtw:Goods .
+
+# --- Orte, Transportmittel, Akteur ---------------------------------------------
+f:FarmBV              a schema:Place .
+f:TerminalSantos      a fedloc:Terminal .
+f:CTHamburg           a fedloc:Terminal .
+f:CTB                 a fedloc:Terminal .
+f:BondedWHHamburg     a schema:Place ; fedloc:infrastructuralRole "warehouse" .
+f:RoasteryDuisburg    a schema:Place .
+f:RipeningCenterKoeln a schema:Place .
+f:VesselAtlantic a feddtw:Vessel ; feddtw:transportMeansMode "sea" .
+f:Train01        a feddtw:Train ; feddtw:transportMeansMode "rail" .
+f:Truck88        a feddtw:Truck ; feddtw:transportMeansMode "road" .
+f:FazendaBoaVista a fedlgp:LegalPerson ; fedlgp:legalPersonName "Fazenda Boa Vista (fiktiv)" .
+
+# --- F12 Ernte: Ereignis am Standort, Akteur in der Rolle Erzeuger ---------------
+f:Harvest a fedevt:Event ;
+    fedevt:involvesTimestamp [ a fedevt:Timestamp ; fedevt:involvesTimeClassification "actual" ;
+        fedevt:involvesTimestampDateTime "2026-07-10T18:00:00-03:00"^^xsd:dateTimeStamp ] ;
+    fedevt:involvesLocation [ a fedloc:BusinessLocation ; fedloc:involvesPlace f:FarmBV ] ;
+    fedevt:involvesCargo f:LotGC4711 ;
+    fedevt:involvesActor [ a fedlgp:Actor ; fedlgp:involvesLegalPerson f:FazendaBoaVista ;
+        fedlgp:explicitActorRole fedacr:Producer ] .
+
+# --- F7–F11 Transformationen: Ereignis mit Eingabe und Ausgabe als Fracht --------
+# fedevt:involvesCargo ist ungerichtet: Eingabe und Ausgabe sind nicht zu unterscheiden.
+f:Roast1 a fedevt:Event ;
+    fedevt:involvesTimestamp [ a fedevt:Timestamp ; fedevt:involvesTimeClassification "actual" ;
+        fedevt:involvesTimestampDateTime "2026-09-14T22:00:00+02:00"^^xsd:dateTimeStamp ] ;
+    fedevt:involvesLocation [ a fedloc:BusinessLocation ; fedloc:involvesPlace f:RoasteryDuisburg ] ;
+    fedevt:involvesCargo f:LotGC4711 , f:LotRC0815 .
+f:Pack1 a fedevt:Event ;
+    fedevt:involvesTimestamp [ a fedevt:Timestamp ; fedevt:involvesTimeClassification "actual" ;
+        fedevt:involvesTimestampDateTime "2026-09-15T20:00:00+02:00"^^xsd:dateTimeStamp ] ;
+    fedevt:involvesLocation [ a fedloc:BusinessLocation ; fedloc:involvesPlace f:RoasteryDuisburg ] ;
+    fedevt:involvesCargo f:LotRC0815 , f:LotRCPack .
+f:SampleRoast4711 a fedevt:Event ;
+    fedevt:involvesTimestamp [ a fedevt:Timestamp ; fedevt:involvesTimeClassification "actual" ;
+        fedevt:involvesTimestampDateTime "2026-09-08T10:30:00+02:00"^^xsd:dateTimeStamp ] ;
+    fedevt:involvesLocation [ a fedloc:BusinessLocation ; fedloc:involvesPlace f:BondedWHHamburg ] ;
+    fedevt:involvesCargo f:LotGC4711 , f:LotSample4711 .
+f:Roast0 a fedevt:Event ;
+    fedevt:involvesTimestamp [ a fedevt:Timestamp ; fedevt:involvesTimeClassification "actual" ;
+        fedevt:involvesTimestampDateTime "2026-09-11T23:00:00+02:00"^^xsd:dateTimeStamp ] ;
+    fedevt:involvesLocation [ a fedloc:BusinessLocation ; fedloc:involvesPlace f:RoasteryDuisburg ] ;
+    fedevt:involvesCargo f:LotGC4710 , f:LotRC0814 .
+f:SortPack1 a fedevt:Event ;
+    fedevt:involvesTimestamp [ a fedevt:Timestamp ; fedevt:involvesTimeClassification "actual" ;
+        fedevt:involvesTimestampDateTime "2026-09-23T14:00:00+02:00"^^xsd:dateTimeStamp ] ;
+    fedevt:involvesLocation [ a fedloc:BusinessLocation ; fedloc:involvesPlace f:RipeningCenterKoeln ] ;
+    fedevt:involvesCargo f:LotBan77 , f:LotBan77A .
+
+# --- F4, F5 Bahnabschnitte als Abfahrts- und Ankunftsereignis ------------------
+# Aus Beginn und Ende der Aktivitäten. Die Relation (Lane) hat FEDeRATED nicht; erkennbar
+# sind nur die Orte und das Transportmittel (feddtw:transportMeansMode "rail", freier Text).
+f:Leg3Departing a fedevt:Event ;
+    fedevt:involvesTimestamp [ a fedevt:Timestamp ; fedevt:involvesTimeClassification "actual" ;
+        fedevt:involvesTimestampDateTime "2026-09-11T20:00:00+02:00"^^xsd:dateTimeStamp ] ;
+    fedevt:involvesLocation [ a fedloc:BusinessLocation ; fedloc:involvesPlace f:BondedWHHamburg ;
+        fedloc:locationRole "Place of departure" ] ;
+    fedevt:involvesCargo f:LotGC4711 ; fedevt:involvesTransportMeans f:Train01 .
+f:Leg3Arriving a fedevt:Event ;
+    fedevt:involvesTimestamp [ a fedevt:Timestamp ; fedevt:involvesTimeClassification "actual" ;
+        fedevt:involvesTimestampDateTime "2026-09-12T16:00:00+02:00"^^xsd:dateTimeStamp ] ;
+    fedevt:involvesLocation [ a fedloc:BusinessLocation ; fedloc:involvesPlace f:RoasteryDuisburg ;
+        fedloc:locationRole "Place of arrival" ] ;
+    fedevt:involvesCargo f:LotGC4711 ; fedevt:involvesTransportMeans f:Train01 .
+f:Leg3bDeparting a fedevt:Event ;
+    fedevt:involvesTimestamp [ a fedevt:Timestamp ; fedevt:involvesTimeClassification "actual" ;
+        fedevt:involvesTimestampDateTime "2026-09-10T20:00:00+02:00"^^xsd:dateTimeStamp ] ;
+    fedevt:involvesLocation [ a fedloc:BusinessLocation ; fedloc:involvesPlace f:BondedWHHamburg ;
+        fedloc:locationRole "Place of departure" ] ;
+    fedevt:involvesCargo f:LotGC4710 ; fedevt:involvesTransportMeans f:Train01 .
+f:Leg3bArriving a fedevt:Event ;
+    fedevt:involvesTimestamp [ a fedevt:Timestamp ; fedevt:involvesTimeClassification "actual" ;
+        fedevt:involvesTimestampDateTime "2026-09-11T16:00:00+02:00"^^xsd:dateTimeStamp ] ;
+    fedevt:involvesLocation [ a fedloc:BusinessLocation ; fedloc:involvesPlace f:RoasteryDuisburg ;
+        fedloc:locationRole "Place of arrival" ] ;
+    fedevt:involvesCargo f:LotGC4710 ; fedevt:involvesTransportMeans f:Train01 .
+
+# --- F19, F20 Ereignisdatensätze der Beispiele (CQ13) ---------------------------
+# Erfassungszeit (cspo:recordTime): keine Entsprechung (fedevt:involvesTimeClassification
+# unterscheidet geplant, erwartet, tatsächlich …, nicht die Erfassung eines Datensatzes).
+f:EvtLeg1Departing a fedevt:Event ;
+    fedevt:UUID "7c1e4f9a-2b6d-4c1e-9a0b-3f4d5e6a7b8c" ;
+    fedevt:involvesTimestamp [ a fedevt:Timestamp ; fedevt:involvesTimeClassification "actual" ;
+        fedevt:involvesTimestampDateTime "2026-08-03T10:05:00-03:00"^^xsd:dateTimeStamp ] ;
+    fedevt:involvesLocation [ a fedloc:BusinessLocation ; fedloc:involvesPlace f:TerminalSantos ;
+        fedloc:locationRole "Place of departure" ] ;
+    fedevt:involvesCargo f:LotGC4711 ; fedevt:involvesTransportMeans f:VesselAtlantic .
+f:EvtLeg1Arriving a fedevt:Event ;
+    fedevt:UUID "0d9e8f7a-6b5c-4d3e-8f2a-1b0c9d8e7f6a" ;
+    fedevt:involvesTimestamp [ a fedevt:Timestamp ; fedevt:involvesTimeClassification "actual" ;
+        fedevt:involvesTimestampDateTime "2026-08-24T06:55:00+02:00"^^xsd:dateTimeStamp ] ;
+    fedevt:involvesLocation [ a fedloc:BusinessLocation ; fedloc:involvesPlace f:CTHamburg ;
+        fedloc:locationRole "Place of arrival" ] ;
+    fedevt:involvesCargo f:LotGC4711 ; fedevt:involvesTransportMeans f:VesselAtlantic .
+f:EvtB88Departing a fedevt:Event ;
+    fedevt:UUID "5a1f2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d" ;
+    fedevt:involvesTimestamp [ a fedevt:Timestamp ; fedevt:involvesTimeClassification "actual" ;
+        fedevt:involvesTimestampDateTime "2026-09-19T05:10:00+02:00"^^xsd:dateTimeStamp ] ;
+    fedevt:involvesLocation [ a fedloc:BusinessLocation ; fedloc:involvesPlace f:CTB ;
+        fedloc:locationRole "Place of departure" ] ;
+    fedevt:involvesCargo f:LotBan88 ; fedevt:involvesTransportMeans f:Truck88 .

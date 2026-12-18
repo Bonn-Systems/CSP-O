@@ -1,0 +1,29 @@
+# E1, EPCIS/CBV – CQ17: Aus welchen Erzeugungsstandorten kann eine verpackte Charge stammen (mögliche
+# Herkunft über die Genealogie rückwärts)?
+# Für eine gegebene verpackte Charge (Parameter ?lot; cq/kern/CQ17.rq sieht ihn ausdrücklich vor:
+# „für eine Charge: VALUES ?lot { … } ergänzen“). Ohne den Parameter kann EPCIS verpackte Chargen nicht
+# von anderen Transformationsausgaben trennen: CBV hat keinen Geschäftsschritt für das Verpacken in
+# Verbrauchereinheiten (commissioning und creating_class_instance decken Röstung und Verpackung ab,
+# packing ist Aggregation für den Versand). Gegeben sind die beiden verpackten Chargen des Beispiels.
+# Rückwärts über TransformationEvents (Ausgabe ← Eingabe) bis zu einer Charge, die keine
+# Transformation ausgibt; Erzeugungsstandort ist die bizLocation des Ereignisses, das sie in Umlauf
+# brachte (ObjectEvent, action ADD, bizStep commissioning; CBV: umfasst Ernte und Produktion).
+# „Belegt“ (R5) kann EPCIS nicht ausdrücken: jede Eingabe kann zu jeder Ausgabe beigetragen haben.
+# Inferenz: rdfs:subClassOf* für Klassen.
+# E1-Felder: lot site
+# E1-Zeigen: originLot
+# E1-Frageparameter: ?lot – die verpackte Charge; cq/kern/CQ17.rq sieht diesen Parameter vor
+# E1-Kurz: für die gegebene verpackte Charge; Transformationsereignisse rückwärts bis zur Inbetriebnahme (commissioning) am Standort
+PREFIX epcis: <https://ref.gs1.org/epcis/>
+PREFIX cbv:   <https://ref.gs1.org/cbv/>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?lot ?site ?originLot WHERE {
+  VALUES ?lot { <https://id.gs1.org/01/00614141100033/10/RRR-2026-0815-P>
+                <https://id.gs1.org/01/00614141100064/10/EC-2026-077-A> }
+  ?lot (^(epcis:outputQuantityList/epcis:epcClass)/(epcis:inputQuantityList/epcis:epcClass))* ?originLot .
+  ?commissioning a/rdfs:subClassOf* epcis:ObjectEvent ; epcis:action "ADD" ;
+                 epcis:bizStep cbv:BizStep-commissioning ;
+                 epcis:quantityList/epcis:epcClass ?originLot ; epcis:bizLocation ?site .
+  FILTER NOT EXISTS { ?anyTransformation epcis:outputQuantityList/epcis:epcClass ?originLot }
+}
+ORDER BY ?lot ?site

@@ -1,0 +1,235 @@
+###############################################################################
+#  CSP-O – SHACL-Shapes des Referenzmoduls 1.0.0
+#
+#  Jede Shape wird von tests/reference-invalid.ttl
+#  ausgelöst (tools/check_shapes.py).
+#  Validierung mit klassifizierter TBox als ont_graph und RDFS-Inferenz, wie in
+#  build.sh. Deshalb fehlt sh:class auf Properties mit Range: das Ziel bekäme
+#  den Range-Typ, die Prüfung wäre immer erfüllt; ein falsches Ziel fällt in
+#  den Shapes seines neuen Typs auf.
+###############################################################################
+
+@prefix shp:     <https://w3id.org/csp-o/shapes#> .
+@prefix cspo:    <https://w3id.org/csp-o#> .
+@prefix iof:     <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix sosa:    <http://www.w3.org/ns/sosa/> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+<https://w3id.org/csp-o/shapes/reference> a owl:Ontology ;
+    rdfs:label "CSP-O – SHACL-Shapes Referenzmodul"@de , "CSP-O – SHACL shapes of the reference module"@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> .
+
+shp: sh:declare [ sh:prefix "cspo" ; sh:namespace "https://w3id.org/csp-o#"^^xsd:anyURI ] ,
+               [ sh:prefix "sosa" ; sh:namespace "http://www.w3.org/ns/sosa/"^^xsd:anyURI ] .
+
+#################################################################
+#  Orte
+#################################################################
+
+shp:LocationLabelShape a sh:NodeShape ;
+    sh:targetClass cspo:Location ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:message "Ort ohne Label."@de ] .
+
+shp:CountryShape a sh:NodeShape ;
+    sh:targetClass cspo:Country ;
+    sh:property [ sh:path cspo:isoCountryCode ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:datatype xsd:string ; sh:pattern "^[A-Z]{2}$" ;
+                  sh:message "Ein Staat braucht genau einen ISO-3166-1-Alpha-2-Code."@de ] .
+
+shp:AdministrativeRegionShape a sh:NodeShape ;
+    sh:targetClass cspo:AdministrativeRegion ;
+    sh:property [ sh:path cspo:nutsCode ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:datatype xsd:string ; sh:pattern "^[A-Z]{2}[0-9A-Z]{0,3}$" ;
+                  sh:message "Eine Region braucht genau einen NUTS-Code wie DE6, DE60 oder DE600."@de ] ;
+    sh:property [ sh:path cspo:nutsLevel ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:datatype xsd:integer ; sh:minInclusive 0 ; sh:maxInclusive 3 ;
+                  sh:message "Eine Region braucht genau eine NUTS-Ebene von 0 bis 3."@de ] ;
+    sh:property [ sh:path cspo:locatedIn ; sh:minCount 1 ;
+                  sh:message "Eine Region liegt in ihrer übergeordneten Region oder ihrem Staat."@de ] ;
+    sh:sparql [
+        sh:message "Die NUTS-Ebene ist die Länge des Codes minus 2; Platzhalter wie BEXXX oder DEZZZ sind keine Regionen."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this cspo:nutsCode ?value .
+              OPTIONAL { $this cspo:nutsLevel ?level }
+              FILTER (REGEX(SUBSTR(STR(?value), 3), "^[XZ]+$") || (BOUND(?level) && ?level != STRLEN(STR(?value)) - 2))
+            }""" ] .
+
+shp:UnspecifiedPlaceShape a sh:NodeShape ;
+    sh:targetClass cspo:UnspecifiedPlace ;
+    sh:property [ sh:path cspo:locatedIn ; sh:maxCount 1 ; sh:class cspo:Country ;
+                  sh:message "Ein nicht näher bestimmter Ort liegt höchstens in seinem Staat."@de ] .
+
+shp:TransportLocationShape a sh:NodeShape ;
+    sh:targetClass cspo:TransportLocation ;
+    sh:property [ sh:path cspo:unlocode ; sh:maxCount 1 ;
+                  sh:datatype xsd:string ; sh:pattern "^[A-Z]{2}[A-Z2-9]{3}$" ;
+                  sh:message "UN/LOCODE: zwei Buchstaben Land und drei Zeichen, ohne Leerzeichen."@de ] ;
+    sh:property [ sh:path cspo:locatedIn ; sh:minCount 1 ;
+                  sh:message "Ein Hafen- oder Flughafenort liegt in einer Region oder einem Staat."@de ] .
+
+shp:AirportLocationShape a sh:NodeShape ;
+    sh:targetClass cspo:AirportLocation ;
+    sh:property [ sh:path cspo:iataCode ; sh:maxCount 1 ;
+                  sh:datatype xsd:string ; sh:pattern "^[A-Z]{3}$" ;
+                  sh:message "IATA-Code: drei Großbuchstaben."@de ] .
+
+#################################################################
+#  Gewässer und Anlagen
+#################################################################
+
+shp:WaterBodyShape a sh:NodeShape ;
+    sh:targetClass cspo:WaterBody ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:message "Gewässer ohne Label."@de ] .
+
+shp:RiverKmShape a sh:NodeShape ;
+    sh:targetSubjectsOf cspo:riverKm ;
+    sh:property [ sh:path cspo:riverKm ; sh:maxCount 1 ; sh:datatype xsd:decimal ;
+                  sh:message "Höchstens ein Fluss-Kilometer, als xsd:decimal."@de ] .
+
+shp:FacilityShape a sh:NodeShape ;
+    sh:targetClass iof:Facility ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:message "Anlage ohne Label."@de ] ;
+    sh:property [ sh:path cspo:locatedIn ; sh:minCount 1 ; sh:severity sh:Warning ;
+                  sh:message "Eine Anlage sollte in einem Ort liegen."@de ] .
+
+shp:RecordIdentifierShape a sh:NodeShape ;
+    sh:targetSubjectsOf cspo:recordIdentifier ;
+    sh:property [ sh:path cspo:recordIdentifier ; sh:maxCount 1 ; sh:datatype xsd:string ;
+                  sh:message "Höchstens eine Datensatzkennung (xsd:string)."@de ] ;
+    sh:sparql [
+        sh:message "Wer eine fachliche Kennung hat (UN/LOCODE, IATA, NUTS, ISO, LEI), braucht keine Datensatzkennung."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this cspo:recordIdentifier ?r ; cspo:unlocode|cspo:iataCode|cspo:nutsCode|cspo:isoCountryCode|cspo:lei ?code .
+            }""" ] .
+
+#################################################################
+#  Akteure und Status
+#################################################################
+
+shp:AgentShape a sh:NodeShape ;
+    sh:targetClass iof:Agent ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ;
+                  sh:message "Akteur ohne Label."@de ] .
+
+shp:OrganizationShape a sh:NodeShape ;
+    sh:targetClass iof:Organization ;
+    sh:property [ sh:path cspo:lei ; sh:maxCount 1 ;
+                  sh:datatype xsd:string ; sh:pattern "^[A-Z0-9]{18}[0-9]{2}$" ;
+                  sh:message "LEI: 18 alphanumerische Zeichen und 2 Prüfziffern."@de ] .
+
+shp:RegisteredInShape a sh:NodeShape ;
+    sh:targetSubjectsOf cspo:registeredIn ;
+    sh:property [ sh:path cspo:registeredIn ; sh:maxCount 1 ;
+                  sh:message "Ein Akteur hat seinen Sitz in höchstens einem Ort."@de ] .
+
+shp:StatusAssertionShape a sh:NodeShape ;
+    sh:targetClass cspo:StatusAssertion ;
+    sh:property [ sh:path cspo:statusOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "Eine Statusaussage nennt genau einen Träger (IRI)."@de ] ;
+    sh:property [ sh:path cspo:hasStatusType ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( cspo:SanctionTarget cspo:AuthorisedEconomicOperator cspo:InfrastructureOperator ) ;
+                  sh:message "Eine Statusaussage nennt genau einen bekannten Statustyp."@de ] ;
+    sh:property [ sh:path cspo:underRegime ; sh:maxCount 1 ;
+                  sh:message "Eine Statusaussage gilt unter höchstens einer Regelung."@de ] ;
+    sh:property [ sh:path cspo:validFrom ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+                  sh:lessThan cspo:validUntil ;
+                  sh:message "Eine Statusaussage braucht einen Beginn vor ihrem Ende."@de ] .
+
+shp:RegimeShape a sh:NodeShape ;
+    sh:targetClass cspo:Regime ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:message "Regelung ohne Label."@de ] ;
+    sh:property [ sh:path cspo:fromSource ; sh:minCount 1 ;
+                  sh:message "Eine Regelung nennt mindestens eine Datenquelle."@de ] .
+
+#################################################################
+#  Codes und Klassifikationsbrücken
+#################################################################
+
+shp:CommodityCodeShape a sh:NodeShape ;
+    sh:targetClass cspo:Commodity ;
+    sh:or ( [ sh:path cspo:hsCode ; sh:minCount 1 ]
+            [ sh:and ( [ sh:path cspo:code ; sh:minCount 1 ] [ sh:path cspo:inScheme ; sh:minCount 1 ] ) ]
+            [ sh:in ( cspo:UnclassifiedGoods ) ] ) ;
+    sh:message "Eine Ware braucht einen HS-Code oder Code und Klassifikation (Ausnahme: cspo:UnclassifiedGoods)."@de ;
+    sh:property [ sh:path cspo:code ; sh:maxCount 1 ; sh:datatype xsd:string ;
+                  sh:message "Höchstens ein Code je Ware."@de ] ;
+    sh:property [ sh:path cspo:inScheme ; sh:maxCount 1 ;
+                  sh:message "Eine Ware gehört zu höchstens einer Klassifikation."@de ] .
+
+shp:CodeCorrespondenceShape a sh:NodeShape ;
+    sh:targetClass cspo:CodeCorrespondence ;
+    sh:property [ sh:path cspo:fromCode ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:disjoint cspo:toCode ;
+                  sh:message "Eine Klassifikationsbrücke verbindet genau einen Code mit einem anderen."@de ] ;
+    sh:property [ sh:path cspo:toCode ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Eine Klassifikationsbrücke hat genau einen Ziel-Code."@de ] ;
+    sh:property [ sh:path cspo:confidence ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ;
+                  sh:minInclusive 0 ; sh:maxInclusive 1 ;
+                  sh:message "Konfidenz: genau ein Wert zwischen 0 und 1 (xsd:decimal)."@de ] ;
+    sh:property [ sh:path cspo:accordingTo ; sh:minCount 1 ; sh:maxCount 1 ; sh:class cspo:CorrespondenceTable ;
+                  sh:message "Eine Klassifikationsbrücke nennt genau einen Umsteigeschlüssel."@de ] ;
+    sh:sparql [
+        sh:message "Eine Klassifikationsbrücke verbindet Codes zweier verschiedener Klassifikationen."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this cspo:fromCode ?a ; cspo:toCode ?b .
+              { ?a cspo:inScheme ?s . ?b cspo:inScheme ?s }
+              UNION { ?a cspo:hsCode ?x . ?b cspo:hsCode ?y }
+              UNION { ?a cspo:hsCode ?x . ?b cspo:inScheme cspo:HS }
+              UNION { ?a cspo:inScheme cspo:HS . ?b cspo:hsCode ?y }
+            }""" ] .
+
+#################################################################
+#  Beobachtungen
+#################################################################
+
+shp:ObservationShape a sh:NodeShape ;
+    sh:targetClass cspo:Observation ;
+    sh:property [ sh:path sosa:observedProperty ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:nodeKind sh:IRI ; sh:class cspo:ObservableProperty ;
+                  sh:message "Genau eine Beobachtungsgröße (IRI)."@de ] ;
+    sh:property [ sh:path sosa:hasFeatureOfInterest ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "Genau ein Gegenstand der Beobachtung (IRI)."@de ] ;
+    sh:xone ( [ sh:path sosa:hasResult ; sh:minCount 1 ] [ sh:path sosa:hasSimpleResult ; sh:minCount 1 ] ) ;
+    sh:property [ sh:path sosa:hasResult ; sh:maxCount 1 ; sh:class cspo:QuantityValue ;
+                  sh:message "Ein Ergebnis mit Einheit ist eine cspo:QuantityValue."@de ] ;
+    sh:property [ sh:path sosa:hasSimpleResult ; sh:maxCount 1 ;
+                  sh:message "Höchstens ein einfaches Ergebnis."@de ] ;
+    sh:property [ sh:path sosa:resultTime ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+                  sh:message "Höchstens eine Ergebniszeit (xsd:dateTime)."@de ] ;
+    sh:property [ sh:path cspo:ofCommodity ; sh:maxCount 1 ;
+                  sh:message "Eine Beobachtung betrifft höchstens eine Ware."@de ] ;
+    sh:or ( [ sh:path sosa:resultTime ; sh:minCount 1 ] [ sh:path cspo:validFrom ; sh:minCount 1 ] ) ;
+    sh:sparql [
+        sh:message "Ein Zahlenergebnis braucht eine Einheit: sosa:hasResult mit cspo:QuantityValue statt sosa:hasSimpleResult."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this sosa:hasSimpleResult ?value .
+              FILTER (isNumeric(?value))
+            }""" ] .
+
+#################################################################
+#  Dokumente und Datenquellen
+#################################################################
+
+shp:DocumentShape a sh:NodeShape ;
+    sh:targetClass cspo:Document ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:message "Dokument ohne Label."@de ] .
+
+shp:DataSourceShape a sh:NodeShape ;
+    sh:targetClass cspo:DataSource ;
+    sh:property [ sh:path cspo:hasSovereignty ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( cspo:EUSovereign cspo:OpenReplicable cspo:USPrivate cspo:Restricted ) ;
+                  sh:message "Eine Datenquelle braucht genau eine Souveränitätsstufe."@de ] ;
+    sh:property [ sh:path dcterms:license ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "Die Lizenz ist eine IRI, z. B. https://www.govdata.de/dl-de/by-2-0."@de ] .

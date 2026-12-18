@@ -1,0 +1,17 @@
+kennung	csp-o	art	anmerkung
+https://id.gs1.org/414/0614141000012	FarmBV	GLN	fiktiv, Basisnummer 0614141 aus den GS1-Beispielen
+https://id.gs1.org/414/0614141000029	TerminalSantos	GLN	fiktiv
+https://id.gs1.org/414/0614141000036	CTHamburg	GLN	fiktiv
+https://id.gs1.org/414/0614141000043	BondedWHHamburg	GLN	fiktiv
+https://id.gs1.org/414/0614141000050	RoasteryDuisburg	GLN	fiktiv
+https://id.gs1.org/414/0614141000074	CTB	GLN	fiktiv
+https://id.gs1.org/414/0614141000081	RipeningCenterKoeln	GLN	fiktiv
+https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4711	LotGC4711	LGTIN	GTIN Rohkaffee (fiktiv), Charge = cspo:lotNumber
+https://id.gs1.org/01/00614141100026/10/RRR-2026-0815	LotRC0815	LGTIN	GTIN Röstkaffee lose (fiktiv)
+https://id.gs1.org/01/00614141100033/10/RRR-2026-0815-P	LotRCPack	LGTIN	GTIN Röstkaffee 500 g (fiktiv)
+https://id.gs1.org/01/00614141100026/10/BR-MG-2026-4711-M	LotSample4711	LGTIN	Röstmuster, GTIN Röstkaffee lose
+https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4710	LotGC4710	LGTIN	Vergleichscharge
+https://id.gs1.org/01/00614141100026/10/RRR-2026-0814	LotRC0814	LGTIN	Vergleichscharge
+https://id.gs1.org/01/00614141100057/10/EC-2026-088	LotBan88	LGTIN	GTIN Bananen (fiktiv)
+https://id.gs1.org/01/00614141100057/10/EC-2026-077	LotBan77	LGTIN	GTIN Bananen (fiktiv)
+https://id.gs1.org/01/00614141100064/10/EC-2026-077-A	LotBan77A	LGTIN	GTIN Bananen Klasse I verpackt (fiktiv)

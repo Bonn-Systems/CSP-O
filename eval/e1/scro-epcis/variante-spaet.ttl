@@ -1,0 +1,14 @@
+# E1, SCRO + EPCIS – Abwandlung „spät angekommen“ (CQ13): LegB88_2 kommt um 16:10 an, eine
+# Stunde nach seiner Fälligkeit (15:10); die Ankunftsmeldung ist um 16:15 erfasst. Wie
+# tests/test_cq_kern.py (late_arrival).
+@prefix se:     <https://w3id.org/csp-o/example/e1/scro-epcis#> .
+@prefix epcis: <https://ref.gs1.org/epcis/> .
+@prefix cbv:   <https://ref.gs1.org/cbv/> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+
+se:EvtB88Arriving a epcis:ObjectEvent ;
+    epcis:action "OBSERVE" ; epcis:bizStep cbv:BizStep-arriving ;
+    epcis:eventTime  "2026-09-19T16:10:00+02:00"^^xsd:dateTimeStamp ; epcis:eventTimeZoneOffset "+02:00" ;
+    epcis:recordTime "2026-09-19T16:15:00+02:00"^^xsd:dateTimeStamp ;
+    epcis:readPoint <https://id.gs1.org/414/0614141000081> ;                 # RipeningCenterKoeln
+    epcis:quantityList [ a epcis:QuantityElement ; epcis:epcClass <https://id.gs1.org/01/00614141100057/10/EC-2026-088> ] .

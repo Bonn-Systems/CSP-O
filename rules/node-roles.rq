@@ -1,0 +1,72 @@
+# Knotenklassen aus den Strömen eines beobachteten Netzes.
+#
+# Die Rolle eines Knotens ist keine eigene Situation (Konflikt (h), siehe csp-o-core.ttl). In CSP-O ist der Knoten selbst ein Element des Netzes (cspo:Node): Die Rolle wird seine
+# Knotenklasse, die Waren hängen mit cspo:ofCommodity am Knoten.
+# Einen Zeitraum hat die Knotenklasse nicht.
+#
+#   Umschlag:   Knoten an einem Ende eines See-, Binnenschiffs- oder Luftstroms des Netzes, wenn
+#               er einen Verkehrsort, Hafen, Flughafen oder ein Terminal darstellt.
+#   Quelle:     Herkunftsknoten eines Stroms in eine Fokusregion, wenn sein Ort in keiner
+#               Fokusregion des Netzes liegt.
+#   Senke:      jede Fokusregion (ihre Bevölkerung), Krankenhäuser und Dialysezentren in ihr
+#               (die Bedarfsorte, die der Datenraum über `demands` mit ATC-Codes verbindet).
+#   Produktion: Industrieanlagen (E-PRTR) in einer Fokusregion.
+#
+# Für Fokusregionen und Anlagen, die noch an keinem Strom-Ende stehen, legt die Regel den Knoten
+# an, mit der IRI <Ort>/node. cspo:UnclassifiedGoods sagt über einen Knoten
+# nichts und bleibt weg. FILTER … IN statt VALUES: rdflib legt die Reihenfolge der
+# Verknüpfung beim Parsen fest.
+
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+CONSTRUCT {
+  ?node a cspo:Node , ?class ;
+        ?represents ?place ;
+        rdfs:label ?label ;
+        cspo:ofCommodity ?goods .
+  ?net cspo:includesNode ?node .
+}
+WHERE {
+  {
+    ?net a cspo:ObservedNetwork .
+    ?f cspo:belongsToNetwork ?net ; cspo:flowMode ?mode .
+    FILTER (?mode IN (cspo:Maritime, cspo:InlandWaterway, cspo:Air))
+    ?f cspo:fromNode|cspo:toNode ?node .
+    ?node cspo:representsArea|cspo:representsFacility ?place .
+    ?place a ?placeClass .
+    FILTER (?placeClass IN (cspo:TransportLocation, cspo:PortLocation, cspo:AirportLocation, cspo:Terminal))
+    OPTIONAL { ?f cspo:ofCommodity ?goods FILTER (?goods != cspo:UnclassifiedGoods) }
+    BIND (cspo:TransshipmentNode AS ?class)
+  }
+  UNION
+  {
+    ?net a cspo:ObservedNetwork ; cspo:focusRegion ?focus .
+    ?f cspo:belongsToNetwork ?net ; cspo:fromNode ?node ; cspo:toNode ?destNode .
+    ?destNode cspo:representsArea|cspo:representsFacility ?dest .
+    ?dest cspo:locatedIn* ?focus .
+    ?node cspo:representsArea|cspo:representsFacility ?place .
+    FILTER NOT EXISTS { ?net cspo:focusRegion ?anyFocus . ?place cspo:locatedIn* ?anyFocus }
+    OPTIONAL { ?f cspo:ofCommodity ?goods FILTER (?goods != cspo:UnclassifiedGoods) }
+    BIND (cspo:SourceNode AS ?class)
+  }
+  UNION
+  {
+    ?net a cspo:ObservedNetwork ; cspo:focusRegion ?place .
+    OPTIONAL { ?place rdfs:label ?label }
+    BIND (cspo:SinkNode AS ?class)
+    BIND (cspo:representsArea AS ?represents)
+    BIND (IRI(CONCAT(STR(?place), "/node")) AS ?node)
+  }
+  UNION
+  {
+    ?net a cspo:ObservedNetwork ; cspo:focusRegion ?focus .
+    ?place cspo:locatedIn* ?focus .
+    ?place a ?placeClass .
+    FILTER (?placeClass IN (cspo:Hospital, cspo:DialysisCenter, cspo:IndustrialFacility))
+    OPTIONAL { ?place rdfs:label ?label }
+    BIND (IF(?placeClass = cspo:IndustrialFacility, cspo:ProductionNode, cspo:SinkNode) AS ?class)
+    BIND (cspo:representsFacility AS ?represents)
+    BIND (IRI(CONCAT(STR(?place), "/node")) AS ?node)
+  }
+}

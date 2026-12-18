@@ -1,0 +1,13 @@
+# C2 (Datenraum-CQ K2): Nach welcher Methode und wie ist die Kritikalitätsbewertung von ⟨G⟩
+# entstanden: nachrechenbar (cspo:Derivation) oder von einem Menschen festgelegt?
+# Parameter: ?G (Warenkategorie)
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+SELECT ?assessment ?method ?activity ?kind WHERE {
+  ?assessment a cspo:CriticalityAssessment ; cspo:assesses ?G ; cspo:accordingTo ?method ;
+              prov:wasGeneratedBy ?activity .
+  OPTIONAL { ?activity a ?kind . FILTER (?kind IN (cspo:Derivation, cspo:HumanAssertion)) }
+}

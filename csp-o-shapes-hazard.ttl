@@ -1,0 +1,55 @@
+###############################################################################
+#  CSP-O – SHACL-Shapes des Gefährdungsmoduls 1.0.0
+#
+#  Beginn und Ende eines Störereignisses prüft
+#  shp:DisruptiveEventShape des Resilienzmoduls. Jede Shape wird von
+#  tests/hazard-invalid.ttl ausgelöst (tools/check_shapes.py).
+###############################################################################
+
+@prefix shp:  <https://w3id.org/csp-o/shapes#> .
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://w3id.org/csp-o/shapes/hazard> a owl:Ontology ;
+    rdfs:label "CSP-O – SHACL-Shapes Gefährdungsmodul"@de , "CSP-O – SHACL shapes of the hazard module"@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> .
+
+shp: sh:declare [ sh:prefix "cspo" ; sh:namespace "https://w3id.org/csp-o#"^^xsd:anyURI ] .
+
+shp:EventDetailShape a sh:NodeShape ;
+    sh:targetClass cspo:DisruptiveEvent ;
+    sh:property [ sh:path cspo:fatalities ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ;
+                  sh:message "Höchstens eine Zahl der Todesopfer, nicht negativ."@de ] ;
+    sh:property [ sh:path cspo:damageUSD ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0 ;
+                  sh:message "Höchstens ein Schaden in USD, nicht negativ."@de ] ;
+    sh:property [ sh:path cspo:eventEnd ; sh:maxCount 1 ;
+                  sh:message "Ein Störereignis hat höchstens ein Ende."@de ] .
+
+shp:HazardSituationShape a sh:NodeShape ;
+    sh:targetClass cspo:HazardSituation ;
+    sh:property [ sh:path cspo:hazardIn ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Eine Gefährdungslage gilt für genau einen Ort."@de ] ;
+    sh:property [ sh:path cspo:validFrom ; sh:maxCount 1 ; sh:datatype xsd:dateTime ; sh:lessThan cspo:validUntil ;
+                  sh:message "Höchstens ein Beginn, vor dem Ende."@de ] .
+
+shp:NodeStateRecordShape a sh:NodeShape ;
+    sh:targetClass cspo:NodeStateRecord ;
+    sh:property [ sh:path cspo:stateOf ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Ein Knotenzustand betrifft genau eine Anlage oder einen Ort."@de ] ;
+    sh:property [ sh:path cspo:hasNodeStatus ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( cspo:Operating cspo:RestrictedOperation cspo:Closed cspo:BelowMeanLowWater cspo:NormalWater
+                          cspo:AboveMeanHighWater cspo:StatusUnknown ) ;
+                  sh:message "Ein Knotenzustand hat genau einen Status aus der Werteliste."@de ] ;
+    sh:property [ sh:path cspo:validFrom ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ; sh:lessThan cspo:validUntil ;
+                  sh:message "Ein Knotenzustand gilt ab genau einem Zeitpunkt, vor seinem Ende."@de ] .
+
+shp:EventTypeShape a sh:NodeShape ;
+    sh:targetClass cspo:EventType ;
+    sh:property [ sh:path cspo:code ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Eine Ereignisart hat genau einen Code."@de ] ;
+    sh:property [ sh:path cspo:inScheme ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Eine Ereignisart gehört zu genau einer Klassifikation."@de ] .

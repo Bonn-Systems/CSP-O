@@ -1,0 +1,215 @@
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix ex: <urn:example:> .
+@prefix iof: <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/csp-o/data/case-hamburg> a owl:Ontology ;
+    owl:imports <https://w3id.org/csp-o/assessment> .
+
+ex:bad-hz-assessment a cspo:RiskAssessment ;
+    prov:wasGeneratedBy ex:ok-run ;
+    cspo:accordingTo ex:ok-amethod ;
+    cspo:assesses ex:ok-cn ;
+    cspo:hasIndicatorValue ex:ok-iv-risk .
+
+ex:ok-amethod2 a cspo:AssessmentMethod ;
+    rdfs:label "Scoring 2" .
+
+ex:ok-cat-cpa a cspo:Commodity ;
+    cspo:code "21" ;
+    cspo:inScheme cspo:CPA21 .
+
+ex:ok-cat-cpa2 a cspo:Commodity ;
+    cspo:code "20" ;
+    cspo:inScheme cspo:CPA21 .
+
+ex:ok-cat2 a cspo:Commodity ;
+    cspo:code "GT07" ;
+    cspo:inScheme cspo:NST2007 .
+
+<urn:example:ok-deham/node> a cspo:Node ;
+    rdfs:label "Hamburg" ;
+    cspo:representsArea ex:ok-deham .
+
+ex:ok-depmethod a cspo:DependencyMethod ;
+    rdfs:label "Method" .
+
+ex:ok-depmethod2 a cspo:DependencyMethod ;
+    rdfs:label "Method 2" .
+
+ex:ok-etype a cspo:EventType ;
+    cspo:code "nat-hyd-flo" ;
+    cspo:inScheme cspo:EMDATTypes .
+
+ex:ok-flow a cspo:MaterialFlow,
+        cspo:ODFlow ;
+    cspo:accordingTo ex:ok-survey ;
+    cspo:belongsToNetwork ex:ok-net,
+        ex:ok-net2 ;
+    cspo:flowBasis cspo:ObservedImpact ;
+    cspo:flowMode cspo:Road ;
+    cspo:flowRate <urn:example:ok-flow/rate> ;
+    cspo:fromNode <urn:example:ok-de600/node> ;
+    cspo:fromSource ex:ok-src ;
+    cspo:hasFlowStatus cspo:Actual ;
+    cspo:ofCommodity cspo:UnclassifiedGoods ;
+    cspo:referenceYear 2024 ;
+    cspo:toNode <urn:example:ok-dea23/node> ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:ok-hazard a cspo:HazardSituation ;
+    cspo:hazardIn ex:ok-cn .
+
+ex:ok-hazard2 a cspo:HazardSituation ;
+    cspo:hazardIn ex:ok-de .
+
+ex:ok-iv a cspo:IndicatorValue ;
+    cspo:numericValue 0.5 ;
+    cspo:ofIndicator cspo:DemandIntensity .
+
+ex:ok-iv-stock2 a cspo:IndicatorValue ;
+    cspo:numericValue 3.0 ;
+    cspo:ofIndicator cspo:MinimumStockCoverage .
+
+ex:ok-iv3 a cspo:IndicatorValue ;
+    cspo:numericValue 0.7 ;
+    cspo:ofIndicator cspo:DemandIntensity .
+
+ex:ok-list a cspo:CriticalProductList ;
+    rdfs:label "List" ;
+    cspo:fromSource ex:ok-src .
+
+ex:ok-list2 a cspo:CriticalProductList ;
+    rdfs:label "List 2" ;
+    cspo:fromSource ex:ok-src .
+
+ex:ok-listing-under-bad-list a cspo:CriticalityListing ;
+    cspo:accordingTo ex:bad-list-class-not-defined ;
+    cspo:hasCriticalityClass cspo:LowClass ;
+    cspo:lists ex:ok-cat .
+
+ex:ok-regime a cspo:Regime ;
+    rdfs:label "Regime" ;
+    cspo:fromSource ex:ok-src .
+
+ex:ok-regime2 a cspo:Regime ;
+    rdfs:label "Regime 2" ;
+    cspo:fromSource ex:ok-src .
+
+ex:ok-req-under-bad-regime a cspo:AvailabilityRequirement ;
+    cspo:accordingTo ex:bad-regime-level-not-defined ;
+    cspo:hasIndicatorValue ex:ok-iv-stock ;
+    cspo:requirementFor ex:ok-cat .
+
+ex:ok-rhein a cspo:WaterBody ;
+    rdfs:label "Rhein" .
+
+ex:ok-src2 a cspo:DataSource ;
+    rdfs:label "Source 2" ;
+    cspo:hasSovereignty cspo:EUSovereign .
+
+ex:ok-station a cspo:GaugingStation ;
+    rdfs:label "KÖLN" ;
+    cspo:locatedIn ex:ok-dea23 .
+
+ex:ok-station2 a cspo:GaugingStation ;
+    rdfs:label "DÜSSELDORF" ;
+    cspo:locatedIn ex:ok-dea23 .
+
+ex:ok-status-under-bad-regime a cspo:StatusAssertion ;
+    cspo:hasStatusType cspo:SanctionTarget ;
+    cspo:statusOf ex:ok-actor ;
+    cspo:underRegime ex:bad-regime-status-not-defined ;
+    cspo:validFrom "2024-01-01T00:00:00+00:00"^^xsd:dateTime ;
+    cspo:validUntil "2025-01-01T00:00:00+00:00"^^xsd:dateTime .
+
+ex:ok-survey2 a cspo:StatisticalSurvey ;
+    rdfs:label "Survey 2" ;
+    cspo:documentedIn ex:ok-src ;
+    cspo:weightBasis cspo:GoodsWeight .
+
+ex:ok-xwalk a cspo:CorrespondenceTable ;
+    rdfs:label "Table" .
+
+ex:ok-xwalk2 a cspo:CorrespondenceTable ;
+    rdfs:label "Table 2" .
+
+ex:ok-actor a iof:Agent ;
+    rdfs:label "Firma" .
+
+ex:ok-amethod a cspo:AssessmentMethod ;
+    rdfs:label "Scoring" .
+
+ex:ok-deham a cspo:PortLocation ;
+    rdfs:label "Hamburg" ;
+    cspo:locatedIn ex:ok-de600 ;
+    cspo:unlocode "DEHAM" .
+
+<urn:example:ok-flow/rate> a cspo:QuantityValue ;
+    cspo:hasUnit cspo:Tonne ;
+    cspo:numericValue 1.0 ;
+    cspo:perPeriod cspo:Year .
+
+ex:ok-iv-risk a cspo:IndicatorValue ;
+    cspo:numericValue 0.5 ;
+    cspo:ofIndicator cspo:EventRiskScore .
+
+ex:ok-iv-stock a cspo:IndicatorValue ;
+    cspo:numericValue 2.0 ;
+    cspo:ofIndicator cspo:MinimumStockCoverage .
+
+ex:ok-net a cspo:ObservedNetwork ;
+    cspo:focusRegion ex:ok-de600 ;
+    cspo:includesNode <urn:example:ok-de600/node>,
+        <urn:example:ok-dea23/node> .
+
+ex:ok-net2 a cspo:ObservedNetwork ;
+    cspo:focusRegion ex:ok-dea23 ;
+    cspo:includesNode <urn:example:ok-de600/node>,
+        <urn:example:ok-dea23/node> .
+
+ex:ok-survey a cspo:StatisticalSurvey ;
+    rdfs:label "Survey" ;
+    cspo:documentedIn ex:ok-src ;
+    cspo:weightBasis cspo:GoodsWeight .
+
+ex:ok-cat a cspo:Commodity ;
+    cspo:code "GT04" ;
+    cspo:inScheme cspo:NST2007 .
+
+ex:ok-cn a cspo:Country ;
+    rdfs:label "China" ;
+    cspo:isoCountryCode "CN" .
+
+ex:ok-de a cspo:Country ;
+    rdfs:label "Deutschland" ;
+    cspo:isoCountryCode "DE" .
+
+ex:ok-de600 a cspo:AdministrativeRegion ;
+    rdfs:label "Hamburg" ;
+    cspo:locatedIn ex:ok-de ;
+    cspo:nutsCode "DE600" ;
+    cspo:nutsLevel 3 .
+
+<urn:example:ok-de600/node> a cspo:Node ;
+    rdfs:label "Hamburg" ;
+    cspo:representsArea ex:ok-de600 .
+
+<urn:example:ok-dea23/node> a cspo:Node ;
+    rdfs:label "Köln" ;
+    cspo:representsArea ex:ok-dea23 .
+
+ex:ok-dea23 a cspo:AdministrativeRegion ;
+    rdfs:label "Köln" ;
+    cspo:locatedIn ex:ok-de ;
+    cspo:nutsCode "DEA23" ;
+    cspo:nutsLevel 3 .
+
+ex:ok-src a cspo:DataSource ;
+    rdfs:label "Source" ;
+    cspo:hasSovereignty cspo:EUSovereign .
+

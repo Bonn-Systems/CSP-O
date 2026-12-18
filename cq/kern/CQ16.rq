@@ -1,0 +1,20 @@
+# CQ16 (Kern-ID X7): Welche Chargen sind gerade auf einer betroffenen Relation unterwegs?
+# Zum Zeitpunkt ?now: Die Wirkung auf die Relation gilt, ein Abschnitt auf ihr hat begonnen und ist
+# noch nicht beendet; die Charge wird befördert, auch in einer Sendung.
+# Parameter: ?now (VALUES unten)
+PREFIX cspo: <https://w3id.org/csp-o#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?event ?lane ?leg ?lot WHERE {
+  VALUES ?now { "2026-09-12T08:00:00+02:00"^^xsd:dateTime }
+  ?imp cspo:impactOf ?event ; cspo:impactOn ?lane ; cspo:validFrom ?vf .
+  OPTIONAL { ?imp cspo:validUntil ?vu }
+  FILTER (?vf <= ?now && (!BOUND(?vu) || ?now < ?vu))
+  ?lane a cspo:Lane .
+  ?leg cspo:executesLane ?lane ; cspo:startTime ?start ; cspo:transportsGoods ?g .
+  FILTER (?start <= ?now)
+  OPTIONAL { ?leg cspo:endTime ?end }
+  FILTER (!BOUND(?end) || ?end > ?now)
+  ?g cspo:includesLot? ?lot .
+  ?lot a cspo:MaterialLot .
+}
+ORDER BY ?event ?lot

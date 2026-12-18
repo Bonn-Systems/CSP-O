@@ -1,0 +1,16 @@
+# I1 – Single Point of Failure: Stufenübergang ohne Ausweichrelation (U2)
+# Übergänge des Musters, die im Netzwerk durch genau eine Relation
+# realisiert werden; unrealisierte Übergänge separat (COUNT = 0).
+PREFIX cspo:  <https://w3id.org/csp-o#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?net ?t ?from ?to (COUNT(DISTINCT ?l) AS ?lanes)
+WHERE {
+  ?net cspo:conformsToPattern ?p .
+  ?p cspo:hasTransition ?t .
+  ?t cspo:fromStage/rdfs:label ?from ; cspo:toStage/rdfs:label ?to .
+  FILTER NOT EXISTS { ?t cspo:requiresExternalTransport false }
+  OPTIONAL { ?net cspo:hasLane ?l . ?l cspo:conformsToTransition ?t }
+}
+GROUP BY ?net ?t ?from ?to
+HAVING (COUNT(DISTINCT ?l) = 1)
+ORDER BY ?net ?t

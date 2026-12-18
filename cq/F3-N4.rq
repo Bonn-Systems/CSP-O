@@ -1,0 +1,22 @@
+# F3 (Datenraum-CQ N4): Welche Regionen außerhalb von ⟨R⟩ werden aus ⟨R⟩ beliefert, mit welchen
+# Warenkategorien und auf welcher Grundlage (siehe F1)?
+# Parameter: ?R (Region)
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+SELECT ?destination ?goods ?basis (SUM(?t) AS ?tonnes) WHERE {
+  ?f a cspo:MaterialFlow ; cspo:fromNode ?on ; cspo:toNode ?dn ; cspo:accordingTo ?m .
+  ?m a ?basis .
+  FILTER (?basis IN (cspo:StatisticalSurvey, cspo:EstimationModel))
+  ?on cspo:representsArea|cspo:representsFacility ?o .
+  ?o cspo:locatedIn* ?R .
+  ?dn cspo:representsArea ?destination .
+  ?destination a cspo:AdministrativeRegion .
+  FILTER NOT EXISTS { ?destination cspo:locatedIn* ?R }
+  OPTIONAL { ?f cspo:flowRate ?q . ?q cspo:numericValue ?t }
+  OPTIONAL { ?f cspo:ofCommodity ?goods }
+}
+GROUP BY ?destination ?goods ?basis
+ORDER BY DESC(?tonnes)

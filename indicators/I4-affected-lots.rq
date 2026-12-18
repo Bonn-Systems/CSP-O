@@ -1,0 +1,9 @@
+# I4 – Betroffenheit bis zur Charge (U1); setzt R2 voraus
+PREFIX cspo:  <https://w3id.org/csp-o#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?event ?lot ?lotNumber ?commodity
+WHERE {
+  ?lot a cspo:MaterialLot ; cspo:exposedTo ?event ; cspo:ofCommodity ?commodity .
+  OPTIONAL { ?lot cspo:lotNumber ?lotNumber }
+}
+ORDER BY ?event ?lot

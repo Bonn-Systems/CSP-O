@@ -1,0 +1,36 @@
+# R2 – Exposition materialisieren (cspo:exposedTo), Betroffenheit bis zur Charge (U1)
+# Aktivität exponiert: sie befährt eine betroffene Relation oder realisiert
+# einen betroffenen Knoten, und ihr Zeitintervall überlappt das
+# Gültigkeitsintervall der Wirkung (offenes Ende = andauernd).
+# Gut exponiert: es ist an einer exponierten Aktivität beteiligt (auch über
+# Sendung; alle Unterproperties von cspo:involvesGoods, also auch ihr
+# Erzeugnis) oder aus einem exponierten Gut abgeleitet (Genealogie vorwärts).
+# Zeit in der Genealogie: Der erste Ableitungsschritt zählt nur, wenn er nicht
+# schon vor Beginn der Exposition endete (Beginn = der spätere von Beginn der
+# Aktivität und Beginn der Wirkung). Sonst gälte ein Erzeugnis als exponiert,
+# das aus einer Teilmenge der Charge entstand, bevor diese betroffen war. Ein
+# Schritt ohne Endzeit zählt (andauernd oder unbekannt). Spätere Schritte
+# folgen dem ersten und brauchen keine eigene Prüfung.
+# Die Zeitprüfung steht als BIND hinter den OPTIONAL-Gruppen: Ein FILTER in der
+# inneren Gruppe sähe ?as und ?vf nicht, einer außen verwürfe auch die
+# Exposition von Aktivität und Charge. Trifft sie nicht zu, bleibt ?g leer.
+PREFIX cspo: <https://w3id.org/csp-o#>
+CONSTRUCT { ?act cspo:exposedTo ?e . ?g1 cspo:exposedTo ?e . ?g cspo:exposedTo ?e . }
+WHERE {
+  ?imp cspo:impactOf ?e ; cspo:impactOn ?el ; cspo:validFrom ?vf .
+  OPTIONAL { ?imp cspo:validUntil ?vu }
+  { ?act cspo:executesLane ?el } UNION { ?act cspo:executesNode ?el }
+  ?act cspo:startTime ?as .
+  OPTIONAL { ?act cspo:endTime ?ae }
+  FILTER ( (!BOUND(?vu) || ?as < ?vu) && (!BOUND(?ae) || ?ae > ?vf) )
+  OPTIONAL {
+    ?act cspo:transportsGoods|cspo:handles|cspo:stores|cspo:hasMaterialInput|cspo:hasMaterialOutput|cspo:consumes|cspo:transfersOwnershipOf|cspo:involvesGoods|cspo:affects ?g0 .
+    ?g0 cspo:includesLot? ?g1 .
+    OPTIONAL {
+      ?step cspo:hasMaterialInput ?g1 ; cspo:hasMaterialOutput ?g2 .
+      OPTIONAL { ?step cspo:endTime ?se }
+      ?g2 (^cspo:hasMaterialInput/cspo:hasMaterialOutput)* ?gd .
+    }
+  }
+  BIND ( IF(!BOUND(?se) || (?se > ?as && ?se > ?vf), ?gd, ?none) AS ?g )
+}

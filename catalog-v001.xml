@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<catalog prefer="public" xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog">
+    <uri name="http://purl.obolibrary.org/obo/bfo/2020/bfo.owl" uri="imports/bfo-2020.owl"/>
+    <uri name="https://w3id.org/csp-o/imports/iof-import.owl" uri="imports/iof-import.owl"/>
+    <uri name="https://w3id.org/csp-o" uri="csp-o-core.ttl"/>
+    <uri name="https://w3id.org/csp-o/align" uri="csp-o-align.ttl"/>
+    <uri name="https://w3id.org/csp-o/example" uri="csp-o-examples.ttl"/>
+    <uri name="https://w3id.org/csp-o/reference" uri="csp-o-reference.ttl"/>
+    <uri name="https://w3id.org/csp-o/provenance" uri="csp-o-provenance.ttl"/>
+    <uri name="https://w3id.org/csp-o/statistics" uri="csp-o-statistics.ttl"/>
+    <uri name="https://w3id.org/csp-o/assessment" uri="csp-o-assessment.ttl"/>
+    <uri name="https://w3id.org/csp-o/resilience" uri="csp-o-resilience.ttl"/>
+    <uri name="https://w3id.org/csp-o/hazard" uri="csp-o-hazard.ttl"/>
+    <uri name="https://w3id.org/csp-o/example/resilience" uri="csp-o-resilience-examples.ttl"/>
+</catalog>

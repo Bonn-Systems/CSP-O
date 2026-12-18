@@ -1,0 +1,58 @@
+# Fehlerhafte Testdaten zum Herkunftsmodul (tools/check_shapes.py).
+# Jeder Knoten ex:bad_… nennt mit ex:violates die Shapes, die ihn melden müssen,
+# und keine anderen; die Knoten ex:ok_… sind gültige Helfer und dürfen nichts auslösen.
+
+@prefix ex:   <https://w3id.org/csp-o/test#> .
+@prefix shp:  <https://w3id.org/csp-o/shapes#> .
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix iof:  <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# --- gültige Helfer ---
+ex:ok_Person a iof:Person ; rdfs:label "Person B (fiktiv)"@de .
+ex:ok_Entity a prov:Entity ; rdfs:label "Eingabedatei (Beispiel)"@de .
+ex:ok_Rule a cspo:DerivationRule ; rdfs:label "Beispielregel"@de ; cspo:ruleFile "rules/ok-rule.rq" .
+ex:ok_Fix a cspo:ManualCorrection ; prov:wasAssociatedWith ex:ok_Person ;
+    prov:startedAtTime "2026-11-02T09:00:00Z"^^xsd:dateTime ; cspo:reasonCode "source-error" ; cspo:reasonText "Beispiel." .
+
+# --- menschliche Aussagen ---
+ex:bad_HumanNoReason a cspo:ManualAnnotation ; prov:wasAssociatedWith ex:ok_Person ;
+    prov:startedAtTime "2026-11-02T09:00:00Z"^^xsd:dateTime ; cspo:reasonCode "note" ;
+    ex:violates shp:HumanAssertionShape .
+ex:bad_HumanAgentString a cspo:HumanAssertion ; prov:wasAssociatedWith "Person B" ;
+    prov:startedAtTime "2026-11-02T09:00:00Z"^^xsd:dateTime ; cspo:reasonCode "note" ; cspo:reasonText "Beispiel." ;
+    ex:violates shp:HumanAssertionShape .
+
+# --- Ableitungen ---
+ex:bad_DerivationTwoLabels a cspo:InductiveInference ; rdfs:label "Schätzung A" , "Schätzung B" ;
+    ex:violates shp:DerivationShape .
+ex:bad_StructuralNoInput a cspo:StructuralTransformation ; rdfs:label "Umwandlung ohne Eingabe" ;
+    ex:violates shp:StructuralTransformationShape .
+ex:bad_RuleRunUnknownRule a cspo:DeductiveInference ; rdfs:label "rules/unknown.rq" ;
+    ex:violates shp:RuleRunShape .
+ex:bad_RuleRunComment a cspo:DeductiveInference ; rdfs:label "rules/ok-rule.rq" ; rdfs:comment "Lauf von gestern" ;
+    ex:violates shp:RuleRunShape .
+# Aufbau richtig, aber kein Repo der Regeln (wie im Fehlerkorpus)
+ex:bad_RuleRunRepo a cspo:DeductiveInference ; rdfs:label "rules/ok-rule.rq" ; rdfs:comment "commit 9fe27f8" ;
+    ex:violates shp:RuleRunShape .
+ex:bad_RuleFile a cspo:DerivationRule ; cspo:ruleFile "ok-rule.sparql" ;
+    ex:violates shp:DerivationRuleShape .
+
+# --- Verlustarten ---
+ex:bad_LossyNoKind a cspo:LossyTransformation ; rdfs:label "Export ohne Verlustart" ; prov:used ex:ok_Entity ;
+    ex:violates shp:LossyTransformationShape .
+ex:bad_LossKindValue a cspo:LossyTransformation ; rdfs:label "Export mit unbekannter Verlustart" ; prov:used ex:ok_Entity ;
+    cspo:lossKind ex:Guess ;
+    ex:violates shp:LossKindValueShape .
+
+# --- Herkunft einzelner Werte ---
+ex:bad_ValueCorrectedNoFix cspo:valueProvenance "corrected" ; cspo:evidenceClass "attested" ;
+    ex:violates shp:ValueProvenanceShape .
+ex:bad_ValueProvenanceToken cspo:valueProvenance "guessed" ;
+    ex:violates shp:ValueProvenanceShape .
+ex:bad_EvidenceToken cspo:evidenceClass "proven" ;
+    ex:violates shp:EvidenceClassShape .
+ex:bad_CorrectionReplayable cspo:valueProvenance "corrected" ; cspo:correction ex:ok_Fix ; cspo:evidenceClass "replayable" ;
+    ex:violates shp:CorrectionShape .

@@ -1,0 +1,10 @@
+# I2 – Single Point of Failure: Senke mit nur einem Zulauf (U2)
+PREFIX cspo: <https://w3id.org/csp-o#>
+SELECT ?net ?sink (COUNT(DISTINCT ?l) AS ?inflows)
+WHERE {
+  ?net cspo:hasNode ?sink .
+  { ?sink a cspo:SinkNode } UNION { ?sink cspo:conformsToStage/a cspo:SinkStage }
+  ?net cspo:hasLane ?l . ?l cspo:toNode ?sink .
+}
+GROUP BY ?net ?sink
+HAVING (COUNT(DISTINCT ?l) = 1)

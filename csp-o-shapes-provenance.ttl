@@ -1,0 +1,130 @@
+###############################################################################
+#  CSP-O – SHACL-Shapes des Herkunftsmoduls 1.0.0
+#
+#  Jede Shape wird von
+#  tests/provenance-invalid.ttl ausgelöst (tools/check_shapes.py).
+#  Ohne sh:class auf Properties mit Range (cspo:fromSource, cspo:correction):
+#  mit RDFS-Inferenz wäre sie immer erfüllt, siehe csp-o-shapes-reference.ttl.
+###############################################################################
+
+@prefix shp:  <https://w3id.org/csp-o/shapes#> .
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://w3id.org/csp-o/shapes/provenance> a owl:Ontology ;
+    rdfs:label "CSP-O – SHACL-Shapes Herkunftsmodul"@de , "CSP-O – SHACL shapes of the provenance module"@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> .
+
+shp: sh:declare [ sh:prefix "cspo" ; sh:namespace "https://w3id.org/csp-o#"^^xsd:anyURI ] ,
+               [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] .
+
+#################################################################
+#  Menschliche Aussagen: Person, Zeit, Grund
+#################################################################
+
+shp:HumanAssertionShape a sh:NodeShape ;
+    sh:targetClass cspo:HumanAssertion ;
+    sh:property [ sh:path prov:wasAssociatedWith ; sh:minCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "Eine menschliche Aussage nennt ihren Akteur (IRI, kein Name)."@de ] ;
+    sh:property [ sh:path prov:startedAtTime ; sh:minCount 1 ; sh:datatype xsd:dateTime ;
+                  sh:message "Eine menschliche Aussage braucht eine Zeit."@de ] ;
+    sh:property [ sh:path cspo:reasonCode ; sh:minCount 1 ; sh:datatype xsd:string ;
+                  sh:message "Eine menschliche Aussage braucht einen Begründungscode."@de ] ;
+    sh:property [ sh:path cspo:reasonText ; sh:minCount 1 ; sh:datatype xsd:string ;
+                  sh:message "Eine menschliche Aussage braucht einen Begründungstext."@de ] .
+
+#################################################################
+#  Ableitungen: wiederholbar, also mit Angabe, was auf welchen Daten lief
+#################################################################
+
+shp:DerivationShape a sh:NodeShape ;
+    sh:targetClass cspo:Derivation ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Eine Ableitung nennt genau einmal, was lief (Regel, Abfrage, Befehl)."@de ] ;
+    sh:property [ sh:path prov:used ; sh:class prov:Entity ;
+                  sh:message "prov:used zeigt auf die gelesene Entität (prov:Entity), keinen Namen."@de ] ;
+    sh:property [ sh:path prov:wasInformedBy ; sh:class prov:Activity ;
+                  sh:message "prov:wasInformedBy zeigt auf die Tätigkeit, deren Schritt die Ableitung ist."@de ] ;
+    sh:property [ sh:path prov:startedAtTime ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+                  sh:message "Höchstens eine Startzeit (xsd:dateTime)."@de ] .
+
+shp:StructuralTransformationShape a sh:NodeShape ;
+    sh:targetClass cspo:StructuralTransformation ;
+    sh:or ( [ sh:path prov:used ; sh:minCount 1 ] [ sh:path prov:wasInformedBy ; sh:minCount 1 ] ) ;
+    sh:message "Eine strukturelle Transformation nennt ihre Eingabe oder den Lauf, zu dem sie gehört."@de .
+
+shp:RuleRunShape a sh:NodeShape ;
+    sh:targetClass cspo:DeductiveInference ;
+    sh:property [ sh:path rdfs:label ; sh:pattern "^rules/[a-z0-9-]+\\.rq$" ;
+                  sh:message "Ein Regellauf trägt seine Regeldatei als Label (rules/….rq)."@de ] ;
+    sh:property [ sh:path rdfs:comment ; sh:maxCount 1 ; sh:pattern "^(csp-o|ontologien) [0-9a-f]{7,40}(\\+changes)?$" ;
+                  sh:message "Ein Regellauf nennt höchstens einen Commit, als 'csp-o <Commit>' oder 'ontologien <Commit>' (mit '+changes', wenn rules/ davon abwich)."@de ] ;
+    sh:sparql [
+        sh:message "Die Regeldatei eines Regellaufs ist die cspo:ruleFile einer Ableitungsregel."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this rdfs:label ?value .
+              FILTER NOT EXISTS { ?rule cspo:ruleFile ?file . FILTER (STR(?file) = STR(?value)) }
+            }""" ] .
+
+shp:DerivationRuleShape a sh:NodeShape ;
+    sh:targetClass cspo:DerivationRule ;
+    sh:property [ sh:path cspo:ruleFile ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^rules/[a-z0-9-]+\\.rq$" ;
+                  sh:message "Eine Ableitungsregel nennt genau eine Regeldatei (rules/….rq)."@de ] .
+
+#################################################################
+#  Verlustarten
+#################################################################
+
+shp:LossyTransformationShape a sh:NodeShape ;
+    sh:targetClass cspo:LossyTransformation ;
+    sh:property [ sh:path cspo:lossKind ; sh:minCount 1 ;
+                  sh:message "Eine verlustbehaftete Transformation nennt mindestens eine Verlustart."@de ] .
+
+shp:LossKindValueShape a sh:NodeShape ;
+    sh:targetSubjectsOf cspo:lossKind ;
+    sh:property [ sh:path cspo:lossKind ;
+                  sh:in ( cspo:Rounding cspo:UnitConversion cspo:CharsetLoss cspo:TypeCoercion cspo:Truncation ) ;
+                  sh:message "Verlustart: Rundung, Einheitenumrechnung, Zeichensatzverlust, Typumwandlung oder Kürzung."@de ] .
+
+#################################################################
+#  Herkunft einzelner Werte
+#################################################################
+
+shp:ValueProvenanceShape a sh:NodeShape ;
+    sh:targetSubjectsOf cspo:valueProvenance ;
+    sh:property [ sh:path cspo:valueProvenance ; sh:maxCount 1 ; sh:datatype xsd:string ;
+                  sh:in ( "source" "corrected" "correction_suspended" ) ;
+                  sh:message "Wertherkunft: genau eins von source, corrected, correction_suspended."@de ] ;
+    sh:sparql [
+        sh:message "Ein korrigierter Wert nennt seine Korrektur (cspo:correction)."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this cspo:valueProvenance ?value .
+              FILTER (STR(?value) = "corrected")
+              FILTER NOT EXISTS { $this cspo:correction ?c }
+            }""" ] .
+
+shp:EvidenceClassShape a sh:NodeShape ;
+    sh:targetSubjectsOf cspo:evidenceClass ;
+    sh:property [ sh:path cspo:evidenceClass ; sh:maxCount 1 ; sh:datatype xsd:string ;
+                  sh:in ( "replayable" "attested" "external" ) ;
+                  sh:message "Evidenzklasse: genau eins von replayable, attested, external."@de ] .
+
+shp:CorrectionShape a sh:NodeShape ;
+    sh:targetSubjectsOf cspo:correction ;
+    sh:sparql [
+        sh:message "Ein von Hand korrigierter Wert ist bestätigt (attested), nicht wiederholbar oder extern."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this cspo:correction ?c ; cspo:evidenceClass ?value .
+              FILTER (STR(?value) != "attested")
+            }""" ] .

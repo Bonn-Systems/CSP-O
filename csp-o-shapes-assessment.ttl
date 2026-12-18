@@ -1,0 +1,205 @@
+###############################################################################
+#  CSP-O – SHACL-Shapes des Bewertungsmoduls 1.0.0
+#
+#  Jede Shape wird von
+#  tests/assessment-invalid.ttl ausgelöst (tools/check_shapes.py).
+###############################################################################
+
+@prefix shp:  <https://w3id.org/csp-o/shapes#> .
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://w3id.org/csp-o/shapes/assessment> a owl:Ontology ;
+    rdfs:label "CSP-O – SHACL-Shapes Bewertungsmodul"@de , "CSP-O – SHACL shapes of the assessment module"@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> .
+
+shp: sh:declare [ sh:prefix "cspo" ; sh:namespace "https://w3id.org/csp-o#"^^xsd:anyURI ] .
+
+#################################################################
+#  Abhängigkeiten
+#################################################################
+
+shp:DependencyShape a sh:NodeShape ;
+    sh:targetClass cspo:Dependency ;
+    sh:property [ sh:path cspo:dependent ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "Eine Abhängigkeit hat genau eine abhängige Seite (IRI)."@de ] ;
+    sh:property [ sh:path cspo:dependee ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "Eine Abhängigkeit hat genau eine Bezugsseite (IRI)."@de ] ;
+    sh:property [ sh:path cspo:hasDependencyType ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( cspo:InputDependency cspo:DemandDependency cspo:ImportOriginDependency
+                          cspo:TransportDependency cspo:InfrastructureDependency cspo:OperatorDependency ) ;
+                  sh:message "Eine Abhängigkeit hat genau eine Abhängigkeitsart aus der Werteliste."@de ] ;
+    sh:property [ sh:path cspo:accordingTo ; sh:minCount 1 ; sh:maxCount 1 ; sh:class cspo:DependencyMethod ;
+                  sh:message "Eine Abhängigkeit folgt genau einer Abhängigkeits-Methode."@de ] ;
+    sh:property [ sh:path cspo:nonDeferrable ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+                  sh:message "nicht aufschiebbar: höchstens ein Wahrheitswert."@de ] ;
+    sh:property [ sh:path cspo:share ; sh:maxCount 1 ; sh:datatype xsd:decimal ;
+                  sh:minInclusive 0 ; sh:maxInclusive 1 ;
+                  sh:message "Anteil: höchstens ein Wert zwischen 0 und 1 (xsd:decimal)."@de ] ;
+    sh:property [ sh:path cspo:inputCoefficient ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0 ;
+                  sh:message "Inputkoeffizient: höchstens ein nicht negativer Wert (xsd:decimal)."@de ] ;
+    sh:property [ sh:path cspo:forRegion ; sh:maxCount 1 ;
+                  sh:message "Eine Abhängigkeit gilt für höchstens eine Region."@de ] ;
+    sh:property [ sh:path cspo:validFrom ; sh:maxCount 1 ; sh:datatype xsd:dateTime ; sh:lessThan cspo:validUntil ;
+                  sh:message "Höchstens ein Gültigkeitsbeginn, vor dem Ende."@de ] ;
+    sh:property [ sh:path cspo:fromSource ; sh:minCount 1 ;
+                  sh:message "Eine Abhängigkeit nennt ihre Datenquelle."@de ] ;
+    sh:sparql [
+        sh:message "Eine Vorleistungsabhängigkeit verbindet zwei Waren und hat einen Inputkoeffizienten."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this cspo:hasDependencyType cspo:InputDependency ; cspo:dependent ?a ; cspo:dependee ?b .
+              FILTER (NOT EXISTS { ?a a cspo:Commodity } || NOT EXISTS { ?b a cspo:Commodity }
+                      || NOT EXISTS { $this cspo:inputCoefficient ?c })
+            }""" ] ;
+    sh:sparql [
+        sh:message "Bei einer Bedarfsabhängigkeit ist die Bezugsseite eine Ware."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this cspo:hasDependencyType cspo:DemandDependency ; cspo:dependee ?b .
+              FILTER NOT EXISTS { ?b a cspo:Commodity }
+            }""" ] ;
+    sh:sparql [
+        sh:message "Eine Herkunftsabhängigkeit verbindet eine Ware mit einem Staat und hat einen Anteil."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this cspo:hasDependencyType cspo:ImportOriginDependency ; cspo:dependent ?a ; cspo:dependee ?b .
+              FILTER (NOT EXISTS { ?a a cspo:Commodity } || NOT EXISTS { ?b cspo:isoCountryCode ?iso }
+                      || NOT EXISTS { $this cspo:share ?s })
+            }""" ] .
+
+#################################################################
+#  Methoden und Umsteigeschlüssel
+#################################################################
+
+shp:MethodShape a sh:NodeShape ;
+    sh:targetClass cspo:DependencyMethod , cspo:CorrespondenceTable , cspo:AssessmentMethod , cspo:CriticalProductList ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:message "Methode oder Umsteigeschlüssel ohne Label."@de ] ;
+    sh:property [ sh:path cspo:isHeuristic ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+                  sh:message "ist Heuristik: höchstens ein Wahrheitswert."@de ] .
+
+#################################################################
+#  Kritikalität
+#################################################################
+
+shp:AssessmentShape a sh:NodeShape ;
+    sh:targetClass cspo:Assessment ;
+    sh:property [ sh:path cspo:assesses ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "Eine Bewertung bewertet genau einen Gegenstand (IRI)."@de ] ;
+    sh:property [ sh:path cspo:accordingTo ; sh:minCount 1 ; sh:maxCount 1 ; sh:class cspo:AssessmentMethod ;
+                  sh:message "Eine Bewertung folgt genau einer Bewertungsmethode."@de ] ;
+    sh:property [ sh:path cspo:hasIndicatorValue ; sh:minCount 1 ;
+                  sh:message "Eine Bewertung nennt mindestens einen Indikatorwert."@de ] ;
+    sh:property [ sh:path cspo:forRegion ; sh:maxCount 1 ;
+                  sh:message "Eine Bewertung gilt für höchstens eine Region."@de ] ;
+    sh:property [ sh:path cspo:validFrom ; sh:maxCount 1 ; sh:datatype xsd:dateTime ; sh:lessThan cspo:validUntil ;
+                  sh:message "Höchstens ein Gültigkeitsbeginn, vor dem Ende."@de ] ;
+    sh:property [ sh:path prov:wasGeneratedBy ; sh:minCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "Eine Bewertung sagt, wie sie entstand (wiederholbare Ableitung oder bestätigte menschliche Aussage)."@de ] ;
+    sh:sparql [
+        sh:message "Eine Bewertung nennt jeden Indikator höchstens einmal."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this cspo:hasIndicatorValue ?v1 , ?v2 .
+              ?v1 cspo:ofIndicator ?value . ?v2 cspo:ofIndicator ?value .
+              FILTER (?v1 != ?v2)
+            }""" ] .
+
+shp:IndicatorValueShape a sh:NodeShape ;
+    sh:targetClass cspo:IndicatorValue ;
+    sh:property [ sh:path cspo:ofIndicator ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Ein Indikatorwert gehört zu genau einem Indikator."@de ] ;
+    sh:sparql [
+        sh:message "Wert außerhalb des Bereichs: Bedarfsintensität, Substituierbarkeit, Importabhängigkeit, Anteile und HHI liegen in [0, 1], die Kaskadenrelevanz ist mindestens 1."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this cspo:ofIndicator ?i ; cspo:numericValue ?value .
+              FILTER ((?i IN (cspo:DemandIntensity, cspo:Substitutability, cspo:ImportDependencyDimension,
+                              cspo:RegionalDemandShare, cspo:NonDeferrableShare, cspo:SourceConcentration)
+                       && (?value < 0 || ?value > 1))
+                   || (?i = cspo:CascadeRelevance && ?value < 1))
+            }""" ] .
+
+shp:CriticalityListingShape a sh:NodeShape ;
+    sh:targetClass cspo:CriticalityListing ;
+    sh:property [ sh:path cspo:lists ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Ein Listeneintrag listet genau eine Ware."@de ] ;
+    sh:property [ sh:path cspo:accordingTo ; sh:minCount 1 ; sh:maxCount 1 ; sh:class cspo:CriticalProductList ;
+                  sh:message "Ein Listeneintrag gehört zu genau einer Kritikalitätsliste."@de ] ;
+    sh:property [ sh:path cspo:hasCriticalityClass ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( cspo:CriticalClass cspo:HighClass cspo:MediumClass cspo:LowClass ) ;
+                  sh:message "Ein Listeneintrag hat genau eine Kritikalitätsklasse aus der Werteliste."@de ] ;
+    sh:property [ sh:path cspo:nonDeferrable ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+                  sh:message "nicht aufschiebbar: höchstens ein Wahrheitswert."@de ] .
+
+shp:AvailabilityRequirementShape a sh:NodeShape ;
+    sh:targetClass cspo:AvailabilityRequirement ;
+    sh:property [ sh:path cspo:requirementFor ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Eine Mindestverfügbarkeit betrifft genau eine Ware."@de ] ;
+    sh:property [ sh:path cspo:accordingTo ; sh:minCount 1 ; sh:maxCount 1 ; sh:class cspo:Regime ;
+                  sh:message "Eine Mindestverfügbarkeit beruht auf genau einer Regelung."@de ] ;
+    sh:property [ sh:path cspo:hasIndicatorValue ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Eine Mindestverfügbarkeit nennt genau ein verlangtes Niveau."@de ] ;
+    sh:property [ sh:path cspo:isModelAssumption ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+                  sh:message "ist Modellannahme: höchstens ein Wahrheitswert."@de ] ;
+    sh:sparql [
+        sh:message "Das verlangte Niveau einer Mindestverfügbarkeit ist eine Mindestbevorratung."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this cspo:hasIndicatorValue ?v . ?v cspo:ofIndicator ?value .
+              FILTER (?value != cspo:MinimumStockCoverage)
+            }""" ] .
+
+#################################################################
+#  Exposition und Risiko
+#################################################################
+
+shp:ExposureShape a sh:NodeShape ;
+    sh:targetClass cspo:Exposure ;
+    sh:property [ sh:path cspo:exposedItem ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "Eine Exposition betrifft genau einen Gegenstand (IRI)."@de ] ;
+    sh:property [ sh:path cspo:exposureSource ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:or ( [ sh:class cspo:HazardSituation ] [ sh:class cspo:DisruptiveEvent ] ) ;
+                  sh:message "Eine Exposition nennt genau eine Gefährdungslage oder ein Ereignis."@de ] ;
+    sh:property [ sh:path cspo:exposureLevel ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0 ; sh:maxInclusive 1 ;
+                  sh:message "Höchstens eine Expositionsstärke zwischen 0 und 1."@de ] ;
+    sh:property [ sh:path cspo:exposureVia ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "Eine Exposition läuft über höchstens eine Abhängigkeit oder einen Strom."@de ] ;
+    sh:property [ sh:path cspo:share ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0 ; sh:maxInclusive 1 ;
+                  sh:message "Höchstens ein Anteil zwischen 0 und 1."@de ] ;
+    sh:property [ sh:path cspo:confidence ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0 ; sh:maxInclusive 1 ;
+                  sh:message "Höchstens eine Konfidenz zwischen 0 und 1."@de ] ;
+    sh:property [ sh:path cspo:propagationStep ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ;
+                  sh:message "Höchstens ein Ausbreitungsschritt (1, 2, …)."@de ] ;
+    sh:property [ sh:path cspo:accordingTo ; sh:qualifiedValueShape [ sh:class cspo:ExposureRule ] ;
+                  sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ;
+                  sh:message "Eine Exposition folgt genau einer Expositionsregel."@de ] .
+
+shp:RiskAssessmentShape a sh:NodeShape ;
+    sh:targetClass cspo:RiskAssessment ;
+    sh:property [ sh:path cspo:eventWindowStart ; sh:maxCount 1 ; sh:datatype xsd:integer ;
+                  sh:message "Höchstens ein Anfangsjahr des Ereignisfensters (xsd:integer)."@de ] .
+
+shp:RiskIndicatorValueShape a sh:NodeShape ;
+    sh:targetClass cspo:IndicatorValue ;
+    sh:sparql [
+        sh:message "Risikoindikator außerhalb des Bereichs: Ereignisrisiko und importgewichtetes Herkunftsrisiko liegen in [0, 1], Zahlen von Ereignissen und Todesopfern sind nicht negativ."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this cspo:ofIndicator ?i ; cspo:numericValue ?value .
+              FILTER ((?i IN (cspo:EventRiskScore, cspo:WeightedOriginRisk) && (?value < 0 || ?value > 1))
+                   || (?i IN (cspo:ConflictEventCount, cspo:DisasterEventCount, cspo:ConflictFatalities,
+                              cspo:DisasterFatalities) && ?value < 0))
+            }""" ] .

@@ -1,0 +1,10 @@
+# Netzfall 2: eine Ausführung, die einem Untersuchungsnetz folgt. Erwartet: inkonsistent.
+# cspo:conformsToNetwork ⊑ iof:prescribedBy hat den Wertebereich cspo:SupplyNetwork, das zu
+# cspo:ObservedNetwork disjunkt ist.
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix ex: <https://w3id.org/csp-o/example#> .
+# Deklarationen: ROBOT liest jede Eingabe für sich; ohne sie läse die OWL API die Property als Annotation.
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+cspo:conformsToNetwork a owl:ObjectProperty .
+ex:ObsNet2 a cspo:ObservedNetwork , owl:NamedIndividual .
+ex:ExecObs a cspo:SupplyChainExecution , owl:NamedIndividual ; cspo:conformsToNetwork ex:ObsNet2 .

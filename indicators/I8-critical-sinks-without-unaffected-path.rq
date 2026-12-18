@@ -1,0 +1,23 @@
+# I8 – Hoch kritisch eingestufte Senken ohne unbetroffenen Weg (U1, beantwortet CQ6)
+# Setzt den Hilfsgraphen aus I8-helper-graph.rq voraus (Zeitpunkt und Ausfallvariante werden dort
+# gesetzt). Gemeldet wird eine Senke, die von einem Ursprung ihres Netzes über die Relationen
+# erreichbar ist, aber von keinem unbetroffenen Ursprung über unbetroffene Relationen und Knoten.
+# Senken, die schon ohne Störung unerreichbar sind, meldet I8 nicht. Anders als I6 prüft I8 den
+# ganzen Weg, nicht nur die Zuläufe der Senke: Eine Senke mit einem einzigen, ungestörten Weg meldet
+# I6, I8 nicht; zwei ungestörte Zuläufe hinter derselben gestörten Relation meldet I8, I6 nicht.
+# Ohne Ausfallvariante meldet I8 auch eine Senke, deren einziger Weg mit 90 % Restkapazität läuft:
+# Jeder Weg führt dann über ein beeinträchtigtes Element.
+PREFIX cspo: <https://w3id.org/csp-o#>
+PREFIX h: <https://w3id.org/csp-o/helper#>
+SELECT DISTINCT ?net ?sink
+WHERE {
+  ?rating cspo:ratesEntity ?sink ; cspo:hasCriticalityLevel cspo:CriticalityHigh .
+  ?ns h:node ?sink ; h:net ?net .
+  ?no h:origin true ; h:net ?net .
+  ?no h:next+ ?ns .
+  FILTER NOT EXISTS {
+    ?fo h:freeOrigin true ; h:net ?net .
+    ?fo h:freeNext+ ?ns .
+  }
+}
+ORDER BY ?net ?sink

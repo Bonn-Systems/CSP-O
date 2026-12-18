@@ -1,0 +1,487 @@
+###############################################################################
+#  CSP-O – Referenzmodul 1.0.0
+#
+#  Inhalt:
+#  Ortstypen, Gewässer, Verkehrs-, Mess-, Produktions- und Gesundheitsanlagen,
+#  Kennungen, Klassifikationen und Klassifikationsbrücken, Dokumente,
+#  Datenquellen und ihre Souveränität, Status mit Zeitraum, Beobachtungen.
+#
+#  DUL/DnS auf BFO/IOF (Konflikt (h), siehe csp-o-core.ttl):
+#  - Situationen (Statuszuweisung, Klassifikationsbrücke) werden beschreibende
+#    Informationsentitäten; ihre Bezüge sind Unterproperties von iof:isAbout.
+#  - Konzepte (Statustyp, Souveränitätsstufe, Klassifikation) werden Wertelisten
+#    nach Art des Kerns: Informationsentität mit Individuen und AllDifferent.
+#  - dul:satisfies wird cspo:accordingTo (Methode, Regel, Tabelle, Liste).
+#  - Status wie „Sanktionsziel“ sind keine BFO-Rollen, sondern Aussagen mit
+#    Gültigkeit (cspo:validFrom/validUntil, halboffen) und Regelung.
+#  - Zahlen als xsd:decimal; Messwerte als cspo:QuantityValue (sosa:hasResult).
+#
+#  Additiv zu Kern und Ausrichtung (die Dateien bleiben unverändert):
+#  cspo:Terminal, cspo:Port, cspo:Airport ⊑ cspo:TransportInfrastructure;
+#  sosa:Observation ⊑ BFO process; weitere Maßeinheiten.
+#  Externe SOSA- und DCTERMS-Terme sind wie in csp-o-align.ttl nur deklariert.
+###############################################################################
+
+@prefix cspo:    <https://w3id.org/csp-o#> .
+@prefix iof:     <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix obo:     <http://purl.obolibrary.org/obo/> .
+@prefix geo:     <http://www.opengis.net/ont/geosparql#> .
+@prefix sosa:    <http://www.w3.org/ns/sosa/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://w3id.org/csp-o/reference> a owl:Ontology ;
+    owl:versionIRI <https://w3id.org/csp-o/reference/1.0.0> ;
+    owl:imports <https://w3id.org/csp-o/align> ;
+    dcterms:title "CSP-O – Referenzmodul"@de , "CSP-O – reference module"@en ;
+    dcterms:description "Orte, Anlagen, Kennungen, Klassifikationen, Dokumente, Datenquellen, Status und Beobachtungen."@de ,
+        "Places, facilities, identifiers, classifications, documents, data sources, status and observations."@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    owl:versionInfo "1.0.0" .
+
+dcterms:title a owl:AnnotationProperty .
+dcterms:description a owl:AnnotationProperty .
+dcterms:license a owl:AnnotationProperty .
+skos:definition a owl:AnnotationProperty .
+skos:scopeNote a owl:AnnotationProperty .
+cspo:level a owl:AnnotationProperty .
+
+#################################################################
+#  Externe Terme (SOSA), nur deklariert
+#################################################################
+
+sosa:Observation a owl:Class ; rdfs:subClassOf obo:BFO_0000015 ;
+    skos:scopeNote "Ausrichtung: eine Beobachtung ist ein Akt (SOSA), also ein BFO-Prozess."@de .
+sosa:ObservableProperty a owl:Class .
+sosa:hasFeatureOfInterest a owl:ObjectProperty .
+sosa:observedProperty a owl:ObjectProperty .
+sosa:hasResult a owl:ObjectProperty .
+sosa:hasSimpleResult a owl:DatatypeProperty .
+sosa:resultTime a owl:DatatypeProperty .
+
+#################################################################
+#  Orte (Unterklassen von cspo:Location)
+#################################################################
+
+cspo:Country a owl:Class ; rdfs:subClassOf cspo:Location ;
+    rdfs:label "Staat"@de , "country"@en ;
+    skos:definition "A state or dependent territory, identified by its ISO 3166-1 alpha-2 code."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:AdministrativeRegion a owl:Class ; rdfs:subClassOf cspo:Location ;
+    rdfs:label "Verwaltungsregion"@de , "administrative region"@en ;
+    skos:definition "A region of a statistical or administrative subdivision, in particular a NUTS 1–3 region."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:PopulatedPlace a owl:Class ; rdfs:subClassOf cspo:Location ;
+    rdfs:label "Siedlung"@de , "populated place"@en ;
+    skos:definition "A city, town or other settlement."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:TransportLocation a owl:Class ; rdfs:subClassOf cspo:Location ;
+    rdfs:label "Verkehrsort"@de , "transport location"@en ;
+    skos:definition "A location designated for trade and transport, identified by a UN/LOCODE."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:PortLocation a owl:Class ; rdfs:subClassOf cspo:TransportLocation ;
+    rdfs:label "Hafenort"@de , "port location"@en ;
+    skos:definition "A transport location where goods are loaded onto or unloaded from sea or inland waterway vessels. Port statistics name it as the place of loading or unloading."@en ;
+    skos:scopeNote "Der Ort, nicht die Anlage: der Hafen selbst ist ein cspo:Seaport bzw. cspo:InlandPort, der in ihm liegt (cspo:locatedIn)."@de ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:AirportLocation a owl:Class ; rdfs:subClassOf cspo:TransportLocation ;
+    rdfs:label "Flughafenort"@de , "airport location"@en ;
+    skos:definition "A transport location of an airport, identified by its IATA code; the airport itself is a cspo:Airport located in it."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:AnalysisZone a owl:Class ; rdfs:subClassOf cspo:Location ;
+    rdfs:label "Analysezone"@de , "analysis zone"@en ;
+    skos:definition "A zone defined by a model or study (e.g. a traffic zone), not by an administration."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:UnspecifiedPlace a owl:Class ; rdfs:subClassOf cspo:Location ;
+    rdfs:label "nicht näher bestimmter Ort"@de , "unspecified place"@en ;
+    skos:definition "A placeholder for the end of a flow that a statistic does not resolve, e.g. 'region unknown in Belgium'; located in its country when the country is known."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+#################################################################
+#  Gewässer
+#################################################################
+
+cspo:WaterBody a owl:Class ; rdfs:subClassOf obo:BFO_0000040 , geo:Feature ;
+    rdfs:label "Gewässer"@de , "water body"@en ;
+    skos:definition "A natural or artificial body of water used as a waterway, such as a river or a canal."@en ;
+    skos:scopeNote "Materielle Entität wie in ENVO: water body (ENVO_00000063) liegt dort unter BFO material entity. Häfen, Schleusen und Pegel liegen an ihm (cspo:onWaterBody)."@de ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:onWaterBody a owl:ObjectProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( iof:Facility cspo:Location ) ] ; rdfs:range cspo:WaterBody ;
+    rdfs:label "liegt am Gewässer"@de , "on water body"@en ;
+    skos:definition "Relates a port, terminal, lock or gauge to the water body it lies on."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:riverKm a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:range xsd:decimal ;
+    rdfs:label "Fluss-Kilometer"@de , "river kilometre"@en ;
+    skos:definition "Position on the water body in kilometres, as the official waterway kilometre."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+#################################################################
+#  Anlagen
+#################################################################
+
+cspo:TransportInfrastructure a owl:Class ; rdfs:subClassOf iof:Facility ;
+    rdfs:label "Verkehrsinfrastruktur"@de , "transport infrastructure"@en ;
+    skos:definition "A facility of the transport network itself, such as a station, tunnel, bridge, lock, berth, terminal or fairway."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:Terminal rdfs:subClassOf cspo:TransportInfrastructure .
+cspo:Port rdfs:subClassOf cspo:TransportInfrastructure .
+cspo:Airport rdfs:subClassOf cspo:TransportInfrastructure .
+
+cspo:RailOperationalPoint a owl:Class ; rdfs:subClassOf cspo:TransportInfrastructure ;
+    rdfs:label "Betriebsstelle"@de , "rail operational point"@en ;
+    skos:definition "A point of the rail network where trains can start, stop or change tracks (operational point in RINF)."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:RailStation a owl:Class ; rdfs:subClassOf cspo:TransportInfrastructure ;
+    rdfs:label "Bahnhof"@de , "rail station"@en ;
+    skos:definition "A railway station where trains stop to take on or set down passengers or goods."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:RailTunnel a owl:Class ; rdfs:subClassOf cspo:TransportInfrastructure ;
+    rdfs:label "Eisenbahntunnel"@de , "rail tunnel"@en ;
+    skos:definition "A tunnel that carries a railway line."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:RailBridge a owl:Class ; rdfs:subClassOf cspo:TransportInfrastructure ;
+    rdfs:label "Eisenbahnbrücke"@de , "rail bridge"@en ;
+    skos:definition "A bridge that carries a railway line."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:Lock a owl:Class ; rdfs:subClassOf cspo:TransportInfrastructure ;
+    rdfs:label "Schleuse"@de , "lock"@en ;
+    skos:definition "A navigation lock that raises or lowers vessels between two water levels of a waterway."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:Berth a owl:Class ; rdfs:subClassOf cspo:TransportInfrastructure ;
+    rdfs:label "Liegeplatz"@de , "berth"@en ;
+    skos:definition "A place at a quay or jetty where a vessel moors to load or unload."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:Fairway a owl:Class ; rdfs:subClassOf cspo:TransportInfrastructure ;
+    rdfs:label "Fahrrinne"@de , "fairway"@en ;
+    skos:definition "The navigable channel of a waterway that is kept open for shipping."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:MonitoringStation a owl:Class ; rdfs:subClassOf iof:Facility ;
+    rdfs:label "Messstation"@de , "monitoring station"@en ;
+    skos:definition "A facility that measures environmental or traffic quantities; its measurements are cspo:Observation individuals."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:GaugingStation a owl:Class ; rdfs:subClassOf cspo:MonitoringStation ;
+    rdfs:label "Pegel"@de , "gauging station"@en ;
+    skos:definition "A monitoring station that measures the water level or discharge of a water body at a river kilometre."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:IndustrialFacility a owl:Class ; rdfs:subClassOf iof:Factory ;
+    rdfs:label "Industrieanlage"@de , "industrial facility"@en ;
+    skos:definition "A facility reported under the EEA industrial reporting (E-PRTR)."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:HealthcareFacility a owl:Class ; rdfs:subClassOf cspo:InstitutionalFacility ;
+    rdfs:label "Gesundheitseinrichtung"@de , "healthcare facility"@en ;
+    skos:definition "A facility that provides medical treatment or care and needs medicines and medical supplies for it."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:Hospital a owl:Class ; rdfs:subClassOf cspo:HealthcareFacility ;
+    rdfs:label "Krankenhaus"@de , "hospital"@en ;
+    skos:definition "A healthcare facility for in-patient treatment."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:DialysisCenter a owl:Class ; rdfs:subClassOf cspo:HealthcareFacility ;
+    rdfs:label "Dialysezentrum"@de , "dialysis centre"@en ;
+    skos:definition "A healthcare facility that treats patients with kidney failure by dialysis."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:CareHome a owl:Class ; rdfs:subClassOf cspo:HealthcareFacility ;
+    rdfs:label "Pflegeeinrichtung"@de , "care home"@en ;
+    skos:definition "A residential facility for long-term nursing care."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+#################################################################
+#  Akteure
+#################################################################
+
+cspo:registeredIn a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain iof:Agent ; rdfs:range cspo:Location ;
+    rdfs:label "hat Sitz in"@de , "registered in"@en ;
+    skos:definition "Relates an agent to the region of its legal address. Not cspo:locatedIn, which is spatial containment."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:operates a owl:ObjectProperty ;
+    rdfs:domain iof:Agent ; rdfs:range iof:Facility ;
+    rdfs:label "betreibt"@de , "operates"@en ;
+    skos:definition "Relates an agent to a facility it operates, independent of any network."@en ;
+    skos:scopeNote "Ergänzt cspo:operatedBy, das den Betreiber eines Knotens innerhalb eines Netzes angibt."@de ;
+    cspo:level cspo:CrossCuttingLevel .
+
+#################################################################
+#  Status mit Zeitraum (statt DnS-Rollenzuweisung)
+#################################################################
+
+cspo:Regime a owl:Class ; rdfs:subClassOf iof:DirectiveInformationContentEntity ;
+    rdfs:label "Regelung"@de , "regime"@en ;
+    skos:definition "A body of rules that defines statuses, e.g. an EU sanctions programme, the AEO programme or a critical-infrastructure ordinance."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:StatusType a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Statustyp"@de , "status type"@en ;
+    skos:definition "A kind of status that a regime confers on an agent or an object, such as being a sanction target."@en ;
+    skos:scopeNote "Werteliste. Keine BFO-Rolle: Rollen sind Einzeldinge, der Status gilt für einen Zeitraum unter einer Regelung (cspo:StatusAssertion)."@de ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:SanctionTarget a owl:NamedIndividual , cspo:StatusType ;
+    rdfs:label "Sanktionsziel"@de , "sanction target"@en .
+cspo:AuthorisedEconomicOperator a owl:NamedIndividual , cspo:StatusType ;
+    rdfs:label "Zugelassener Wirtschaftsbeteiligter (AEO)"@de , "authorised economic operator"@en .
+cspo:InfrastructureOperator a owl:NamedIndividual , cspo:StatusType ;
+    rdfs:label "Betreiber kritischer Infrastruktur"@de , "critical infrastructure operator"@en ;
+    skos:definition "Status of operating critical infrastructure under a regime such as the German KRITIS ordinance or the EU CER directive."@en .
+[ a owl:AllDifferent ; owl:distinctMembers ( cspo:SanctionTarget cspo:AuthorisedEconomicOperator cspo:InfrastructureOperator ) ] .
+
+cspo:StatusAssertion a owl:Class ; rdfs:subClassOf iof:DescriptiveInformationContentEntity ;
+    rdfs:label "Statusaussage"@de , "status assertion"@en ;
+    skos:definition "A statement that an agent or object holds a status under a regime for a period (cspo:validFrom inclusive, cspo:validUntil exclusive)."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:statusOf a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf iof:isAbout ;
+    rdfs:domain cspo:StatusAssertion ; rdfs:range obo:BFO_0000004 ;
+    rdfs:label "Status von"@de , "status of"@en ;
+    skos:definition "Relates a status assertion to the agent or object that holds the status."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:hasStatusType a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:StatusAssertion ; rdfs:range cspo:StatusType ;
+    rdfs:label "hat Statustyp"@de , "has status type"@en ;
+    skos:definition "Relates a status assertion to the kind of status it asserts, e.g. being a sanction target."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:underRegime a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:StatusAssertion ; rdfs:range cspo:Regime ;
+    rdfs:label "nach Regelung"@de , "under regime"@en ;
+    skos:definition "Relates a status assertion to the regime that confers the status."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+#################################################################
+#  Methode, Tabelle, Liste: wonach eine Aussage gilt (statt dul:satisfies)
+#################################################################
+
+cspo:accordingTo a owl:ObjectProperty ; rdfs:range iof:InformationContentEntity ;
+    rdfs:label "gemäß"@de , "according to"@en ;
+    skos:definition "Relates a statement to the method, rule, table or list it was obtained by or holds under."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+#################################################################
+#  Klassifikationen und Codes
+#################################################################
+
+cspo:ClassificationScheme a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Klassifikation"@de , "classification scheme"@en ;
+    skos:definition "A code list whose entries classify commodities or events, such as HS, NST 2007, CPA 2.1, ATC or CAMEO."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:HS a owl:NamedIndividual , cspo:ClassificationScheme ; rdfs:label "Harmonized System (HS)"@en ; cspo:code "hs" .
+cspo:NST2007 a owl:NamedIndividual , cspo:ClassificationScheme ;
+    rdfs:label "Einheitliches Güterverzeichnis für die Verkehrsstatistik (NST 2007)"@de , "NST 2007"@en ; cspo:code "nst" .
+cspo:CPA21 a owl:NamedIndividual , cspo:ClassificationScheme ;
+    rdfs:label "Güterklassifikation in Verbindung mit den Wirtschaftszweigen (CPA 2.1)"@de , "CPA 2.1"@en ; cspo:code "cpa" .
+cspo:ATC a owl:NamedIndividual , cspo:ClassificationScheme ;
+    rdfs:label "Anatomical Therapeutic Chemical classification (ATC)"@en ; cspo:code "atc" .
+cspo:FoodGroups a owl:NamedIndividual , cspo:ClassificationScheme ;
+    rdfs:label "Lebensmittelgruppen (nach BLE-Versorgungsbilanz)"@de , "food groups (after the BLE supply balance)"@en ; cspo:code "foodgroup" .
+cspo:CAMEO a owl:NamedIndividual , cspo:ClassificationScheme ; rdfs:label "CAMEO event codes"@en ; cspo:code "cameo" .
+cspo:EMDATTypes a owl:NamedIndividual , cspo:ClassificationScheme ; rdfs:label "EM-DAT disaster classification"@en ; cspo:code "emdat" .
+[ a owl:AllDifferent ; owl:distinctMembers ( cspo:HS cspo:NST2007 cspo:CPA21 cspo:ATC cspo:FoodGroups cspo:CAMEO cspo:EMDATTypes ) ] .
+
+cspo:inScheme a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:range cspo:ClassificationScheme ;
+    rdfs:label "in Klassifikation"@de , "in scheme"@en ;
+    skos:definition "Relates a code, such as a commodity or an event type, to the classification scheme it belongs to."@en ;
+    skos:scopeNote "Mit cspo:code ersetzt es für andere Klassifikationen als HS das Paar skos:inScheme/skos:notation; cspo:hsCode bleibt die Abkürzung für HS."@de ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:code a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:subPropertyOf cspo:identifier ;
+    rdfs:label "Code"@de , "code"@en ;
+    skos:definition "The notation of an entry in its classification scheme or code list, e.g. an NST 2007 code."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:UnclassifiedGoods a owl:NamedIndividual , cspo:Commodity ;
+    rdfs:label "Güter ohne Gliederung"@de , "unclassified goods"@en ;
+    skos:definition "All goods together, for flows whose source gives no kind of goods, such as the official road and air transport statistics."@en ;
+    skos:scopeNote "Der Kern verlangt genau eine Ware je Strom (shp:FlowShape)."@de .
+
+cspo:CodeCorrespondence a owl:Class ; rdfs:subClassOf iof:DescriptiveInformationContentEntity ;
+    rdfs:label "Klassifikationsbrücke"@de , "code correspondence"@en ;
+    skos:definition "A statement that two codes of different classification schemes roughly correspond, with a confidence, according to a correspondence table."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:fromCode a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf iof:isAbout ;
+    rdfs:domain cspo:CodeCorrespondence ; rdfs:range cspo:Commodity ;
+    rdfs:label "von Code"@de , "from code"@en ;
+    skos:definition "Relates a code correspondence to the code it maps from."@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:toCode a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf iof:isAbout ;
+    rdfs:domain cspo:CodeCorrespondence ; rdfs:range cspo:Commodity ;
+    rdfs:label "zu Code"@de , "to code"@en ;
+    skos:definition "Relates a code correspondence to the code it maps to."@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:confidence a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:range xsd:decimal ;
+    rdfs:label "Konfidenz"@de , "confidence"@en ;
+    skos:definition "Confidence (0–1) that a correspondence or link holds."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+#################################################################
+#  Dokumente und Datenquellen
+#################################################################
+
+cspo:Document a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Dokument"@de , "document"@en ;
+    skos:definition "An information content entity such as a legal text, standard, report, advisory or social media post."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:LegalText a owl:Class ; rdfs:subClassOf cspo:Document ;
+    rdfs:label "Rechtstext"@de , "legal text"@en ;
+    skos:definition "A document that sets out law, such as an act, an ordinance or an EU regulation."@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:Standard a owl:Class ; rdfs:subClassOf cspo:Document ;
+    rdfs:label "Standard"@de , "standard"@en ;
+    skos:definition "A document that sets out an agreed technical or organisational specification."@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:Report a owl:Class ; rdfs:subClassOf cspo:Document ;
+    rdfs:label "Bericht"@de , "report"@en ;
+    skos:definition "A document that presents findings or statistics, such as a situation report of an authority."@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:Advisory a owl:Class ; rdfs:subClassOf cspo:Document ;
+    rdfs:label "Warnmeldung"@de , "advisory"@en ;
+    skos:definition "A document that warns of a current or expected threat."@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:NavigationalNotice a owl:Class ; rdfs:subClassOf cspo:Advisory ;
+    rdfs:label "Nachricht für die Schifffahrt"@de , "navigational notice"@en ;
+    skos:definition "An advisory to shipping about the state of a waterway, such as the closure of a lock (notice to skippers)."@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:SocialPost a owl:Class ; rdfs:subClassOf cspo:Document ;
+    rdfs:label "Social-Media-Beitrag"@de , "social media post"@en ;
+    skos:definition "A message published on a social media platform."@en ; cspo:level cspo:CrossCuttingLevel .
+
+cspo:announces a owl:ObjectProperty ; rdfs:subPropertyOf iof:isAbout ;
+    rdfs:domain cspo:Document ; rdfs:range iof:Event ;
+    rdfs:label "kündigt an"@de , "announces"@en ;
+    skos:definition "Relates a document to an event it announces, e.g. a navigational notice to a lock closure."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:DataSource a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Datenquelle"@de , "data source"@en ;
+    skos:definition "A published dataset that statements in the graph are taken from, e.g. a table of an official statistic. Its licence is given with dcterms:license."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:CorrespondenceTable a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Umsteigeschlüssel"@de , "correspondence table"@en ;
+    skos:definition "An official correspondence or a heuristic mapping between two classification schemes."@en ;
+    skos:scopeNote "Keine cspo:DataSource: auch eine eigene Heuristik ist ein Umsteigeschlüssel; eine amtliche Tabelle nennt ihre Quelle mit cspo:fromSource."@de ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:SovereigntyLevel a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Souveränitätsstufe"@de , "sovereignty level"@en ;
+    skos:definition "Jurisdiction and replicability of a data source; the highest rank among the sources of a statement is its weakest source."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:EUSovereign a owl:NamedIndividual , cspo:SovereigntyLevel ;
+    rdfs:label "EU-souverän"@de , "EU-sovereign"@en ; cspo:code "EU-souverän" ; cspo:sovereigntyRank 1 ;
+    skos:definition "The source is provided under EU jurisdiction. Rank 1, the strongest level."@en .
+cspo:OpenReplicable a owl:NamedIndividual , cspo:SovereigntyLevel ;
+    rdfs:label "offen replizierbar"@de , "open, replicable"@en ; cspo:code "open-replicable" ; cspo:sovereigntyRank 2 ;
+    skos:definition "Openly licensed data that can be mirrored and rebuilt from the published source. Rank 2."@en .
+cspo:USPrivate a owl:NamedIndividual , cspo:SovereigntyLevel ;
+    rdfs:label "US-privat"@de , "US-private"@en ; cspo:code "US-private" ; cspo:sovereigntyRank 3 ;
+    skos:definition "The source is a private or commercial provider under US jurisdiction. Rank 3."@en .
+cspo:Restricted a owl:NamedIndividual , cspo:SovereigntyLevel ;
+    rdfs:label "zugangsbeschränkt"@de , "restricted"@en ; cspo:code "restricted" ; cspo:sovereigntyRank 4 ;
+    skos:definition "Access to the source requires authentication or a contract. Rank 4, the weakest level."@en .
+[ a owl:AllDifferent ; owl:distinctMembers ( cspo:EUSovereign cspo:OpenReplicable cspo:USPrivate cspo:Restricted ) ] .
+
+cspo:hasSovereignty a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:DataSource ; rdfs:range cspo:SovereigntyLevel ;
+    rdfs:label "hat Souveränitätsstufe"@de , "has sovereignty level"@en ;
+    skos:definition "Relates a data source to its sovereignty level (jurisdiction and replicability)."@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:sovereigntyRank a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:SovereigntyLevel ; rdfs:range xsd:integer ;
+    rdfs:label "Rang der Souveränitätsstufe"@de , "sovereignty rank"@en ;
+    skos:definition "1 = EU-sovereign … 4 = restricted."@en ; cspo:level cspo:CrossCuttingLevel .
+
+#################################################################
+#  Kennungen (Kurzform, wie im Kern unter cspo:identifier)
+#################################################################
+
+cspo:nutsCode a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:subPropertyOf cspo:identifier ;
+    rdfs:domain cspo:AdministrativeRegion ;
+    rdfs:label "NUTS-Code"@de , "NUTS code"@en ;
+    skos:definition "Code of a region in Eurostat's NUTS classification, e.g. DE6 or DEA23."@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:nutsLevel a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:AdministrativeRegion ; rdfs:range xsd:integer ;
+    rdfs:label "NUTS-Ebene"@de , "NUTS level"@en ;
+    skos:definition "Level of a NUTS region from 0 (country) to 3; the length of the NUTS code minus two."@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:isoCountryCode a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:subPropertyOf cspo:identifier ;
+    rdfs:domain cspo:Country ;
+    rdfs:label "ISO-Ländercode"@de , "ISO country code"@en ;
+    skos:definition "ISO 3166-1 alpha-2 code of a country."@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:iataCode a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:subPropertyOf cspo:identifier ;
+    rdfs:domain cspo:AirportLocation ;
+    rdfs:label "IATA-Code"@de , "IATA code"@en ;
+    skos:definition "Three-letter IATA code of an airport, e.g. HAM."@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:lei a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:subPropertyOf cspo:identifier ;
+    rdfs:domain iof:Organization ;
+    rdfs:label "LEI"@de , "LEI"@en ;
+    skos:definition "Legal Entity Identifier of an organisation (ISO 17442)."@en ; cspo:level cspo:CrossCuttingLevel .
+cspo:recordIdentifier a owl:DatatypeProperty ; rdfs:subPropertyOf cspo:identifier ;
+    rdfs:label "Datensatzkennung"@de , "record identifier"@en ;
+    skos:definition "Identifier of the source record an individual comes from, for things without a domain code such as UN/LOCODE or NUTS."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:possiblySameAs a owl:ObjectProperty , owl:SymmetricProperty ;
+    rdfs:label "möglicherweise identisch mit"@de , "possibly same as"@en ;
+    skos:definition "An uncertain identity link, e.g. from matching names and countries; owl:sameAs is kept for identifiers a source gives."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+#################################################################
+#  Beobachtungen (SOSA)
+#################################################################
+
+cspo:Observation a owl:Class ; rdfs:subClassOf sosa:Observation ;
+    rdfs:label "Beobachtung"@de , "observation"@en ;
+    skos:definition "A measured or estimated value of an observable property of a feature of interest, e.g. a water level or a demand quantity. A numeric result is a cspo:QuantityValue (sosa:hasResult)."@en ;
+    skos:scopeNote "Zeitpunkt über sosa:resultTime, Zeitraum über cspo:validFrom/validUntil (halboffen); die Ware über cspo:ofCommodity."@de ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:ObservableProperty a owl:Class ; rdfs:subClassOf sosa:ObservableProperty , iof:InformationContentEntity ;
+    rdfs:label "Beobachtungsgröße"@de , "observable property"@en ;
+    skos:definition "A property that an observation estimates, such as the water level at a gauge."@en ;
+    skos:scopeNote "Werteliste: Die Einträge (Wasserstand, Hafenanläufe, Bedarfsmenge …) benennen Arten beobachteter Größen, nicht die Qualität eines bestimmten Trägers; der Träger ist der Gegenstand der Beobachtung (sosa:hasFeatureOfInterest). Darum eine Informationsentität wie die übrigen Wertelisten, keine BFO-Qualität. Über sosa:ObservableProperty selbst sagt das nichts aus."@de ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:WaterLevel a owl:NamedIndividual , cspo:ObservableProperty ; rdfs:label "Wasserstand"@de , "water level"@en ; cspo:code "water_level" .
+cspo:Discharge a owl:NamedIndividual , cspo:ObservableProperty ; rdfs:label "Abfluss"@de , "discharge"@en ; cspo:code "discharge" .
+cspo:LinerShippingConnectivity a owl:NamedIndividual , cspo:ObservableProperty ;
+    rdfs:label "Liniendienst-Konnektivitätsindex"@de , "liner shipping connectivity index"@en ; cspo:code "liner_shipping_connectivity_index" ;
+    skos:definition "UNCTAD's index of how well a country or port is connected to the global liner shipping network."@en .
+cspo:PortCalls a owl:NamedIndividual , cspo:ObservableProperty ; rdfs:label "Hafenanläufe"@de , "port calls"@en ; cspo:code "port_calls" .
+cspo:ShipCount a owl:NamedIndividual , cspo:ObservableProperty ;
+    rdfs:label "Schiffsanzahl"@de , "ship count"@en ; cspo:code "ship_count" ;
+    skos:definition "Number of ships counted in a port or sea area at a time."@en .
+cspo:DemandQuantity a owl:NamedIndividual , cspo:ObservableProperty ;
+    rdfs:label "Bedarfsmenge"@de , "demand quantity"@en ; cspo:code "demand_quantity" ;
+    skos:definition "Demand for a commodity in a region over a period, e.g. tonnes of food or defined daily doses of a substance."@en .
+cspo:SeasonalityIndex a owl:NamedIndividual , cspo:ObservableProperty ;
+    rdfs:label "Saisonindex"@de , "seasonality index"@en ; cspo:code "seasonality_index" ;
+    skos:definition "Demand for a commodity in a month relative to its yearly mean (1.0 = average month)."@en .
+cspo:PortThroughput a owl:NamedIndividual , cspo:ObservableProperty ;
+    rdfs:label "Hafenumschlag"@de , "port throughput"@en ; cspo:code "port_throughput" ;
+    skos:definition "Tonnes loaded and unloaded at a port in a year (sea transport)."@en .
+[ a owl:AllDifferent ; owl:distinctMembers ( cspo:WaterLevel cspo:Discharge cspo:LinerShippingConnectivity cspo:PortCalls
+                                             cspo:ShipCount cspo:DemandQuantity cspo:SeasonalityIndex cspo:PortThroughput ) ] .
+
+#################################################################
+#  Weitere Maßeinheiten (UN/CEFACT Rec. 20)
+#################################################################
+
+cspo:Centimetre a owl:NamedIndividual , cspo:UnitOfMeasure ; rdfs:label "Zentimeter"@de , "centimetre"@en ; cspo:uneceRec20Code "CMT" .
+cspo:CubicMetrePerSecond a owl:NamedIndividual , cspo:UnitOfMeasure ; rdfs:label "Kubikmeter je Sekunde"@de , "cubic metre per second"@en ; cspo:uneceRec20Code "MQS" .
+cspo:One a owl:NamedIndividual , cspo:UnitOfMeasure ; rdfs:label "eins (dimensionslos)"@de , "one (dimensionless)"@en ; cspo:uneceRec20Code "C62" .
+cspo:DefinedDailyDose a owl:NamedIndividual , cspo:UnitOfMeasure ;
+    rdfs:label "definierte Tagesdosis (DDD)"@de , "defined daily dose (DDD)"@en ;
+    skos:scopeNote "WHO ATC/DDD; ohne Rec.-20-Code."@de .
+[ a owl:AllDifferent ; owl:distinctMembers ( cspo:Tonne cspo:Kilogram cspo:Piece cspo:TEU
+                                             cspo:Centimetre cspo:CubicMetrePerSecond cspo:One cspo:DefinedDailyDose ) ] .
+
+#################################################################
+#  Trennung der neuen Informationsentitäten
+#################################################################
+
+[ a owl:AllDisjointClasses ;
+  owl:members ( cspo:StatusType cspo:StatusAssertion cspo:ClassificationScheme cspo:SovereigntyLevel
+                cspo:CodeCorrespondence cspo:Commodity cspo:UnitOfMeasure ) ] .

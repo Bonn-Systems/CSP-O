@@ -1,0 +1,43 @@
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix ex: <urn:example:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/csp-o/data/case-hamburg> a owl:Ontology ;
+    owl:imports <https://w3id.org/csp-o/assessment> .
+
+ex:rule-run1 a cspo:DeductiveInference ;
+    rdfs:label "rules/node-roles.rq" .
+
+ex:scoring1 a cspo:Derivation ;
+    rdfs:label "Kritikalitäts-Scoring" ;
+    prov:used ex:warehouse1 .
+
+ex:transform1 a cspo:LossyTransformation ;
+    rdfs:label "tonnes rounded to whole kilotonnes" ;
+    prov:wasInformedBy ex:export1 ;
+    cspo:lossKind cspo:Rounding,
+        cspo:UnitConversion .
+
+ex:value1 cspo:correction ex:correction1 ;
+    cspo:evidenceClass "attested" ;
+    cspo:valueProvenance "corrected" .
+
+ex:value2 cspo:evidenceClass "replayable" ;
+    cspo:valueProvenance "source" .
+
+ex:correction1 a cspo:ManualCorrection ;
+    prov:startedAtTime "2026-10-19T10:00:00+00:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith ex:analyst1 ;
+    cspo:reasonCode "UNIT_FIX" ;
+    cspo:reasonText "Tonnage was reported in kt instead of t." .
+
+ex:export1 a cspo:StructuralTransformation ;
+    rdfs:label "export_case.py --case hamburg --year 2024" ;
+    prov:startedAtTime "2026-10-19T09:00:00+00:00"^^xsd:dateTime ;
+    prov:used ex:warehouse1 .
+
+ex:warehouse1 a prov:Entity .
+

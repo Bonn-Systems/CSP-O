@@ -1,0 +1,109 @@
+###############################################################################
+#  CSP-O – Ausrichtungsmodul 1.0.0: PROV-O, GeoSPARQL, SOSA, GS1 CBV
+#
+#  PROV-O: Die PROV↔BFO-Axiome folgen dem publizierten Mapping
+#  „PROV-to-BFO“ (BFO-Mappings, Tag v2025-01-19, CC0,
+#  https://github.com/BFO-Mappings/PROV-to-BFO). Sie sind hier als einfache
+#  OWL-2-DL-Axiome wiedergegeben, weil die Originaldatei SWRL-Regeln und
+#  reifizierte Axiome enthält. Nur die von CSP-O genutzten PROV-Terme.
+#  Externe Terme sind MIREOT-artig deklariert; produktiv PROV-O, GeoSPARQL
+#  und SOSA importieren und die Deklarationen entfernen.
+#
+#  CBV: BizSteps sind Individuen von cbv:BizStep (cbv-ontology.ttl 2.0,
+#  ref.gs1.org). Bezug über die Annotation cspo:correspondingBizStep von
+#  CSP-O-Klassen auf BizStep-Individuen – keine Klassengleichsetzung.
+###############################################################################
+
+@prefix cspo:   <https://w3id.org/csp-o#> .
+@prefix iof:   <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix obo:   <http://purl.obolibrary.org/obo/> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix geo:   <http://www.opengis.net/ont/geosparql#> .
+@prefix sosa:  <http://www.w3.org/ns/sosa/> .
+@prefix cbv:   <https://ref.gs1.org/cbv/> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://w3id.org/csp-o/align> a owl:Ontology ;
+    owl:versionIRI <https://w3id.org/csp-o/align/1.0.0> ;
+    owl:imports <https://w3id.org/csp-o> ;
+    dcterms:title "CSP-O – Ausrichtung an PROV-O, GeoSPARQL, SOSA und GS1 CBV"@de ,
+        "CSP-O – alignment with PROV-O, GeoSPARQL, SOSA and GS1 CBV"@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:source <https://github.com/BFO-Mappings/PROV-to-BFO> ;
+    owl:versionInfo "1.0.0" .
+
+dcterms:title a owl:AnnotationProperty .
+dcterms:source a owl:AnnotationProperty .
+
+#################################################################
+#  PROV-O ↔ BFO 2020 (nach PROV-to-BFO v2025-01-19)
+#################################################################
+
+prov:Activity a owl:Class ; owl:equivalentClass obo:BFO_0000015 .
+prov:Plan a owl:Class ; rdfs:subClassOf obo:BFO_0000031 .
+prov:Location a owl:Class ; owl:equivalentClass obo:BFO_0000029 .
+prov:Agent a owl:Class ; rdfs:subClassOf obo:BFO_0000040 .
+prov:Entity a owl:Class ;
+    rdfs:subClassOf [ a owl:Class ; owl:unionOf (
+        [ a owl:Class ; owl:intersectionOf ( obo:BFO_0000004 [ a owl:Class ; owl:complementOf obo:BFO_0000006 ] ) ]
+        obo:BFO_0000031 obo:BFO_0000020 ) ] .
+
+prov:used a owl:ObjectProperty ; rdfs:subPropertyOf obo:BFO_0000057 .
+prov:wasAssociatedWith a owl:ObjectProperty ; rdfs:subPropertyOf obo:BFO_0000057 .
+prov:wasGeneratedBy a owl:ObjectProperty ; rdfs:subPropertyOf obo:BFO_0000056 .
+prov:wasDerivedFrom a owl:ObjectProperty .
+prov:startedAtTime a owl:DatatypeProperty .
+prov:endedAtTime a owl:DatatypeProperty .
+
+#################################################################
+#  CSP-O → PROV-O
+#################################################################
+
+cspo:Goods rdfs:subClassOf prov:Entity .
+cspo:Flow rdfs:subClassOf prov:Entity .
+cspo:SupplyChainPattern rdfs:subClassOf prov:Plan .
+cspo:SupplyNetwork rdfs:subClassOf prov:Plan .
+cspo:Location rdfs:subClassOf prov:Location .
+
+cspo:hasMaterialInput rdfs:subPropertyOf prov:used .
+cspo:isMaterialOutputOf rdfs:subPropertyOf prov:wasGeneratedBy .
+cspo:directlyDerivedFrom rdfs:subPropertyOf prov:wasDerivedFrom .
+cspo:performedBy rdfs:subPropertyOf prov:wasAssociatedWith .
+cspo:startTime rdfs:subPropertyOf prov:startedAtTime .
+cspo:endTime rdfs:subPropertyOf prov:endedAtTime .
+
+#################################################################
+#  GeoSPARQL und SOSA
+#################################################################
+
+geo:Feature a owl:Class .
+sosa:FeatureOfInterest a owl:Class .
+
+cspo:Location rdfs:subClassOf geo:Feature .
+cspo:ProductionSite rdfs:subClassOf geo:Feature .
+cspo:Goods rdfs:subClassOf sosa:FeatureOfInterest .
+cspo:LoadCarrier rdfs:subClassOf sosa:FeatureOfInterest .
+
+#################################################################
+#  GS1 CBV – Korrespondenzen (Annotation, keine Gleichsetzung)
+#################################################################
+
+cspo:correspondingBizStep a owl:AnnotationProperty ;
+    rdfs:label "entsprechender CBV-Geschäftsschritt"@de , "corresponding CBV business step"@en ;
+    skos:definition "Verweist von einer CSP-O-Aktivitätsklasse auf den GS1-CBV-Geschäftsschritt, mit dem Beginn, Ende oder Durchführung solcher Aktivitäten in EPCIS-Daten typischerweise gemeldet werden."@de ,
+        "Points from a CSP-O activity class to the GS1 CBV business step with which the start, end or performance of such activities is typically reported in EPCIS data."@en .
+skos:definition a owl:AnnotationProperty .
+
+cspo:PrimaryProduction       cspo:correspondingBizStep cbv:BizStep-commissioning .
+cspo:TransportActivity       cspo:correspondingBizStep cbv:BizStep-transporting .
+cspo:TransportLeg            cspo:correspondingBizStep cbv:BizStep-departing , cbv:BizStep-arriving .
+cspo:Loading                 cspo:correspondingBizStep cbv:BizStep-loading .
+cspo:Unloading               cspo:correspondingBizStep cbv:BizStep-unloading .
+cspo:StorageActivity         cspo:correspondingBizStep cbv:BizStep-storing .
+cspo:ConsolidationActivity   cspo:correspondingBizStep cbv:BizStep-packing .
+cspo:DeconsolidationActivity cspo:correspondingBizStep cbv:BizStep-unpacking .
+cspo:Inspection              cspo:correspondingBizStep cbv:BizStep-inspecting .
+cspo:RetailSale              cspo:correspondingBizStep cbv:BizStep-retail_selling .

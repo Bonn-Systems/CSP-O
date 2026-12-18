@@ -1,0 +1,76 @@
+# Fehlerhafte Testdaten zum Resilienzmodul (tools/check_shapes.py).
+# Jeder Knoten ex:bad_… nennt mit ex:violates die Shapes, die ihn melden müssen,
+# und keine anderen; die Knoten ex:ok_… sind gültige Helfer und dürfen nichts auslösen.
+
+@prefix ex:   <https://w3id.org/csp-o/test#> .
+@prefix shp:  <https://w3id.org/csp-o/shapes#> .
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# --- gültige Helfer ---
+ex:ok_DE a cspo:Country ; rdfs:label "Deutschland"@de ; cspo:isoCountryCode "DE" .
+ex:ok_DE600 a cspo:AdministrativeRegion ; rdfs:label "Hamburg"@de ; cspo:nutsCode "DE600" ; cspo:nutsLevel 3 ; cspo:locatedIn ex:ok_DE .
+ex:ok_DEA23 a cspo:AdministrativeRegion ; rdfs:label "Köln"@de ; cspo:nutsCode "DEA23" ; cspo:nutsLevel 3 ; cspo:locatedIn ex:ok_DE .
+ex:ok_N_HH a cspo:Node ; rdfs:label "Hamburg (Zone)"@de ; cspo:representsArea ex:ok_DE600 .
+ex:ok_N_K a cspo:SinkNode ; rdfs:label "Köln (Zone)"@de ; cspo:representsArea ex:ok_DEA23 .
+ex:ok_Lane a cspo:Lane ; cspo:fromNode ex:ok_N_HH ; cspo:toNode ex:ok_N_K ; cspo:hasTransportMode cspo:Rail ;
+    cspo:hasCapacity [ a cspo:QuantityValue ; cspo:numericValue 1000.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Month ] .
+ex:ok_NST a cspo:Commodity ; rdfs:label "Nahrungs- und Genussmittel"@de ; cspo:inScheme cspo:NST2007 ; cspo:code "04" .
+ex:ok_Event a cspo:InfrastructureClosure ; rdfs:label "Streckensperrung (fiktiv)"@de ;
+    cspo:eventStart "2026-09-12T00:00:00Z"^^xsd:dateTime ; cspo:eventEnd "2026-09-15T00:00:00Z"^^xsd:dateTime .
+ex:ok_Impact a cspo:DisruptionImpact ; cspo:impactOf ex:ok_Event ; cspo:impactOn ex:ok_Lane ;
+    cspo:validFrom "2026-09-12T00:00:00Z"^^xsd:dateTime .
+
+# --- Störereignis ---
+ex:bad_EventReversed a cspo:LabourAction ; rdfs:label "Streik (fiktiv)"@de ;
+    cspo:eventStart "2026-09-20T00:00:00Z"^^xsd:dateTime ; cspo:eventEnd "2026-09-18T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:DisruptiveEventShape .
+
+# --- Störungswirkung ---
+ex:bad_ImpactNoEvent a cspo:DisruptionImpact ; cspo:impactOn ex:ok_Lane ;
+    cspo:validFrom "2026-09-12T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:DisruptionImpactShape .
+ex:bad_ImpactNoElement a cspo:DisruptionImpact ; cspo:impactOf ex:ok_Event ;
+    cspo:validFrom "2026-09-12T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:DisruptionImpactShape .
+ex:bad_ImpactNoStart a cspo:DisruptionImpact ; cspo:impactOf ex:ok_Event ; cspo:impactOn ex:ok_Lane ;
+    ex:violates shp:DisruptionImpactShape .
+ex:bad_ImpactBeforeEvent a cspo:DisruptionImpact ; cspo:impactOf ex:ok_Event ; cspo:impactOn ex:ok_Lane ;
+    cspo:validFrom "2026-09-10T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:DisruptionImpactShape .
+
+# --- Kapazitätsminderung und Ausfall (Nennkapazität der Relation: 1000 t je Monat) ---
+ex:bad_ReductionNoRemaining a cspo:CapacityReduction ; cspo:impactOf ex:ok_Event ; cspo:impactOn ex:ok_Lane ;
+    cspo:validFrom "2026-09-12T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:CapacityReductionShape .
+ex:bad_ReductionNegative a cspo:CapacityReduction ; cspo:impactOf ex:ok_Event ; cspo:impactOn ex:ok_Lane ;
+    cspo:remainingCapacity [ a cspo:QuantityValue ; cspo:numericValue -5.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Month ] ;
+    cspo:validFrom "2026-09-12T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:CapacityReductionShape .
+ex:bad_ReductionUnit a cspo:CapacityReduction ; cspo:impactOf ex:ok_Event ; cspo:impactOn ex:ok_Lane ;
+    cspo:remainingCapacity [ a cspo:QuantityValue ; cspo:numericValue 400.0 ; cspo:hasUnit cspo:Kilogram ; cspo:perPeriod cspo:Month ] ;
+    cspo:validFrom "2026-09-12T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:CapacityReductionShape .
+ex:bad_ReductionAboveNominal a cspo:CapacityReduction ; cspo:impactOf ex:ok_Event ; cspo:impactOn ex:ok_Lane ;
+    cspo:remainingCapacity [ a cspo:QuantityValue ; cspo:numericValue 2000.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Month ] ;
+    cspo:validFrom "2026-09-12T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:CapacityReductionShape .
+ex:bad_OutageNonZero a cspo:Outage ; cspo:impactOf ex:ok_Event ; cspo:impactOn ex:ok_Lane ;
+    cspo:remainingCapacity [ a cspo:QuantityValue ; cspo:numericValue 5.0 ; cspo:hasUnit cspo:Tonne ; cspo:perPeriod cspo:Month ] ;
+    cspo:validFrom "2026-09-12T00:00:00Z"^^xsd:dateTime ;
+    ex:violates shp:OutageShape .
+
+# --- Kritikalitätseinstufung ---
+ex:bad_RatingNoLevel a cspo:CriticalityRating ; cspo:ratesEntity ex:ok_NST ;
+    ex:violates shp:CriticalityRatingShape .
+ex:bad_RatingTwoEntities a cspo:CriticalityRating ; cspo:ratesEntity ex:ok_NST , ex:ok_N_K ;
+    cspo:hasCriticalityLevel cspo:CriticalityHigh ;
+    ex:violates shp:CriticalityRatingShape .
+ex:bad_RatingRegion a cspo:CriticalityRating ; cspo:ratesEntity ex:ok_DEA23 ; cspo:hasCriticalityLevel cspo:CriticalityLow ;
+    ex:violates shp:CriticalityRatingShape .
+ex:bad_RatingHazardAsLevel a cspo:CriticalityRating ; cspo:ratesEntity ex:ok_NST ; cspo:hasCriticalityLevel cspo:LowWater ;
+    ex:violates shp:CriticalityRatingShape .
+# nur Warnung (ex:warns): Einstufung eines Knotens, der keine Senke ist
+ex:bad_RatingNonSink a cspo:CriticalityRating ; cspo:ratesEntity ex:ok_N_HH ; cspo:hasCriticalityLevel cspo:CriticalityHigh ;
+    ex:warns shp:CriticalityRatingSinkShape .

@@ -1,0 +1,31 @@
+# E1, EPCIS/CBV – CQ4: Welche Chargen sind aus einer exponierten Charge potenziell abgeleitet und damit
+# potenziell exponiert (Genealogie vorwärts)?
+# Teilantwort: Von einer bereits bekannten Startcharge aus ist die
+# Genealogie vorwärts ableitbar (TransformationEvent: Eingaben → Ausgaben, über mehrere Stufen).
+# Offen bleibt der Übergang von der zeitlich gültigen Wirkung über die Ausführung im Netz zu genau
+# dieser Startcharge: EPCIS hat weder eine Wirkung noch eine Relation (Lane) oder einen Verkehrsträger;
+# Abfahrt und Ankunft am Lesepunkt unterscheiden Bahn und Straße zwischen denselben Anlagen nicht.
+# Startcharge und Beginn der Exposition kommen deshalb von außen (VALUES). Wie R2 zählt der erste
+# Ableitungsschritt nur, wenn die Transformation nach Beginn der Exposition endete (eventTime);
+# so bleibt das Röstmuster vom 08.09. außen vor.
+# Inferenz: rdfs:subClassOf* für Klassen.
+# E1-Felder: lot
+# E1-Eingaben: source
+# E1-Zusatzparameter: ?source (Startcharge 4711) und ?exposedFrom (Beginn der Exposition, 12.09. 00:00) – beide nur außerhalb von EPCIS bekannt
+# E1-Fehlt: event, source – keine Wirkung, keine Relation, kein Verkehrsträger; Startcharge und Expositionsbeginn von außen
+# E1-Kurz: Startcharge 4711 und Expositionsbeginn von außen; Transformationsereignisse vorwärts
+PREFIX epcis: <https://ref.gs1.org/epcis/>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?source ?lot WHERE {
+  VALUES (?source ?exposedFrom) {
+    (<https://id.gs1.org/01/00614141100019/10/BR-MG-2026-4711> "2026-09-12T00:00:00+02:00"^^xsd:dateTime)
+  }
+  ?first a/rdfs:subClassOf* epcis:TransformationEvent ;
+         epcis:inputQuantityList/epcis:epcClass ?source ;
+         epcis:outputQuantityList/epcis:epcClass ?g2 ;
+         epcis:eventTime ?t1 .
+  ?g2 (^(epcis:inputQuantityList/epcis:epcClass)/(epcis:outputQuantityList/epcis:epcClass))* ?lot .
+  FILTER (STRDT(STR(?t1), xsd:dateTime) > ?exposedFrom)
+}
+ORDER BY ?lot

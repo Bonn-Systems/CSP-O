@@ -1,0 +1,181 @@
+###############################################################################
+#  CSP-O – SHACL-Shapes des Statistikmoduls 1.0.0
+#
+#  Was der Kern für jeden Strom schon prüft
+#  (eine Ware, eine Rate mit Periode, ein Status, Quelle ≠ Ziel; shp:FlowShape),
+#  steht hier nicht noch einmal. Jede Shape wird von
+#  tests/statistics-invalid.ttl ausgelöst (tools/check_shapes.py).
+###############################################################################
+
+@prefix shp:  <https://w3id.org/csp-o/shapes#> .
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix iof:  <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://w3id.org/csp-o/shapes/statistics> a owl:Ontology ;
+    rdfs:label "CSP-O – SHACL-Shapes Statistikmodul"@de , "CSP-O – SHACL shapes of the statistics module"@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> .
+
+shp: sh:declare [ sh:prefix "cspo" ; sh:namespace "https://w3id.org/csp-o#"^^xsd:anyURI ] .
+
+#################################################################
+#  Ströme aus Statistik und Modell
+#################################################################
+
+# Statistikstrom: ein Strom, der einer Methode folgt, oder ein Ist-Strom mit Berichtsjahr (Methode
+# und Berichtsjahr gibt es nur im Statistikmodul). So fällt auch ein Strom ohne Methode oder mit
+# einer Methode der falschen Art auf; ein Prognosestrom mit Berichtsjahr bleibt außen vor.
+shp:StatisticalFlowShape a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ; sh:prefixes shp: ;
+                sh:select """SELECT ?this WHERE { ?this a cspo:Flow .
+                               { ?this cspo:accordingTo ?m }
+                               UNION { ?this cspo:referenceYear ?y ; cspo:hasFlowStatus cspo:Actual } }""" ] ;
+    sh:property [ sh:path cspo:accordingTo ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Ein Statistikstrom folgt genau einer Strom-Methode (Erhebung oder Modell)."@de ] ;
+    sh:property [ sh:path cspo:validFrom ; sh:minCount 1 ;
+                  sh:message "Ein Statistikstrom gilt für einen Zeitraum (cspo:validFrom fehlt)."@de ] ;
+    sh:property [ sh:path cspo:validUntil ; sh:minCount 1 ;
+                  sh:message "Ein Statistikstrom gilt für einen Zeitraum (cspo:validUntil fehlt)."@de ] ;
+    sh:property [ sh:path ( cspo:flowRate cspo:numericValue ) ; sh:minInclusive 0 ;
+                  sh:message "Die Menge eines Statistikstroms ist nicht negativ."@de ] ;
+    sh:property [ sh:path ( cspo:transportPerformance cspo:numericValue ) ; sh:minInclusive 0 ;
+                  sh:message "Die Verkehrsleistung eines Statistikstroms ist nicht negativ."@de ] ;
+    sh:sparql [
+        sh:message "Die Methode {?value} eines Statistikstroms ist keine Strom-Methode (Erhebung oder Modell)."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this cspo:accordingTo ?value .
+              FILTER NOT EXISTS { ?value a cspo:FlowMethod }
+            }""" ] ;
+    sh:property [ sh:path cspo:flowMode ; sh:minCount 1 ;
+                  sh:message "Ein Statistikstrom braucht seinen Verkehrsträger (cspo:flowMode)."@de ] ;
+    sh:property [ sh:path cspo:flowBasis ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( cspo:ObservedImpact cspo:EstimatedImpact ) ;
+                  sh:message "Ein Statistikstrom hat genau eine Grundlage, beobachtet oder geschätzt (K3)."@de ] ;
+    sh:sparql [
+        sh:message "Die Grundlage {?value} passt nicht zur Methode des Statistikstroms (Erhebung = beobachtet, Modell = geschätzt)."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this cspo:flowBasis ?value ; cspo:accordingTo ?m .
+              FILTER ((?value = cspo:ObservedImpact && EXISTS { ?m a cspo:EstimationModel })
+                      || (?value = cspo:EstimatedImpact && EXISTS { ?m a cspo:StatisticalSurvey }))
+            }""" ] ;
+    sh:property [ sh:path cspo:hasFlowStatus ; sh:hasValue cspo:Actual ;
+                  sh:message "Ein Strom aus Statistik oder Schätzung vergangener Jahre hat den Status Ist."@de ] ;
+    sh:property [ sh:path cspo:referenceYear ; sh:minCount 1 ;
+                  sh:message "Ein Statistikstrom nennt sein Berichtsjahr."@de ] ;
+    sh:property [ sh:path cspo:fromSource ; sh:minCount 1 ;
+                  sh:message "Ein Statistikstrom nennt seine Datenquelle."@de ] ;
+    sh:sparql [
+        sh:message "Die Rate eines Statistikstroms ist in Tonnen angegeben."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this cspo:flowRate/cspo:hasUnit ?value .
+              FILTER (?value != cspo:Tonne)
+            }""" ] .
+
+shp:FlowModeShape a sh:NodeShape ;
+    sh:targetSubjectsOf cspo:flowMode ;
+    sh:property [ sh:path cspo:flowMode ; sh:maxCount 1 ;
+                  sh:in ( cspo:Maritime cspo:Rail cspo:Road cspo:Air cspo:Postal cspo:FixedInstallation cspo:InlandWaterway ) ;
+                  sh:message "Ein Strom hat höchstens einen Verkehrsträger aus der Werteliste."@de ] ;
+    sh:sparql [
+        sh:message "Der Verkehrsträger des Stroms weicht von dem seiner Relation ab."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this cspo:flowMode ?value ; cspo:viaLane ?lane .
+              FILTER NOT EXISTS { ?lane cspo:hasTransportMode ?value }
+            }""" ] .
+
+shp:TransportPerformanceShape a sh:NodeShape ;
+    sh:targetSubjectsOf cspo:transportPerformance ;
+    sh:property [ sh:path cspo:transportPerformance ; sh:maxCount 1 ;
+                  sh:message "Höchstens eine Transportleistung je Strom."@de ] ;
+    sh:sparql [
+        sh:message "Die Transportleistung ist in Tonnenkilometern angegeben."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this cspo:transportPerformance/cspo:hasUnit ?value .
+              FILTER (?value != cspo:TonneKilometre)
+            }""" ] .
+
+shp:FlowRelationShape a sh:NodeShape ;
+    sh:targetSubjectsOf cspo:hasFlowRelation ;
+    sh:property [ sh:path cspo:hasFlowRelation ; sh:maxCount 1 ;
+                  sh:in ( cspo:Domestic cspo:Outbound cspo:Inbound cspo:Transit ) ;
+                  sh:message "Höchstens eine Verkehrsbeziehung aus der Werteliste."@de ] ;
+    sh:sparql [
+        sh:message "Binnenverkehr, aber ein Ende des Stroms liegt nicht in Deutschland."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this cspo:hasFlowRelation cspo:Domestic .
+              { $this cspo:fromNode ?n } UNION { $this cspo:toNode ?n }
+              ?n cspo:representsArea|cspo:representsFacility ?value .
+              FILTER NOT EXISTS { ?value cspo:locatedIn* ?de . ?de cspo:isoCountryCode "DE" }
+            }""" ] .
+
+shp:ReferenceYearShape a sh:NodeShape ;
+    sh:targetSubjectsOf cspo:referenceYear ;
+    sh:property [ sh:path cspo:referenceYear ; sh:maxCount 1 ; sh:datatype xsd:integer ;
+                  sh:minInclusive 1900 ; sh:maxInclusive 2100 ;
+                  sh:message "Höchstens ein Berichtsjahr (xsd:integer, 1900–2100)."@de ] ;
+    sh:sparql [
+        sh:message "Das Berichtsjahr weicht vom Jahr des Gültigkeitsbeginns ab."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this cspo:referenceYear ?value ; cspo:validFrom ?start .
+              FILTER (YEAR(?start) != ?value)
+            }""" ] .
+
+#################################################################
+#  Methoden, Netze, Knoten
+#################################################################
+
+shp:FlowMethodShape a sh:NodeShape ;
+    sh:targetClass cspo:FlowMethod ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:message "Strom-Methode ohne Label."@de ] ;
+    sh:property [ sh:path cspo:weightBasis ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( cspo:GoodsWeight cspo:GrossWeightInclContainer cspo:CargoAndMailWeight ) ;
+                  sh:message "Eine Strom-Methode nennt genau eine Gewichtsbasis."@de ] ;
+    sh:property [ sh:path cspo:documentedIn ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Eine Strom-Methode ist in genau einer Datenquelle dokumentiert."@de ] .
+
+# cspo:executesNode ⊑ iof:prescribedBy: Ein Knoten schreibt die Aktivitäten vor, die seine Funktion
+# realisieren. Ein Untersuchungsnetz schreibt nichts vor; Relationen hat es ohnehin nicht (cspo:hasLane
+# hat die Domäne cspo:SupplyNetwork, disjunkt zu cspo:ObservedNetwork). Ein Knoten, der nur zu
+# Untersuchungsnetzen gehört, ist darum kein Ziel von cspo:executesNode. Mit Ausführungen verbindet ein
+# Untersuchungsnetz nur beschreibend: Ein Ist-Strom aggregiert Aktivitäten (cspo:summarizes ⊑ iof:describes).
+shp:ExecutesPlannedNodeShape a sh:NodeShape ;
+    sh:targetSubjectsOf cspo:executesNode ;
+    sh:sparql [
+        sh:message "Aktivität realisiert den Knoten {?value}, der nur zu einem Untersuchungsnetz gehört; cspo:executesNode (⊑ iof:prescribedBy) verlangt einen Knoten eines geplanten Netzes."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this cspo:executesNode ?value .
+              ?obs cspo:includesNode ?value ; a cspo:ObservedNetwork .
+              FILTER NOT EXISTS { ?plan cspo:hasNode|cspo:includesNode ?value ; a cspo:SupplyNetwork }
+            }""" ] .
+
+shp:ObservedNetworkShape a sh:NodeShape ;
+    sh:targetClass cspo:ObservedNetwork ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:message "Untersuchungsnetz ohne Label."@de ] ;
+    sh:property [ sh:path cspo:focusRegion ; sh:minCount 1 ;
+                  sh:message "Ein Untersuchungsnetz hat mindestens eine Fokusregion."@de ] ;
+    sh:property [ sh:path cspo:includesNode ; sh:minCount 1 ;
+                  sh:message "Ein Untersuchungsnetz umfasst mindestens einen Knoten."@de ] .
+
+shp:ProductionNodeShape a sh:NodeShape ;
+    sh:targetClass cspo:ProductionNode ;
+    sh:property [ sh:path cspo:representsFacility ; sh:minCount 1 ; sh:class iof:Factory ;
+                  sh:message "Ein Produktionsknoten repräsentiert eine Fabrik bzw. Industrieanlage."@de ] .

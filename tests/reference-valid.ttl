@@ -1,0 +1,60 @@
+# Gültige Testdaten zum Referenzmodul: müssen alle Shapes erfüllen (tools/check_shapes.py).
+# Orte und Gewässer sind real, Akteure und Zahlen fiktiv bzw. Beispielwerte.
+
+@prefix ex:      <https://w3id.org/csp-o/test#> .
+@prefix cspo:    <https://w3id.org/csp-o#> .
+@prefix iof:     <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix sosa:    <http://www.w3.org/ns/sosa/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# --- Orte ---
+ex:DE a cspo:Country ; rdfs:label "Deutschland"@de ; cspo:isoCountryCode "DE" .
+ex:BE a cspo:Country ; rdfs:label "Belgien"@de ; cspo:isoCountryCode "BE" .
+ex:DE6 a cspo:AdministrativeRegion ; rdfs:label "Hamburg"@de ; cspo:nutsCode "DE6" ; cspo:nutsLevel 1 ; cspo:locatedIn ex:DE .
+ex:DE600 a cspo:AdministrativeRegion ; rdfs:label "Hamburg (NUTS 3)"@de ; cspo:nutsCode "DE600" ; cspo:nutsLevel 3 ; cspo:locatedIn ex:DE6 .
+ex:BEXXX a cspo:UnspecifiedPlace ; rdfs:label "Region unbekannt in Belgien"@de ; cspo:locatedIn ex:BE .
+ex:LocHamburg a cspo:PortLocation ; rdfs:label "Hamburg"@de ; cspo:unlocode "DEHAM" ;
+    cspo:locatedIn ex:DE6 ; cspo:onWaterBody ex:Elbe .
+ex:LocHAM a cspo:AirportLocation ; rdfs:label "Flughafen Hamburg"@de ; cspo:iataCode "HAM" ; cspo:locatedIn ex:DE6 .
+
+# --- Gewässer und Anlagen ---
+ex:Elbe a cspo:WaterBody ; rdfs:label "Elbe"@de .
+ex:PortHH a cspo:Seaport ; rdfs:label "Hafen Hamburg"@de ; cspo:locatedIn ex:LocHamburg ; cspo:onWaterBody ex:Elbe .
+ex:Gauge a cspo:GaugingStation ; rdfs:label "Pegel Hamburg (Beispiel)"@de ; cspo:locatedIn ex:DE600 ;
+    cspo:onWaterBody ex:Elbe ; cspo:riverKm 623.1 .
+ex:Klinikum a cspo:Hospital ; rdfs:label "Klinikum Nord (fiktiv)"@de ; cspo:locatedIn ex:DE600 ;
+    cspo:recordIdentifier "healthcare/klinikum-nord" .
+
+# --- Akteure, Regelung, Status ---
+ex:Reederei a iof:BusinessOrganization ; rdfs:label "Reederei Elbstrom (fiktiv)"@de ;
+    cspo:lei "5299FIKTIV0000000042" ; cspo:registeredIn ex:DE6 ; cspo:operates ex:PortHH .
+ex:SrcAEO a cspo:DataSource ; rdfs:label "AEO-Verzeichnis (Beispiel)"@de ;
+    cspo:hasSovereignty cspo:EUSovereign ; dcterms:license <https://creativecommons.org/licenses/by/4.0/> .
+ex:AEOProgramme a cspo:Regime ; rdfs:label "AEO-Programm der EU"@de ; cspo:fromSource ex:SrcAEO .
+ex:StatusAEO a cspo:StatusAssertion ; cspo:statusOf ex:Reederei ; cspo:hasStatusType cspo:AuthorisedEconomicOperator ;
+    cspo:underRegime ex:AEOProgramme ; cspo:fromSource ex:SrcAEO ;
+    cspo:validFrom "2025-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2027-01-01T00:00:00Z"^^xsd:dateTime .
+
+# --- Codes und Klassifikationsbrücke ---
+ex:HS_2710 a cspo:Commodity ; rdfs:label "Erdöl, nicht roh"@de ; cspo:hsCode "2710" .
+ex:NST_07 a cspo:Commodity ; rdfs:label "Kokerei- und Mineralölerzeugnisse"@de ; cspo:inScheme cspo:NST2007 ; cspo:code "07" .
+ex:ATC_A10 a cspo:Commodity ; rdfs:label "Antidiabetika"@de ; cspo:inScheme cspo:ATC ; cspo:code "A10" .
+ex:TabHSNST a cspo:CorrespondenceTable ; rdfs:label "Umsteigeschlüssel HS–NST (Beispiel)"@de ; cspo:isHeuristic false .
+ex:Corr1 a cspo:CodeCorrespondence ; cspo:fromCode ex:HS_2710 ; cspo:toCode ex:NST_07 ;
+    cspo:confidence 0.9 ; cspo:accordingTo ex:TabHSNST .
+
+# --- Beobachtungen ---
+ex:SrcPegel a cspo:DataSource ; rdfs:label "Pegeldaten (Beispiel)"@de ; cspo:hasSovereignty cspo:EUSovereign .
+ex:ObsLevel a cspo:Observation ; sosa:observedProperty cspo:WaterLevel ; sosa:hasFeatureOfInterest ex:Gauge ;
+    sosa:hasResult ex:ObsLevelValue ; sosa:resultTime "2026-09-01T12:00:00+02:00"^^xsd:dateTime ; cspo:fromSource ex:SrcPegel .
+ex:ObsLevelValue a cspo:QuantityValue ; cspo:numericValue 512.0 ; cspo:hasUnit cspo:Centimetre .
+ex:ObsDemand a cspo:Observation ; sosa:observedProperty cspo:DemandQuantity ; sosa:hasFeatureOfInterest ex:DE6 ;
+    sosa:hasResult ex:ObsDemandValue ; cspo:ofCommodity ex:ATC_A10 ;
+    cspo:validFrom "2024-01-01T00:00:00Z"^^xsd:dateTime ; cspo:validUntil "2025-01-01T00:00:00Z"^^xsd:dateTime .
+ex:ObsDemandValue a cspo:QuantityValue ; cspo:numericValue 1000.0 ; cspo:hasUnit cspo:DefinedDailyDose ; cspo:perPeriod cspo:Year .
+
+# --- Dokument ---
+ex:Notice1 a cspo:NavigationalNotice ; rdfs:label "Sperrung einer Schleuse (Beispiel)"@de .
+ex:Analyst a iof:Agent ; rdfs:label "Analyse-Team (fiktiv)"@de .

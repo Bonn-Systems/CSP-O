@@ -1,0 +1,17 @@
+# I3 – Single Point of Failure: Netzwerk (und damit seine Waren) mit nur
+# einem Ursprung (U2). Ursprung = Knoten, der einer Quellstufe entspricht,
+# als Quellknoten typisiert ist oder im Netzwerk keinen Zulauf hat.
+PREFIX cspo: <https://w3id.org/csp-o#>
+SELECT ?net (GROUP_CONCAT(DISTINCT STR(?w); separator=" ") AS ?commodities)
+       (COUNT(DISTINCT ?o) AS ?origins)
+WHERE {
+  ?net cspo:hasNode ?o ; cspo:ofCommodity ?w .
+  ?net cspo:hasLane ?out . ?out cspo:fromNode ?o .
+  { ?o cspo:conformsToStage/a cspo:SourceStage }
+  UNION { ?o a cspo:SourceNode }
+  # ?o im Zweig selbst binden: Ein Zweig nur aus FILTER sieht ?o nicht (SPARQL-Semantik), er trug
+  # in Oxigraph und Jena nie etwas bei.
+  UNION { ?net cspo:hasNode ?o . FILTER NOT EXISTS { ?net cspo:hasLane ?in . ?in cspo:toNode ?o } }
+}
+GROUP BY ?net
+HAVING (COUNT(DISTINCT ?o) = 1)

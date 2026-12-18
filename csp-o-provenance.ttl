@@ -1,0 +1,160 @@
+###############################################################################
+#  CSP-O – Herkunftsmodul 1.0.0
+#
+#  Woher eine Aussage stammt und wie sie entstand.
+#  - Ableitung (cspo:Derivation): wiederholbar; Beleg ist der erneute Lauf.
+#  - Menschliche Aussage (cspo:HumanAssertion): nicht wiederholbar; Beleg ist
+#    die Bestätigung durch Person, Zeit und Grund.
+#  - Prüfung (cspo:Validation): weder das eine noch das andere.
+#  Alle drei sind prov:Activity und damit nach csp-o-align.ttl BFO-Prozesse.
+#  Quelle einer Aussage: cspo:fromSource ⊑ prov:hadPrimarySource.
+###############################################################################
+
+@prefix cspo:    <https://w3id.org/csp-o#> .
+@prefix iof:     <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://w3id.org/csp-o/provenance> a owl:Ontology ;
+    owl:versionIRI <https://w3id.org/csp-o/provenance/1.0.0> ;
+    owl:imports <https://w3id.org/csp-o/reference> ;
+    dcterms:title "CSP-O – Herkunftsmodul"@de , "CSP-O – provenance module"@en ;
+    dcterms:description "Ableitungen, menschliche Aussagen, Prüfungen und Quellen von Aussagen."@de ,
+        "Derivations, human assertions, validations and sources of statements."@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    owl:versionInfo "1.0.0" .
+
+prov:hadPrimarySource a owl:ObjectProperty .
+prov:wasInformedBy a owl:ObjectProperty .
+
+#################################################################
+#  Quelle
+#################################################################
+
+cspo:fromSource a owl:ObjectProperty ; rdfs:subPropertyOf prov:hadPrimarySource ;
+    rdfs:range cspo:DataSource ;
+    rdfs:label "stammt aus Quelle"@de , "from source"@en ;
+    skos:definition "Relates an individual or a statement to the data source it is taken from; licence and sovereignty of the statement follow from the source."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+#################################################################
+#  Tätigkeiten
+#################################################################
+
+cspo:Derivation a owl:Class ; rdfs:subClassOf prov:Activity ;
+    rdfs:label "Ableitung"@de , "derivation"@en ;
+    skos:definition "A replayable activity that produces statements from data; its proof is running it again on the same input."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:StructuralTransformation a owl:Class ; rdfs:subClassOf cspo:Derivation ;
+    rdfs:label "Strukturelle Transformation"@de , "structural transformation"@en ;
+    skos:definition "A derivation that changes the form of data without inferring new facts, e.g. mapping database tables to RDF."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:LossyTransformation a owl:Class ; rdfs:subClassOf cspo:StructuralTransformation ;
+    rdfs:label "Verlustbehaftete Transformation"@de , "lossy transformation"@en ;
+    skos:definition "A structural transformation that loses information, e.g. by rounding values or cutting a list; the kind of loss is given by cspo:lossKind."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:DeductiveInference a owl:Class ; rdfs:subClassOf cspo:Derivation ;
+    rdfs:label "Deduktive Inferenz"@de , "deductive inference"@en ;
+    skos:definition "A derivation that infers statements from given ones by fixed rules, so that the same input always gives the same result, e.g. a run of a SPARQL CONSTRUCT rule."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:InductiveInference a owl:Class ; rdfs:subClassOf cspo:Derivation ;
+    rdfs:label "Induktive Inferenz"@de , "inductive inference"@en ;
+    skos:definition "A derivation that generalises from data, e.g. a statistical estimate or a trained model applied to new data."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:AbductiveInference a owl:Class ; rdfs:subClassOf cspo:Derivation ;
+    rdfs:label "Abduktive Inferenz"@de , "abductive inference"@en ;
+    skos:definition "A derivation that infers the most plausible explanation of the data, e.g. a likely cause of a gap."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:Validation a owl:Class ; rdfs:subClassOf prov:Activity ;
+    rdfs:label "Validierung"@de , "validation"@en ;
+    skos:definition "An activity that checks data against rules or shapes and records the result."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:HumanAssertion a owl:Class ; rdfs:subClassOf prov:Activity ;
+    rdfs:label "Menschliche Aussage"@de , "human assertion"@en ;
+    skos:definition "A statement made by a person; not replayable, its proof is attestation by agent, time and reason."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:ManualCorrection a owl:Class ; rdfs:subClassOf cspo:HumanAssertion ;
+    rdfs:label "Manuelle Korrektur"@de , "manual correction"@en ;
+    skos:definition "A human assertion that replaces a value by a corrected one; the corrected value points to it with cspo:correction."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:ManualAnnotation a owl:Class ; rdfs:subClassOf cspo:HumanAssertion ;
+    rdfs:label "Manuelle Annotation"@de , "manual annotation"@en ;
+    skos:definition "A human assertion that adds a note or a label to a value without changing it."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:ManualSuppression a owl:Class ; rdfs:subClassOf cspo:HumanAssertion ;
+    rdfs:label "Manuelle Unterdrückung"@de , "manual suppression"@en ;
+    skos:definition "A human assertion that withholds a value from use or publication, e.g. a wrong or confidential figure."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+cspo:Derivation owl:disjointWith cspo:HumanAssertion , cspo:Validation .
+cspo:HumanAssertion owl:disjointWith cspo:Validation .
+[ a owl:AllDisjointClasses ;
+  owl:members ( cspo:StructuralTransformation cspo:DeductiveInference cspo:InductiveInference cspo:AbductiveInference ) ] .
+
+#################################################################
+#  Regeln
+#################################################################
+
+cspo:DerivationRule a owl:Class ; rdfs:subClassOf iof:PlanSpecification ;
+    rdfs:label "Ableitungsregel"@de , "derivation rule"@en ;
+    skos:definition "A SPARQL CONSTRUCT rule of the ontology repository; what it derives was generated by a replayable run of it (a cspo:DeductiveInference)."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:ruleFile a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain cspo:DerivationRule ; rdfs:range xsd:string ;
+    rdfs:label "Regeldatei"@de , "rule file"@en ;
+    skos:definition "Path of the rule in the ontology repository, e.g. rules/exposure.rq."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+
+#################################################################
+#  Verlustarten
+#################################################################
+
+cspo:LossKind a owl:Class ; rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:label "Verlustart"@de , "loss kind"@en ;
+    skos:definition "Kind of information loss caused by a lossy transformation."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:Rounding a owl:NamedIndividual , cspo:LossKind ; rdfs:label "Rundung"@de , "rounding"@en .
+cspo:UnitConversion a owl:NamedIndividual , cspo:LossKind ; rdfs:label "Einheitenumrechnung"@de , "unit conversion"@en .
+cspo:CharsetLoss a owl:NamedIndividual , cspo:LossKind ; rdfs:label "Zeichensatzverlust"@de , "charset loss"@en ;
+    skos:definition "Characters that the target character set cannot represent were replaced or dropped."@en .
+cspo:TypeCoercion a owl:NamedIndividual , cspo:LossKind ; rdfs:label "Typumwandlung"@de , "type coercion"@en ;
+    skos:definition "A value was converted to another datatype and lost precision or form."@en .
+cspo:Truncation a owl:NamedIndividual , cspo:LossKind ; rdfs:label "Kürzung"@de , "truncation"@en ;
+    skos:definition "Records or characters were cut off, e.g. a list shortened to its first entries."@en .
+[ a owl:AllDifferent ; owl:distinctMembers ( cspo:Rounding cspo:UnitConversion cspo:CharsetLoss cspo:TypeCoercion cspo:Truncation ) ] .
+
+cspo:lossKind a owl:ObjectProperty ;
+    rdfs:domain cspo:LossyTransformation ; rdfs:range cspo:LossKind ;
+    rdfs:label "Verlustart"@de , "loss kind"@en ;
+    skos:definition "Relates a lossy transformation to the kind of information it loses, e.g. rounding or truncation."@en ; cspo:level cspo:CrossCuttingLevel .
+
+#################################################################
+#  Herkunft einzelner Werte
+#################################################################
+
+cspo:valueProvenance a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:label "Wertherkunft"@de , "value provenance"@en ;
+    skos:definition "Whether a value is as in the source, corrected, or a correction that is suspended: one of 'source', 'corrected', 'correction_suspended'."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:correction a owl:ObjectProperty ; rdfs:range cspo:HumanAssertion ;
+    rdfs:label "Korrektur"@de , "correction"@en ;
+    skos:definition "Relates a corrected value to the human assertion that corrected it."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:evidenceClass a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:label "Evidenzklasse"@de , "evidence class"@en ;
+    skos:definition "How a statement is proven: 'replayable', 'attested' or 'external'."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:reasonCode a owl:DatatypeProperty ;
+    rdfs:domain cspo:HumanAssertion ; rdfs:range xsd:string ;
+    rdfs:label "Begründungscode"@de , "reason code"@en ;
+    skos:definition "Machine-readable code of the reason for a human assertion, e.g. 'scenario-assumption'."@en ;
+    cspo:level cspo:CrossCuttingLevel .
+cspo:reasonText a owl:DatatypeProperty ;
+    rdfs:domain cspo:HumanAssertion ; rdfs:range xsd:string ;
+    rdfs:label "Begründungstext"@de , "reason text"@en ;
+    skos:definition "The reason for a human assertion in words, for people to read."@en ;
+    cspo:level cspo:CrossCuttingLevel .

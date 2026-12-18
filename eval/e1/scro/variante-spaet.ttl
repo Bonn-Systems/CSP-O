@@ -1,0 +1,11 @@
+# E1, IOF SCRO – Abwandlung „spät angekommen“ (CQ13): LegB88_2 kommt um 16:10 an, eine Stunde nach
+# seiner Fälligkeit (15:10). Wie tests/test_cq_kern.py (late_arrival). SCRO hat keine Erfassungszeit;
+# übersetzt ist die gemeldete Ankunft als iof:ArrivalProcess, wie bei Leg1 in data.ttl.
+@prefix s:    <https://w3id.org/csp-o/example/e1/scro#> .
+@prefix iof:  <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix bfo:  <http://purl.obolibrary.org/obo/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+s:EvtB88Arriving a iof:ArrivalProcess ; bfo:BFO_0000132 s:LegB88_2 ; iof:occursAt s:RipeningCenterKoeln ;
+    bfo:BFO_0000199 [ a bfo:BFO_0000203 ; iof:hasValueExpressionAtAllTimes [ a iof:TemporalInstantValueExpression ;
+        iof:hasDateTimeInstantValue "2026-09-19T16:10:00+02:00"^^xsd:dateTime ] ] .

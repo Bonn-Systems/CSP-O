@@ -1,0 +1,228 @@
+# w3id.org/csp-o: Weiterleitungen auf https://bonn-systems.github.io/CSP-O (erzeugt von tools/build_site.py, CSP-O 1.0.0)
+Options +FollowSymLinks
+RewriteEngine on
+
+# core
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^$ https://bonn-systems.github.io/CSP-O/core.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^$ https://bonn-systems.github.io/CSP-O/core.owl [R=303,L]
+RewriteRule ^$ https://bonn-systems.github.io/CSP-O/doc/core/index-en.html [R=303,NE,L]
+
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/core.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/core.owl [R=303,L]
+RewriteRule ^([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/doc/core/index-en.html [R=303,NE,L]
+
+# align
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^align/?$ https://bonn-systems.github.io/CSP-O/align.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^align/?$ https://bonn-systems.github.io/CSP-O/align.owl [R=303,L]
+RewriteRule ^align/?$ https://bonn-systems.github.io/CSP-O/doc/align/index-en.html [R=303,NE,L]
+
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^align/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/align.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^align/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/align.owl [R=303,L]
+RewriteRule ^align/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/doc/align/index-en.html [R=303,NE,L]
+
+# resilience
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^resilience/?$ https://bonn-systems.github.io/CSP-O/resilience.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^resilience/?$ https://bonn-systems.github.io/CSP-O/resilience.owl [R=303,L]
+RewriteRule ^resilience/?$ https://bonn-systems.github.io/CSP-O/doc/resilience/index-en.html [R=303,NE,L]
+
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^resilience/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/resilience.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^resilience/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/resilience.owl [R=303,L]
+RewriteRule ^resilience/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/doc/resilience/index-en.html [R=303,NE,L]
+
+# reference
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^reference/?$ https://bonn-systems.github.io/CSP-O/reference.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^reference/?$ https://bonn-systems.github.io/CSP-O/reference.owl [R=303,L]
+RewriteRule ^reference/?$ https://bonn-systems.github.io/CSP-O/doc/reference/index-en.html [R=303,NE,L]
+
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^reference/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/reference.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^reference/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/reference.owl [R=303,L]
+RewriteRule ^reference/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/doc/reference/index-en.html [R=303,NE,L]
+
+# provenance
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^provenance/?$ https://bonn-systems.github.io/CSP-O/provenance.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^provenance/?$ https://bonn-systems.github.io/CSP-O/provenance.owl [R=303,L]
+RewriteRule ^provenance/?$ https://bonn-systems.github.io/CSP-O/doc/provenance/index-en.html [R=303,NE,L]
+
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^provenance/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/provenance.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^provenance/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/provenance.owl [R=303,L]
+RewriteRule ^provenance/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/doc/provenance/index-en.html [R=303,NE,L]
+
+# statistics
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^statistics/?$ https://bonn-systems.github.io/CSP-O/statistics.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^statistics/?$ https://bonn-systems.github.io/CSP-O/statistics.owl [R=303,L]
+RewriteRule ^statistics/?$ https://bonn-systems.github.io/CSP-O/doc/statistics/index-en.html [R=303,NE,L]
+
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^statistics/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/statistics.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^statistics/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/statistics.owl [R=303,L]
+RewriteRule ^statistics/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/doc/statistics/index-en.html [R=303,NE,L]
+
+# hazard
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^hazard/?$ https://bonn-systems.github.io/CSP-O/hazard.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^hazard/?$ https://bonn-systems.github.io/CSP-O/hazard.owl [R=303,L]
+RewriteRule ^hazard/?$ https://bonn-systems.github.io/CSP-O/doc/hazard/index-en.html [R=303,NE,L]
+
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^hazard/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/hazard.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^hazard/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/hazard.owl [R=303,L]
+RewriteRule ^hazard/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/doc/hazard/index-en.html [R=303,NE,L]
+
+# assessment
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^assessment/?$ https://bonn-systems.github.io/CSP-O/assessment.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^assessment/?$ https://bonn-systems.github.io/CSP-O/assessment.owl [R=303,L]
+RewriteRule ^assessment/?$ https://bonn-systems.github.io/CSP-O/doc/assessment/index-en.html [R=303,NE,L]
+
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^assessment/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/assessment.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^assessment/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/assessment.owl [R=303,L]
+RewriteRule ^assessment/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/doc/assessment/index-en.html [R=303,NE,L]
+
+# shapes
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^shapes/?$ https://bonn-systems.github.io/CSP-O/shapes.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^shapes/?$ https://bonn-systems.github.io/CSP-O/shapes.owl [R=303,L]
+RewriteRule ^shapes/?$ https://bonn-systems.github.io/CSP-O/#shapes [R=303,NE,L]
+
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^shapes/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/shapes.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^shapes/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/shapes.owl [R=303,L]
+RewriteRule ^shapes/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/#shapes [R=303,NE,L]
+
+# shapes-resilience
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^shapes/resilience/?$ https://bonn-systems.github.io/CSP-O/shapes-resilience.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^shapes/resilience/?$ https://bonn-systems.github.io/CSP-O/shapes-resilience.owl [R=303,L]
+RewriteRule ^shapes/resilience/?$ https://bonn-systems.github.io/CSP-O/#shapes-resilience [R=303,NE,L]
+
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^shapes/resilience/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/shapes-resilience.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^shapes/resilience/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/shapes-resilience.owl [R=303,L]
+RewriteRule ^shapes/resilience/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/#shapes-resilience [R=303,NE,L]
+
+# shapes-reference
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^shapes/reference/?$ https://bonn-systems.github.io/CSP-O/shapes-reference.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^shapes/reference/?$ https://bonn-systems.github.io/CSP-O/shapes-reference.owl [R=303,L]
+RewriteRule ^shapes/reference/?$ https://bonn-systems.github.io/CSP-O/#shapes-reference [R=303,NE,L]
+
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^shapes/reference/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/shapes-reference.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^shapes/reference/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/shapes-reference.owl [R=303,L]
+RewriteRule ^shapes/reference/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/#shapes-reference [R=303,NE,L]
+
+# shapes-provenance
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^shapes/provenance/?$ https://bonn-systems.github.io/CSP-O/shapes-provenance.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^shapes/provenance/?$ https://bonn-systems.github.io/CSP-O/shapes-provenance.owl [R=303,L]
+RewriteRule ^shapes/provenance/?$ https://bonn-systems.github.io/CSP-O/#shapes-provenance [R=303,NE,L]
+
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^shapes/provenance/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/shapes-provenance.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^shapes/provenance/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/shapes-provenance.owl [R=303,L]
+RewriteRule ^shapes/provenance/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/#shapes-provenance [R=303,NE,L]
+
+# shapes-statistics
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^shapes/statistics/?$ https://bonn-systems.github.io/CSP-O/shapes-statistics.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^shapes/statistics/?$ https://bonn-systems.github.io/CSP-O/shapes-statistics.owl [R=303,L]
+RewriteRule ^shapes/statistics/?$ https://bonn-systems.github.io/CSP-O/#shapes-statistics [R=303,NE,L]
+
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^shapes/statistics/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/shapes-statistics.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^shapes/statistics/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/shapes-statistics.owl [R=303,L]
+RewriteRule ^shapes/statistics/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/#shapes-statistics [R=303,NE,L]
+
+# shapes-hazard
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^shapes/hazard/?$ https://bonn-systems.github.io/CSP-O/shapes-hazard.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^shapes/hazard/?$ https://bonn-systems.github.io/CSP-O/shapes-hazard.owl [R=303,L]
+RewriteRule ^shapes/hazard/?$ https://bonn-systems.github.io/CSP-O/#shapes-hazard [R=303,NE,L]
+
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^shapes/hazard/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/shapes-hazard.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^shapes/hazard/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/shapes-hazard.owl [R=303,L]
+RewriteRule ^shapes/hazard/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/#shapes-hazard [R=303,NE,L]
+
+# shapes-assessment
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^shapes/assessment/?$ https://bonn-systems.github.io/CSP-O/shapes-assessment.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^shapes/assessment/?$ https://bonn-systems.github.io/CSP-O/shapes-assessment.owl [R=303,L]
+RewriteRule ^shapes/assessment/?$ https://bonn-systems.github.io/CSP-O/#shapes-assessment [R=303,NE,L]
+
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^shapes/assessment/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/shapes-assessment.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^shapes/assessment/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/shapes-assessment.owl [R=303,L]
+RewriteRule ^shapes/assessment/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/#shapes-assessment [R=303,NE,L]
+
+# example
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^example/?$ https://bonn-systems.github.io/CSP-O/example.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^example/?$ https://bonn-systems.github.io/CSP-O/example.owl [R=303,L]
+RewriteRule ^example/?$ https://bonn-systems.github.io/CSP-O/#example [R=303,NE,L]
+
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^example/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/example.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^example/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/example.owl [R=303,L]
+RewriteRule ^example/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/#example [R=303,NE,L]
+
+# example-resilience
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^example/resilience/?$ https://bonn-systems.github.io/CSP-O/example-resilience.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^example/resilience/?$ https://bonn-systems.github.io/CSP-O/example-resilience.owl [R=303,L]
+RewriteRule ^example/resilience/?$ https://bonn-systems.github.io/CSP-O/#example-resilience [R=303,NE,L]
+
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^example/resilience/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/example-resilience.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^example/resilience/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/$1/example-resilience.owl [R=303,L]
+RewriteRule ^example/resilience/([0-9]+\.[0-9]+\.[0-9]+)$ https://bonn-systems.github.io/CSP-O/#example-resilience [R=303,NE,L]
+
+# IOF-Import und Mappings
+RewriteRule ^imports/([0-9.]+/)?iof-import\.owl$ https://bonn-systems.github.io/CSP-O/imports/iof-import.owl [R=303,L]
+RewriteRule ^mappings/csp-o-external\.sssom\.tsv$ https://bonn-systems.github.io/CSP-O/mappings/csp-o-external.sssom.tsv [R=303,L]

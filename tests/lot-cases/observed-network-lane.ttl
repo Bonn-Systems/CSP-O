@@ -1,0 +1,12 @@
+# Netzfall 1 (beobachtete und vorgeschriebene Netze): ein Untersuchungsnetz mit
+# einer Relation. Erwartet: inkonsistent. cspo:hasLane hat die Domäne cspo:SupplyNetwork, das zu
+# cspo:ObservedNetwork disjunkt ist; ein beobachtetes Netz besteht aus Knoten und Strömen. Damit gibt
+# es keine beobachtete Relation, die einen Abschnitt über cspo:executesLane ⊑ iof:prescribedBy
+# vorschreiben könnte.
+@prefix cspo: <https://w3id.org/csp-o#> .
+@prefix ex: <https://w3id.org/csp-o/example#> .
+# Deklarationen: ROBOT liest jede Eingabe für sich; ohne sie läse die OWL API die Property als Annotation.
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+cspo:hasLane a owl:ObjectProperty .
+ex:ObsNet a cspo:ObservedNetwork , owl:NamedIndividual ; cspo:hasLane ex:ObsLane .
+ex:ObsLane a cspo:Lane , owl:NamedIndividual .

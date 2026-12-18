@@ -1,0 +1,331 @@
+# Regressionskorpus E2 (tests/test_fehlerdaten.py --schreiben). Begründung bei 'nicht erkannt', 'in CSP-O richtig' und Meldungen an gültigen Knoten, von Hand gepflegt.
+teil	fall	erwartet	ergebnis	wo	gemeldet	begründung
+datenraum	bad-actor-no-label	MinCount	SHACL	am Fall	shp:AgentShape rdfs:label	
+datenraum	bad-actor-seat-not-place	Class	beide	am Ziel		
+datenraum	bad-actor-two-seats	MaxCount	beide	am Fall	funktional cspo:registeredIn; shp:RegisteredInShape cspo:registeredIn	
+datenraum	bad-airport-lang-code	Datatype	SHACL	am Fall	shp:AirportLocationShape cspo:iataCode	
+datenraum	bad-airport-long-code	Pattern	SHACL	am Fall	shp:AirportLocationShape cspo:iataCode	
+datenraum	bad-airport-two-codes	MaxCount	beide	am Fall	funktional cspo:iataCode; shp:AirportLocationShape cspo:iataCode	
+datenraum	bad-amethod-no-label	MinCount	SHACL	am Fall	shp:MethodShape rdfs:label	
+datenraum	bad-ass-duplicate-indicator	SPARQL	SHACL	am Fall	shp:AssessmentShape None	
+datenraum	bad-ass-literal-item	NodeKind	beide	am Fall	Literal an Objekt-Property cspo:assesses; shp:AssessmentShape cspo:assesses	
+datenraum	bad-ass-literal-provenance	NodeKind	beide	am Fall	Literal an Objekt-Property prov:wasGeneratedBy; shp:AssessmentShape prov:wasGeneratedBy	
+datenraum	bad-ass-method-not-method	Class	SHACL	am Fall	shp:AssessmentShape cspo:accordingTo	
+datenraum	bad-ass-no-item	MinCount	SHACL	am Fall	shp:AssessmentShape cspo:assesses	
+datenraum	bad-ass-no-method	MinCount	SHACL	am Fall	shp:AssessmentShape cspo:accordingTo	
+datenraum	bad-ass-no-provenance	MinCount	SHACL	am Fall	shp:AssessmentShape prov:wasGeneratedBy	
+datenraum	bad-ass-no-values	MinCount	SHACL	am Fall	shp:AssessmentShape cspo:hasIndicatorValue	
+datenraum	bad-ass-region-not-place	Class	OWL	am Ziel		
+datenraum	bad-ass-two-items	MaxCount	beide	am Fall	funktional cspo:assesses; shp:AssessmentShape cspo:assesses	
+datenraum	bad-ass-two-methods	MaxCount	SHACL	am Fall	shp:AssessmentShape cspo:accordingTo	
+datenraum	bad-ass-two-periods	MaxCount	OWL	am Fall	funktional cspo:validUntil	
+datenraum	bad-ass-two-regions	MaxCount	beide	am Fall	funktional cspo:forRegion; shp:AssessmentShape cspo:forRegion	
+datenraum	bad-ass-value-not-value	Class	beide	am Ziel		
+datenraum	bad-code-no-notation	MinCount	SHACL	am Fall	shp:CommodityCodeShape None	
+datenraum	bad-code-no-scheme	MinCount	SHACL	am Fall	shp:EventTypeShape cspo:inScheme	
+datenraum	bad-code-scheme-not-scheme	Class	nicht erkannt			Klassifikation und Datenquelle sind beide Informationsentitäten und nicht disjunkt; unter RDFS-Inferenz fällt der falsche Typ nicht auf. Vorschlag: Disjunktheit der beiden erwägen.
+datenraum	bad-code-two-notations	MaxCount	beide	am Fall	funktional cspo:code; shp:CommodityCodeShape cspo:code	
+datenraum	bad-code-two-schemes	MaxCount	beide	am Fall	funktional cspo:inScheme; shp:CommodityCodeShape cspo:inScheme	
+datenraum	bad-corr-confidence-above-1	MaxInclusive	SHACL	am Fall	shp:CodeCorrespondenceShape cspo:confidence	
+datenraum	bad-corr-decimal-confidence	Datatype	in CSP-O richtig			In CSP-O richtig: Der Wertebereich ist xsd:decimal (der Fall erwartet xsd:double).
+datenraum	bad-corr-from-not-code	Class	OWL	am Ziel		
+datenraum	bad-corr-negative-confidence	MinInclusive	SHACL	am Fall	shp:CodeCorrespondenceShape cspo:confidence	
+datenraum	bad-corr-no-confidence	MinCount	SHACL	am Fall	shp:CodeCorrespondenceShape cspo:confidence	
+datenraum	bad-corr-no-from	MinCount	SHACL	am Fall	shp:CodeCorrespondenceShape cspo:fromCode	
+datenraum	bad-corr-no-table	MinCount	SHACL	am Fall	shp:CodeCorrespondenceShape cspo:accordingTo	
+datenraum	bad-corr-no-to	MinCount	SHACL	am Fall	shp:CodeCorrespondenceShape cspo:toCode	
+datenraum	bad-corr-same-scheme	SPARQL	SHACL	am Fall	shp:CodeCorrespondenceShape None	
+datenraum	bad-corr-table-not-table	Class	SHACL	am Fall	shp:CodeCorrespondenceShape cspo:accordingTo	
+datenraum	bad-corr-to-not-code	Class	OWL	am Ziel		
+datenraum	bad-corr-two-confidences	MaxCount	beide	am Fall	funktional cspo:confidence; shp:CodeCorrespondenceShape cspo:confidence	
+datenraum	bad-corr-two-from	MaxCount	beide	am Fall	funktional cspo:fromCode; shp:CodeCorrespondenceShape cspo:fromCode	
+datenraum	bad-corr-two-tables	MaxCount	SHACL	am Fall	shp:CodeCorrespondenceShape cspo:accordingTo	
+datenraum	bad-corr-two-to	MaxCount	beide	am Fall	funktional cspo:toCode; shp:CodeCorrespondenceShape cspo:toCode	
+datenraum	bad-country-iso3	Pattern	SHACL	am Fall	shp:CountryShape cspo:isoCountryCode	
+datenraum	bad-country-lang-code	Datatype	SHACL	am Fall	shp:CountryShape cspo:isoCountryCode	
+datenraum	bad-country-no-code	MinCount	SHACL	am Fall	shp:CountryShape cspo:isoCountryCode	
+datenraum	bad-country-two-codes	MaxCount	beide	am Fall	funktional cspo:isoCountryCode; shp:CountryShape cspo:isoCountryCode	
+datenraum	bad-dep-decimal-coefficient	Datatype	in CSP-O richtig			In CSP-O richtig: Der Wertebereich ist xsd:decimal (der Fall erwartet xsd:double).
+datenraum	bad-dep-decimal-share	Datatype	in CSP-O richtig			In CSP-O richtig: Der Wertebereich ist xsd:decimal (der Fall erwartet xsd:double).
+datenraum	bad-dep-demand-of-place	SPARQL	SHACL	am Fall	shp:DependencyShape None	
+datenraum	bad-dep-import-from-region	SPARQL	SHACL	am Fall	shp:DependencyShape None	
+datenraum	bad-dep-import-of-place	SPARQL	SHACL	am Fall	shp:DependencyShape None	
+datenraum	bad-dep-import-without-share	SPARQL	SHACL	am Fall	shp:DependencyShape None	
+datenraum	bad-dep-input-of-place	SPARQL	SHACL	am Fall	shp:DependencyShape None	
+datenraum	bad-dep-input-on-place	SPARQL	SHACL	am Fall	shp:DependencyShape None	
+datenraum	bad-dep-input-without-coefficient	SPARQL	SHACL	am Fall	shp:DependencyShape None	
+datenraum	bad-dep-literal-dependee	NodeKind	beide	am Fall	Literal an Objekt-Property cspo:dependee; shp:DependencyShape cspo:dependee	
+datenraum	bad-dep-literal-dependent	NodeKind	beide	am Fall	Literal an Objekt-Property cspo:dependent; shp:DependencyShape cspo:dependent	
+datenraum	bad-dep-method-not-method	Class	SHACL	am Fall	shp:DependencyShape cspo:accordingTo	
+datenraum	bad-dep-negative-coefficient	MinInclusive	SHACL	am Fall	shp:DependencyShape cspo:inputCoefficient	
+datenraum	bad-dep-negative-share	MinInclusive	SHACL	am Fall	shp:DependencyShape cspo:share	
+datenraum	bad-dep-no-dependee	MinCount	SHACL	am Fall	shp:DependencyShape cspo:dependee	
+datenraum	bad-dep-no-dependent	MinCount	SHACL	am Fall	shp:DependencyShape cspo:dependent	
+datenraum	bad-dep-no-method	MinCount	SHACL	am Fall	shp:DependencyShape cspo:accordingTo	
+datenraum	bad-dep-no-source	MinCount	SHACL	am Fall	shp:DependencyShape cspo:fromSource	
+datenraum	bad-dep-no-type	MinCount	SHACL	am Fall	shp:DependencyShape cspo:hasDependencyType	
+datenraum	bad-dep-region-not-place	Class	OWL	am Ziel		
+datenraum	bad-dep-share-above-1	MaxInclusive	SHACL	am Fall	shp:DependencyShape cspo:share	
+datenraum	bad-dep-string-deferrable	Datatype	beide	am Fall	Datentyp cspo:nonDeferrable; shp:DependencyShape cspo:nonDeferrable	
+datenraum	bad-dep-two-coefficients	MaxCount	beide	am Fall	funktional cspo:inputCoefficient; shp:DependencyShape cspo:inputCoefficient	
+datenraum	bad-dep-two-deferrable	MaxCount	beide	am Fall	funktional cspo:nonDeferrable; shp:DependencyShape cspo:nonDeferrable	
+datenraum	bad-dep-two-dependees	MaxCount	beide	am Fall	funktional cspo:dependee; shp:DependencyShape cspo:dependee	
+datenraum	bad-dep-two-dependents	MaxCount	beide	am Fall	funktional cspo:dependent; shp:DependencyShape cspo:dependent	
+datenraum	bad-dep-two-methods	MaxCount	SHACL	am Fall	shp:DependencyShape cspo:accordingTo	
+datenraum	bad-dep-two-periods	MaxCount	OWL	am Fall	funktional cspo:validUntil	
+datenraum	bad-dep-two-regions	MaxCount	beide	am Fall	funktional cspo:forRegion; shp:DependencyShape cspo:forRegion	
+datenraum	bad-dep-two-shares	MaxCount	beide	am Fall	funktional cspo:share; shp:DependencyShape cspo:share	
+datenraum	bad-dep-two-types	MaxCount	beide	am Fall	funktional cspo:hasDependencyType; shp:DependencyShape cspo:hasDependencyType	
+datenraum	bad-dep-type-token	In	beide	am Fall	Literal an Objekt-Property cspo:hasDependencyType; shp:DependencyShape cspo:hasDependencyType	
+datenraum	bad-depmethod-no-label	MinCount	SHACL	am Fall	shp:MethodShape rdfs:label	
+datenraum	bad-depmethod-two-heuristic-flags	MaxCount	beide	am Fall	funktional cspo:isHeuristic; shp:MethodShape cspo:isHeuristic	
+datenraum	bad-document-no-label	MinCount	SHACL	am Fall	shp:DocumentShape rdfs:label	
+datenraum	bad-event-classified-as-goods	Class	OWL	am Ziel		
+datenraum	bad-event-date-end	Datatype	OWL	am Fall	Datentyp cspo:eventEnd	
+datenraum	bad-event-date-start	Datatype	beide	am Fall	Datentyp cspo:eventStart; shp:DisruptiveEventShape cspo:eventStart	
+datenraum	bad-event-decimal-damage	Datatype	in CSP-O richtig			In CSP-O richtig: Der Wertebereich ist xsd:decimal (der Fall erwartet xsd:double).
+datenraum	bad-event-end-before-start	LessThanOrEquals	SHACL	am Fall	shp:DisruptiveEventShape cspo:eventStart	
+datenraum	bad-event-negative-damage	MinInclusive	SHACL	am Fall	shp:EventDetailShape cspo:damageUSD	
+datenraum	bad-event-negative-fatalities	MinInclusive	SHACL	am Fall	shp:EventDetailShape cspo:fatalities	
+datenraum	bad-event-occurs-in-facility	Class	in CSP-O richtig			In CSP-O richtig: Ein Störereignis kann in einer Anlage oder einem Gebiet stattfinden (Wertebereich von cspo:eventOccursIn).
+datenraum	bad-event-string-fatalities	Datatype,MinInclusive	beide	am Fall	Datentyp cspo:fatalities; shp:EventDetailShape cspo:fatalities	
+datenraum	bad-event-two-damages	MaxCount	beide	am Fall	funktional cspo:damageUSD; shp:EventDetailShape cspo:damageUSD	
+datenraum	bad-event-two-ends	MaxCount	beide	am Fall	funktional cspo:eventEnd; shp:EventDetailShape cspo:eventEnd	
+datenraum	bad-event-two-fatality-counts	MaxCount	beide	am Fall	funktional cspo:fatalities; shp:EventDetailShape cspo:fatalities	
+datenraum	bad-event-two-starts	MaxCount	beide	am Fall	funktional cspo:eventStart; shp:DisruptiveEventShape cspo:eventStart	
+datenraum	bad-exp-confidence-above-1	MaxInclusive	SHACL	am Fall	shp:ExposureShape cspo:confidence	
+datenraum	bad-exp-decimal-confidence	Datatype	in CSP-O richtig			In CSP-O richtig: Der Wertebereich ist xsd:decimal (der Fall erwartet xsd:double).
+datenraum	bad-exp-decimal-level	Datatype	in CSP-O richtig			In CSP-O richtig: Der Wertebereich ist xsd:decimal (der Fall erwartet xsd:double).
+datenraum	bad-exp-decimal-share	Datatype	in CSP-O richtig			In CSP-O richtig: Der Wertebereich ist xsd:decimal (der Fall erwartet xsd:double).
+datenraum	bad-exp-level-above-1	MaxInclusive	SHACL	am Fall	shp:ExposureShape cspo:exposureLevel	
+datenraum	bad-exp-literal-hazard	NodeKind,Or	beide	am Fall	Literal an Objekt-Property cspo:exposureSource; shp:ExposureShape cspo:exposureSource	
+datenraum	bad-exp-literal-item	NodeKind	beide	am Fall	Literal an Objekt-Property cspo:exposedItem; shp:ExposureShape cspo:exposedItem	
+datenraum	bad-exp-literal-via	NodeKind	beide	am Fall	Literal an Objekt-Property cspo:exposureVia; shp:ExposureShape cspo:exposureVia	
+datenraum	bad-exp-negative-confidence	MinInclusive	SHACL	am Fall	shp:ExposureShape cspo:confidence	
+datenraum	bad-exp-negative-level	MinInclusive	SHACL	am Fall	shp:ExposureShape cspo:exposureLevel	
+datenraum	bad-exp-negative-share	MinInclusive	SHACL	am Fall	shp:ExposureShape cspo:share	
+datenraum	bad-exp-no-hazard	MinCount	SHACL	am Fall	shp:ExposureShape cspo:exposureSource	
+datenraum	bad-exp-no-item	MinCount	SHACL	am Fall	shp:ExposureShape cspo:exposedItem	
+datenraum	bad-exp-no-rule	QualifiedMinCount	SHACL	am Fall	shp:ExposureShape cspo:accordingTo	
+datenraum	bad-exp-rule-not-rule	QualifiedMinCount	SHACL	am Fall	shp:ExposureShape cspo:accordingTo	
+datenraum	bad-exp-share-above-1	MaxInclusive	SHACL	am Fall	shp:ExposureShape cspo:share	
+datenraum	bad-exp-step-0	MinInclusive	SHACL	am Fall	shp:ExposureShape cspo:propagationStep	
+datenraum	bad-exp-string-bound	Datatype	OWL	am Fall	Datentyp cspo:isUpperBound	
+datenraum	bad-exp-string-step	Datatype,MinInclusive	beide	am Fall	Datentyp cspo:propagationStep; shp:ExposureShape cspo:propagationStep	
+datenraum	bad-exp-to-assessment	Or	SHACL	am Fall	shp:ExposureShape cspo:exposureSource	
+datenraum	bad-exp-two-bounds	MaxCount	OWL	am Fall	funktional cspo:isUpperBound	
+datenraum	bad-exp-two-confidences	MaxCount	beide	am Fall	funktional cspo:confidence; shp:ExposureShape cspo:confidence	
+datenraum	bad-exp-two-hazards	MaxCount	beide	am Fall	funktional cspo:exposureSource; shp:ExposureShape cspo:exposureSource	
+datenraum	bad-exp-two-items	MaxCount	beide	am Fall	funktional cspo:exposedItem; shp:ExposureShape cspo:exposedItem	
+datenraum	bad-exp-two-levels	MaxCount	beide	am Fall	funktional cspo:exposureLevel; shp:ExposureShape cspo:exposureLevel	
+datenraum	bad-exp-two-rules	QualifiedMaxCount	SHACL	am Fall	shp:ExposureShape cspo:accordingTo	
+datenraum	bad-exp-two-shares	MaxCount	beide	am Fall	funktional cspo:share; shp:ExposureShape cspo:share	
+datenraum	bad-exp-two-steps	MaxCount	beide	am Fall	funktional cspo:propagationStep; shp:ExposureShape cspo:propagationStep	
+datenraum	bad-exp-two-vias	MaxCount	beide	am Fall	funktional cspo:exposureVia; shp:ExposureShape cspo:exposureVia	
+datenraum	bad-facility-no-label	MinCount	SHACL	am Fall	shp:FacilityShape rdfs:label	
+datenraum	bad-facility-not-located	MinCount	nicht erkannt			CSP-O meldet eine Anlage ohne Ort nur als Warnung (shp:FacilityShape, sh:Warning); der Fall erwartet einen Verstoß.
+datenraum	bad-flow-decimal-tkm	Datatype	SHACL	am Fall	shp:FlowShape cspo:flowRate; shp:FlowShape cspo:flowRate/cspo:perPeriod	
+datenraum	bad-flow-decimal-tonnes	Datatype	in CSP-O richtig			In CSP-O richtig: Der Wertebereich ist xsd:decimal (der Fall erwartet xsd:double).
+datenraum	bad-flow-destination-not-node	Node	OWL	am Ziel		
+datenraum	bad-flow-goods-not-goods	Class	OWL	am Ziel		
+datenraum	bad-flow-method-not-method	Class,SPARQL	SHACL	am Fall	shp:StatisticalFlowShape None	
+datenraum	bad-flow-mode-token	In	beide	am Fall	Literal an Objekt-Property cspo:flowMode; shp:FlowModeShape cspo:flowMode	
+datenraum	bad-flow-modelled-by-survey	SPARQL	SHACL	am Fall	shp:StatisticalFlowShape None	
+datenraum	bad-flow-negative-tkm	MinInclusive	SHACL	am Fall	shp:FlowShape cspo:flowRate; shp:FlowShape cspo:flowRate/cspo:perPeriod; shp:StatisticalFlowShape cspo:transportPerformance/cspo:numericValue	
+datenraum	bad-flow-negative-tonnes	MinInclusive	SHACL	am Fall	shp:StatisticalFlowShape cspo:flowRate/cspo:numericValue	
+datenraum	bad-flow-no-destination	MinCount	SHACL	am Fall	shp:FlowShape cspo:toNode	
+datenraum	bad-flow-no-method	MinCount	SHACL	am Fall	shp:StatisticalFlowShape cspo:accordingTo	
+datenraum	bad-flow-no-mode	MinCount	SHACL	am Fall	shp:StatisticalFlowShape cspo:flowMode	
+datenraum	bad-flow-no-origin	MinCount	SHACL	am Fall	shp:FlowShape cspo:fromNode	
+datenraum	bad-flow-no-period	MinCount	SHACL	am Fall	shp:StatisticalFlowShape cspo:validFrom; shp:StatisticalFlowShape cspo:validUntil	
+datenraum	bad-flow-no-quantity	Or	SHACL	am Fall	shp:FlowShape cspo:flowRate; shp:FlowShape cspo:flowRate/cspo:perPeriod	
+datenraum	bad-flow-no-source	MinCount	SHACL	am Fall	shp:StatisticalFlowShape cspo:fromSource	
+datenraum	bad-flow-no-value-basis	MinCount	SHACL	am Fall	shp:StatisticalFlowShape cspo:flowBasis	
+datenraum	bad-flow-no-year	MinCount	SHACL	am Fall	shp:StatisticalFlowShape cspo:referenceYear	
+datenraum	bad-flow-origin-not-node	Node	beide	am Ziel		
+datenraum	bad-flow-relation-token	In	beide	am Fall	Literal an Objekt-Property cspo:hasFlowRelation; shp:FlowRelationShape cspo:hasFlowRelation	
+datenraum	bad-flow-string-year	Datatype,MaxInclusive,MinInclusive,SPARQL	beide	am Fall	Datentyp cspo:referenceYear; shp:ReferenceYearShape None; shp:ReferenceYearShape cspo:referenceYear	
+datenraum	bad-flow-two-destinations	MaxCount	beide	am Fall	funktional cspo:toNode; shp:FlowShape cspo:toNode	
+datenraum	bad-flow-two-goods	MaxCount	SHACL	am Fall	shp:FlowShape cspo:ofCommodity	
+datenraum	bad-flow-two-methods	MaxCount	SHACL	am Fall	shp:StatisticalFlowShape cspo:accordingTo	
+datenraum	bad-flow-two-modes	MaxCount	beide	am Fall	funktional cspo:flowMode; shp:FlowModeShape cspo:flowMode	
+datenraum	bad-flow-two-origins	MaxCount	beide	am Fall	funktional cspo:fromNode; shp:FlowShape cspo:fromNode	
+datenraum	bad-flow-two-periods	MaxCount	OWL	am Fall	funktional cspo:validUntil	
+datenraum	bad-flow-two-relations	MaxCount	beide	am Fall	funktional cspo:hasFlowRelation; shp:FlowRelationShape cspo:hasFlowRelation	
+datenraum	bad-flow-two-tkm	MaxCount	beide	am Fall	funktional cspo:transportPerformance; shp:FlowShape cspo:flowRate; shp:FlowShape cspo:flowRate/cspo:perPeriod; shp:TransportPerformanceShape cspo:transportPerformance	
+datenraum	bad-flow-two-tonnes	MaxCount	beide	am Fall	funktional cspo:flowRate; shp:FlowShape cspo:flowRate	
+datenraum	bad-flow-two-value-bases	MaxCount,SPARQL	beide	am Fall	funktional cspo:flowBasis; shp:StatisticalFlowShape None; shp:StatisticalFlowShape cspo:flowBasis	
+datenraum	bad-flow-two-years	MaxCount,SPARQL	beide	am Fall	funktional cspo:referenceYear; shp:ReferenceYearShape None; shp:ReferenceYearShape cspo:referenceYear	
+datenraum	bad-flow-value-basis-token	In	beide	am Fall	Literal an Objekt-Property cspo:flowBasis; shp:StatisticalFlowShape cspo:flowBasis	
+datenraum	bad-flow-year-1800	MinInclusive	SHACL	am Fall	shp:ReferenceYearShape cspo:referenceYear	
+datenraum	bad-flow-year-2200	MaxInclusive	SHACL	am Fall	shp:ReferenceYearShape cspo:referenceYear	
+datenraum	bad-flow-year-mismatch	SPARQL	SHACL	am Fall	shp:ReferenceYearShape None	
+datenraum	bad-from-source-not-source	Class	beide	am Ziel		
+datenraum	bad-gauge-on-region	Class	OWL	am Ziel		
+datenraum	bad-gauge-string-km	Datatype	beide	am Fall	Datentyp cspo:riverKm; shp:RiverKmShape cspo:riverKm	
+datenraum	bad-gauge-two-km	MaxCount	beide	am Fall	funktional cspo:riverKm; shp:RiverKmShape cspo:riverKm	
+datenraum	bad-hz-event-not-event	Class	OWL	am Ziel		
+datenraum	bad-hz-no-place	MinCount	SHACL	am Fall	shp:HazardSituationShape cspo:hazardIn	
+datenraum	bad-hz-place-not-place	Class	beide	am Ziel		
+datenraum	bad-hz-two-periods	MaxCount	OWL	am Fall	funktional cspo:validUntil	
+datenraum	bad-hz-two-places	MaxCount	beide	am Fall	funktional cspo:hazardIn; shp:HazardSituationShape cspo:hazardIn	
+datenraum	bad-iv-cascade-below-1	SPARQL	SHACL	am Fall	shp:IndicatorValueShape None	
+datenraum	bad-iv-decimal-value	Datatype	nur strengere Meldung			CSP-O meldet hier nur, was es auch an gültigen Daten meldet: shp:QuantityValueShape cspo:hasUnit
+datenraum	bad-iv-indicator-not-indicator	Class	nur strengere Meldung			CSP-O meldet hier nur, was es auch an gültigen Daten meldet: shp:QuantityValueShape cspo:hasUnit
+datenraum	bad-iv-intensity-above-1	SPARQL	SHACL	am Fall	shp:IndicatorValueShape None	
+datenraum	bad-iv-intensity-negative	SPARQL	SHACL	am Fall	shp:IndicatorValueShape None	
+datenraum	bad-iv-negative-count	SPARQL	SHACL	am Fall	shp:RiskIndicatorValueShape None	
+datenraum	bad-iv-no-indicator	MinCount	SHACL	am Fall	shp:IndicatorValueShape cspo:ofIndicator	
+datenraum	bad-iv-no-value	MinCount	SHACL	am Fall	shp:QuantityValueShape cspo:numericValue	
+datenraum	bad-iv-risk-above-1	SPARQL	SHACL	am Fall	shp:RiskIndicatorValueShape None	
+datenraum	bad-iv-risk-negative	SPARQL	SHACL	am Fall	shp:RiskIndicatorValueShape None	
+datenraum	bad-iv-two-indicators	MaxCount	beide	am Fall	funktional cspo:ofIndicator; shp:IndicatorValueShape cspo:ofIndicator	
+datenraum	bad-iv-two-units	MaxCount	OWL	am Fall	funktional cspo:hasUnit	
+datenraum	bad-iv-two-values	MaxCount	beide	am Fall	funktional cspo:numericValue; shp:QuantityValueShape cspo:numericValue	
+datenraum	bad-lei-lang	Datatype	SHACL	am Fall	shp:OrganizationShape cspo:lei	
+datenraum	bad-lei-short	Pattern	SHACL	am Fall	shp:OrganizationShape cspo:lei	
+datenraum	bad-lei-two	MaxCount	beide	am Fall	funktional cspo:lei; shp:OrganizationShape cspo:lei	
+datenraum	bad-list-no-source	MinCount	SHACL	am Fall	shp:RegimeShape cspo:fromSource	
+datenraum	bad-listing-class-token	In	beide	am Fall	Literal an Objekt-Property cspo:hasCriticalityClass; shp:CriticalityListingShape cspo:hasCriticalityClass	
+datenraum	bad-listing-item-not-code	Class	OWL	am Ziel		
+datenraum	bad-listing-list-not-list	Class	SHACL	am Fall	shp:CriticalityListingShape cspo:accordingTo	
+datenraum	bad-listing-no-class	MinCount	SHACL	am Fall	shp:CriticalityListingShape cspo:hasCriticalityClass	
+datenraum	bad-listing-no-item	MinCount	SHACL	am Fall	shp:CriticalityListingShape cspo:lists	
+datenraum	bad-listing-no-list	MinCount	SHACL	am Fall	shp:CriticalityListingShape cspo:accordingTo	
+datenraum	bad-listing-string-deferrable	Datatype	beide	am Fall	Datentyp cspo:nonDeferrable; shp:CriticalityListingShape cspo:nonDeferrable	
+datenraum	bad-listing-two-classes	MaxCount	beide	am Fall	funktional cspo:hasCriticalityClass; shp:CriticalityListingShape cspo:hasCriticalityClass	
+datenraum	bad-listing-two-deferrable	MaxCount	beide	am Fall	funktional cspo:nonDeferrable; shp:CriticalityListingShape cspo:nonDeferrable	
+datenraum	bad-listing-two-items	MaxCount	beide	am Fall	funktional cspo:lists; shp:CriticalityListingShape cspo:lists	
+datenraum	bad-listing-two-lists	MaxCount	SHACL	am Fall	shp:CriticalityListingShape cspo:accordingTo	
+datenraum	bad-located-in-facility	Class	OWL	am Ziel		
+datenraum	bad-method-doc-not-source	Class	beide	am Ziel		
+datenraum	bad-method-no-doc	MinCount	SHACL	am Fall	shp:FlowMethodShape cspo:documentedIn	
+datenraum	bad-method-no-label	MinCount	SHACL	am Fall	shp:FlowMethodShape rdfs:label	
+datenraum	bad-method-no-weight	MinCount	SHACL	am Fall	shp:FlowMethodShape cspo:weightBasis	
+datenraum	bad-method-two-docs	MaxCount	beide	am Fall	funktional cspo:documentedIn; shp:FlowMethodShape cspo:documentedIn	
+datenraum	bad-method-two-weights	MaxCount	beide	am Fall	funktional cspo:weightBasis; shp:FlowMethodShape cspo:weightBasis	
+datenraum	bad-method-weight-token	In	beide	am Fall	Literal an Objekt-Property cspo:weightBasis; shp:FlowMethodShape cspo:weightBasis	
+datenraum	bad-net-focus-not-place	Class	SHACL	am Fall	shp:ObservedNetworkShape rdfs:label	
+datenraum	bad-net-no-focus	MinCount	SHACL	am Fall	shp:ObservedNetworkShape cspo:focusRegion; shp:ObservedNetworkShape rdfs:label	
+datenraum	bad-net-no-members	MinCount	SHACL	am Fall	shp:ObservedNetworkShape cspo:includesNode; shp:ObservedNetworkShape rdfs:label	
+datenraum	bad-ns-evidence-not-observation	Class	SHACL	am Fall	shp:NodeStateRecordShape cspo:validFrom	
+datenraum	bad-ns-no-node	MinCount	SHACL	am Fall	shp:NodeStateRecordShape cspo:stateOf; shp:NodeStateRecordShape cspo:validFrom	
+datenraum	bad-ns-no-status	MinCount	SHACL	am Fall	shp:NodeStateRecordShape cspo:hasNodeStatus; shp:NodeStateRecordShape cspo:validFrom	
+datenraum	bad-ns-node-not-node	Node	SHACL	am Fall	shp:NodeStateRecordShape cspo:validFrom	
+datenraum	bad-ns-start-after-end	LessThanOrEquals	SHACL	am Fall	shp:NodeStateRecordShape cspo:validFrom	
+datenraum	bad-ns-status-token	In	SHACL	am Fall	shp:NodeStateRecordShape cspo:hasNodeStatus; shp:NodeStateRecordShape cspo:validFrom	
+datenraum	bad-ns-string-end	Datatype	beide	am Fall	Datentyp cspo:validUntil; shp:NodeStateRecordShape cspo:validFrom	
+datenraum	bad-ns-string-start	Datatype	beide	am Fall	Datentyp cspo:validFrom; shp:NodeStateRecordShape cspo:validFrom	
+datenraum	bad-ns-two-ends	MaxCount	beide	am Fall	funktional cspo:validUntil; shp:NodeStateRecordShape cspo:validFrom	
+datenraum	bad-ns-two-nodes	MaxCount	beide	am Fall	funktional cspo:stateOf; shp:NodeStateRecordShape cspo:stateOf; shp:NodeStateRecordShape cspo:validFrom	
+datenraum	bad-ns-two-starts	MaxCount	beide	am Fall	funktional cspo:validFrom; shp:NodeStateRecordShape cspo:validFrom	
+datenraum	bad-ns-two-statuses	MaxCount	beide	am Fall	funktional cspo:hasNodeStatus; shp:NodeStateRecordShape cspo:hasNodeStatus; shp:NodeStateRecordShape cspo:validFrom	
+datenraum	bad-obs-category-not-goods	Class	OWL	am Ziel		
+datenraum	bad-obs-date-time	Datatype	SHACL	am Fall	shp:ObservationShape sosa:resultTime	
+datenraum	bad-obs-literal-feature	NodeKind	beide	am Fall	Literal an Objekt-Property sosa:hasFeatureOfInterest; shp:ObservationShape sosa:hasFeatureOfInterest	
+datenraum	bad-obs-no-feature	MinCount	SHACL	am Fall	shp:ObservationShape sosa:hasFeatureOfInterest	
+datenraum	bad-obs-no-property	MinCount	SHACL	am Fall	shp:ObservationShape sosa:observedProperty	
+datenraum	bad-obs-no-result	MinCount	SHACL	am Fall	shp:ObservationShape None	
+datenraum	bad-obs-no-time	Or	SHACL	am Fall	shp:ObservationShape None	
+datenraum	bad-obs-no-unit	SPARQL	SHACL	am Fall	shp:ObservationShape None	
+datenraum	bad-obs-token-property	Class,NodeKind	beide	am Fall	Literal an Objekt-Property sosa:observedProperty; shp:ObservationShape sosa:observedProperty	
+datenraum	bad-obs-two-categories	MaxCount	SHACL	am Fall	shp:ObservationShape cspo:ofCommodity	
+datenraum	bad-obs-two-features	MaxCount	SHACL	am Fall	shp:ObservationShape sosa:hasFeatureOfInterest	
+datenraum	bad-obs-two-properties	MaxCount	SHACL	am Fall	shp:ObservationShape sosa:observedProperty	
+datenraum	bad-obs-two-results	MaxCount	beide	am Fall	funktional cspo:numericValue; shp:QuantityValueShape cspo:numericValue	
+datenraum	bad-obs-two-times	MaxCount	SHACL	am Fall	shp:ObservationShape sosa:resultTime	
+datenraum	bad-obs-unknown-property	Class	SHACL	am Fall	shp:ObservationShape sosa:observedProperty	
+datenraum	bad-place-no-label	MinCount	SHACL	am Fall	shp:LocationLabelShape rdfs:label	
+datenraum	bad-port-lang-code	Datatype	SHACL	am Fall	shp:TransportLocationShape cspo:unlocode	
+datenraum	bad-port-not-located	MinCount	SHACL	am Fall	shp:TransportLocationShape cspo:locatedIn	
+datenraum	bad-port-space	Pattern	SHACL	am Fall	shp:TransportLocationShape cspo:unlocode	
+datenraum	bad-port-two-codes	MaxCount	SHACL	am Fall	shp:TransportLocationShape cspo:unlocode	
+datenraum	bad-ra-criticality-not-assessment	Class	SHACL	am Ziel		
+datenraum	bad-ra-exposure-not-exposure	Class	SHACL	am Ziel		
+datenraum	bad-ra-string-window	Datatype	beide	am Fall	Datentyp cspo:eventWindowStart; shp:RiskAssessmentShape cspo:eventWindowStart	
+datenraum	bad-ra-two-windows	MaxCount	beide	am Fall	funktional cspo:eventWindowStart; shp:RiskAssessmentShape cspo:eventWindowStart	
+datenraum	bad-regime-no-label	MinCount	SHACL	am Fall	shp:RegimeShape rdfs:label	
+datenraum	bad-regime-no-source	MinCount	SHACL	am Fall	shp:RegimeShape cspo:fromSource	
+datenraum	bad-region-lang-code	Datatype	SHACL	am Fall	shp:AdministrativeRegionShape cspo:nutsCode	
+datenraum	bad-region-level-4	MaxInclusive,Pattern	SHACL	am Fall	shp:AdministrativeRegionShape cspo:nutsCode; shp:AdministrativeRegionShape cspo:nutsLevel	
+datenraum	bad-region-level-negative	MinInclusive,SPARQL	SHACL	am Fall	shp:AdministrativeRegionShape None; shp:AdministrativeRegionShape cspo:nutsLevel	
+datenraum	bad-region-lowercase	Pattern	SHACL	am Fall	shp:AdministrativeRegionShape cspo:nutsCode	
+datenraum	bad-region-no-code	MinCount	SHACL	am Fall	shp:AdministrativeRegionShape cspo:nutsCode	
+datenraum	bad-region-no-level	MinCount	SHACL	am Fall	shp:AdministrativeRegionShape cspo:nutsLevel	
+datenraum	bad-region-not-located	MinCount	SHACL	am Fall	shp:AdministrativeRegionShape cspo:locatedIn	
+datenraum	bad-region-pseudo	SPARQL	SHACL	am Fall	shp:AdministrativeRegionShape None	
+datenraum	bad-region-string-level	Datatype,MaxInclusive,MinInclusive,SPARQL	beide	am Fall	Datentyp cspo:nutsLevel; shp:AdministrativeRegionShape None; shp:AdministrativeRegionShape cspo:nutsLevel	
+datenraum	bad-region-two-codes	MaxCount	beide	am Fall	funktional cspo:nutsCode; shp:AdministrativeRegionShape cspo:nutsCode	
+datenraum	bad-region-two-levels	MaxCount,SPARQL	beide	am Fall	funktional cspo:nutsLevel; shp:AdministrativeRegionShape None; shp:AdministrativeRegionShape cspo:nutsLevel	
+datenraum	bad-req-item-not-code	Class	OWL	am Ziel		
+datenraum	bad-req-level-not-value	Class	beide	am Ziel		
+datenraum	bad-req-no-item	MinCount	SHACL	am Fall	shp:AvailabilityRequirementShape cspo:requirementFor	
+datenraum	bad-req-no-level	MinCount	SHACL	am Fall	shp:AvailabilityRequirementShape cspo:hasIndicatorValue	
+datenraum	bad-req-no-regime	MinCount	SHACL	am Fall	shp:AvailabilityRequirementShape cspo:accordingTo	
+datenraum	bad-req-regime-not-regime	Class	SHACL	am Fall	shp:AvailabilityRequirementShape cspo:accordingTo	
+datenraum	bad-req-string-assumption	Datatype	beide	am Fall	Datentyp cspo:isModelAssumption; shp:AvailabilityRequirementShape cspo:isModelAssumption	
+datenraum	bad-req-two-assumption-flags	MaxCount	beide	am Fall	funktional cspo:isModelAssumption; shp:AvailabilityRequirementShape cspo:isModelAssumption	
+datenraum	bad-req-two-items	MaxCount	beide	am Fall	funktional cspo:requirementFor; shp:AvailabilityRequirementShape cspo:requirementFor	
+datenraum	bad-req-two-levels	MaxCount	SHACL	am Fall	shp:AvailabilityRequirementShape cspo:hasIndicatorValue	
+datenraum	bad-req-two-regimes	MaxCount	SHACL	am Fall	shp:AvailabilityRequirementShape cspo:accordingTo	
+datenraum	bad-req-wrong-indicator	SPARQL	SHACL	am Fall	shp:AvailabilityRequirementShape None	
+datenraum	bad-rid-int	Datatype	SHACL	am Fall	shp:RecordIdentifierShape cspo:recordIdentifier	
+datenraum	bad-rid-two	MaxCount	SHACL	am Fall	shp:RecordIdentifierShape cspo:recordIdentifier	
+datenraum	bad-rid-with-code	SPARQL	SHACL	am Fall	shp:RecordIdentifierShape None	
+datenraum	bad-rulerun-commit-format	Pattern	SHACL	am Fall	shp:RuleRunShape rdfs:comment	
+datenraum	bad-rulerun-label-not-file	Pattern,SPARQL	SHACL	am Fall	shp:RuleRunShape None; shp:RuleRunShape rdfs:label	
+datenraum	bad-rulerun-two-commits	MaxCount	SHACL	am Fall	shp:RuleRunShape rdfs:comment	
+datenraum	bad-rulerun-unknown-rule	SPARQL	SHACL	am Fall	shp:RuleRunShape None	
+datenraum	bad-source-license-text	NodeKind	SHACL	am Fall	shp:DataSourceShape dcterms:license	
+datenraum	bad-source-no-sovereignty	MinCount	SHACL	am Fall	shp:DataSourceShape cspo:hasSovereignty	
+datenraum	bad-source-two-licenses	MaxCount	SHACL	am Fall	shp:DataSourceShape dcterms:license	
+datenraum	bad-source-two-sovereignties	MaxCount	beide	am Fall	funktional cspo:hasSovereignty; shp:DataSourceShape cspo:hasSovereignty	
+datenraum	bad-source-unknown-sovereignty	In	SHACL	am Fall	shp:DataSourceShape cspo:hasSovereignty	
+datenraum	bad-unspecified-in-region	Class	SHACL	am Fall	shp:UnspecifiedPlaceShape cspo:locatedIn	
+datenraum	bad-unspecified-two-countries	MaxCount	SHACL	am Fall	shp:UnspecifiedPlaceShape cspo:locatedIn	
+datenraum	bad-water-no-label	MinCount	SHACL	am Fall	shp:WaterBodyShape rdfs:label	
+datenraum	bad-xwalk-string-heuristic	Datatype	beide	am Fall	Datentyp cspo:isHeuristic; shp:MethodShape cspo:isHeuristic	
+aktivitaeten	bad-correction-replayable	SPARQL	SHACL	am Fall	shp:CorrectionShape None	
+aktivitaeten	bad-correction-target	Class	SHACL	am Ziel		
+aktivitaeten	bad-derivation-informed-by-entity	Class	SHACL	am Fall	shp:DerivationShape prov:wasInformedBy	
+aktivitaeten	bad-derivation-no-label	MinCount	SHACL	am Fall	shp:DerivationShape rdfs:label	
+aktivitaeten	bad-derivation-string-start	Datatype	SHACL	am Fall	shp:DerivationShape prov:startedAtTime	
+aktivitaeten	bad-derivation-two-labels	MaxCount	SHACL	am Fall	shp:DerivationShape rdfs:label; shp:RuleRunShape None	
+aktivitaeten	bad-derivation-two-starts	MaxCount	SHACL	am Fall	shp:DerivationShape prov:startedAtTime	
+aktivitaeten	bad-derivation-used-string	Class	beide	am Fall	Literal an Objekt-Property prov:used; shp:DerivationShape prov:used	
+aktivitaeten	bad-ec-lang	Datatype,In	beide	am Fall	Datentyp cspo:evidenceClass; shp:EvidenceClassShape cspo:evidenceClass	
+aktivitaeten	bad-ec-legacy	In	SHACL	am Fall	shp:EvidenceClassShape cspo:evidenceClass	
+aktivitaeten	bad-ec-two	MaxCount	SHACL	am Fall	shp:EvidenceClassShape cspo:evidenceClass	
+aktivitaeten	bad-ha-int-code	Datatype	beide	am Fall	Datentyp cspo:reasonCode; shp:HumanAssertionShape cspo:reasonCode	
+aktivitaeten	bad-ha-int-text	Datatype	beide	am Fall	Datentyp cspo:reasonText; shp:HumanAssertionShape cspo:reasonText	
+aktivitaeten	bad-ha-literal-agent	NodeKind	beide	am Fall	Literal an Objekt-Property prov:wasAssociatedWith; shp:HumanAssertionShape prov:wasAssociatedWith	
+aktivitaeten	bad-ha-no-agent	MinCount	SHACL	am Fall	shp:HumanAssertionShape prov:wasAssociatedWith	
+aktivitaeten	bad-ha-no-code	MinCount	SHACL	am Fall	shp:HumanAssertionShape cspo:reasonCode	
+aktivitaeten	bad-ha-no-text	MinCount	SHACL	am Fall	shp:HumanAssertionShape cspo:reasonText	
+aktivitaeten	bad-ha-no-time	MinCount	SHACL	am Fall	shp:HumanAssertionShape prov:startedAtTime	
+aktivitaeten	bad-ha-string-time	Datatype	SHACL	am Fall	shp:HumanAssertionShape prov:startedAtTime	
+aktivitaeten	bad-lossy-no-kind	MinCount	SHACL	am Fall	shp:LossyTransformationShape cspo:lossKind	
+aktivitaeten	bad-lossy-string-kind	In	beide	am Fall	Literal an Objekt-Property cspo:lossKind; shp:LossKindValueShape cspo:lossKind	
+aktivitaeten	bad-transformation-no-input	Or	SHACL	am Fall	shp:StructuralTransformationShape None	
+aktivitaeten	bad-vp-corrected-without-correction	SPARQL	SHACL	am Fall	shp:ValueProvenanceShape None	
+aktivitaeten	bad-vp-lang	Datatype,In	beide	am Fall	Datentyp cspo:valueProvenance; shp:ValueProvenanceShape cspo:valueProvenance	
+aktivitaeten	bad-vp-two	MaxCount	SHACL	am Fall	shp:ValueProvenanceShape cspo:valueProvenance	
+aktivitaeten	bad-vp-unknown	In	SHACL	am Fall	shp:ValueProvenanceShape cspo:valueProvenance	
+datenraum-Helfer	<urn:example:bad-regime-status-not-defined> shp:RegimeShape rdfs:label		Meldung an gültigem Knoten			Kein Fehlalarm: Der Helfer ex:ok-status-under-bad-regime zeigt auf diesen Knoten; dessen Fall ist nicht im Korpus (die fehlerhafte Aussage hat in CSP-O kein Gegenstück), darum fehlen ihm Label und Quelle.
+datenraum-Helfer	<urn:example:bad-regime-status-not-defined> shp:RegimeShape cspo:fromSource		Meldung an gültigem Knoten			Kein Fehlalarm: Der Helfer ex:ok-status-under-bad-regime zeigt auf diesen Knoten; dessen Fall ist nicht im Korpus (die fehlerhafte Aussage hat in CSP-O kein Gegenstück), darum fehlen ihm Label und Quelle.
+datenraum-Helfer	<urn:example:ok-iv> shp:QuantityValueShape cspo:hasUnit		Meldung an gültigem Knoten			CSP-O strenger: Ein Indikatorwert ist eine Mengenangabe und braucht eine Einheit; die Testdaten des Datenraums lassen sie bei dimensionslosen Werten weg.
+datenraum-Helfer	<urn:example:ok-iv-risk> shp:QuantityValueShape cspo:hasUnit		Meldung an gültigem Knoten			CSP-O strenger: Ein Indikatorwert ist eine Mengenangabe und braucht eine Einheit; die Testdaten des Datenraums lassen sie bei dimensionslosen Werten weg.
+datenraum-Helfer	<urn:example:ok-iv-stock> shp:QuantityValueShape cspo:hasUnit		Meldung an gültigem Knoten			CSP-O strenger: Ein Indikatorwert ist eine Mengenangabe und braucht eine Einheit; die Testdaten des Datenraums lassen sie bei dimensionslosen Werten weg.
+datenraum-Helfer	<urn:example:ok-iv-stock2> shp:QuantityValueShape cspo:hasUnit		Meldung an gültigem Knoten			CSP-O strenger: Ein Indikatorwert ist eine Mengenangabe und braucht eine Einheit; die Testdaten des Datenraums lassen sie bei dimensionslosen Werten weg.
+datenraum-Helfer	<urn:example:ok-iv3> shp:QuantityValueShape cspo:hasUnit		Meldung an gültigem Knoten			CSP-O strenger: Ein Indikatorwert ist eine Mengenangabe und braucht eine Einheit; die Testdaten des Datenraums lassen sie bei dimensionslosen Werten weg.
+datenraum-Helfer	<urn:example:ok-listing-under-bad-list> shp:CriticalityListingShape cspo:accordingTo		Meldung an gültigem Knoten			Kein Fehlalarm: Der Helfer zeigt auf einen Fehlerfall (ex:bad-…), der bei der Prüfung der Helfer allein fehlt.
+datenraum-Helfer	<urn:example:ok-net> shp:ObservedNetworkShape rdfs:label		Meldung an gültigem Knoten			CSP-O strenger: Ein Untersuchungsnetz braucht ein Label.
+datenraum-Helfer	<urn:example:ok-net2> shp:ObservedNetworkShape rdfs:label		Meldung an gültigem Knoten			CSP-O strenger: Ein Untersuchungsnetz braucht ein Label.
+datenraum-Helfer	<urn:example:ok-req-under-bad-regime> shp:AvailabilityRequirementShape cspo:accordingTo		Meldung an gültigem Knoten			Kein Fehlalarm: Der Helfer zeigt auf einen Fehlerfall (ex:bad-…), der bei der Prüfung der Helfer allein fehlt.
+datenraum-gültig	<urn:example:crit-a10a-hhi> shp:QuantityValueShape cspo:hasUnit		Meldung an gültigem Knoten			CSP-O strenger: Ein Indikatorwert ist eine Mengenangabe und braucht eine Einheit; die Testdaten des Datenraums lassen sie bei dimensionslosen Werten weg.
+datenraum-gültig	<urn:example:crit-a10a-imp> shp:QuantityValueShape cspo:hasUnit		Meldung an gültigem Knoten			CSP-O strenger: Ein Indikatorwert ist eine Mengenangabe und braucht eine Einheit; die Testdaten des Datenraums lassen sie bei dimensionslosen Werten weg.
+datenraum-gültig	<urn:example:crit-a10a-sub> shp:QuantityValueShape cspo:hasUnit		Meldung an gültigem Knoten			CSP-O strenger: Ein Indikatorwert ist eine Mengenangabe und braucht eine Einheit; die Testdaten des Datenraums lassen sie bei dimensionslosen Werten weg.
+datenraum-gültig	<urn:example:crit-cpa20-cas> shp:QuantityValueShape cspo:hasUnit		Meldung an gültigem Knoten			CSP-O strenger: Ein Indikatorwert ist eine Mengenangabe und braucht eine Einheit; die Testdaten des Datenraums lassen sie bei dimensionslosen Werten weg.
+datenraum-gültig	<urn:example:risk-cn-conflicts> shp:QuantityValueShape cspo:hasUnit		Meldung an gültigem Knoten			CSP-O strenger: Ein Indikatorwert ist eine Mengenangabe und braucht eine Einheit; die Testdaten des Datenraums lassen sie bei dimensionslosen Werten weg.
+datenraum-gültig	<urn:example:risk-cn-score> shp:QuantityValueShape cspo:hasUnit		Meldung an gültigem Knoten			CSP-O strenger: Ein Indikatorwert ist eine Mengenangabe und braucht eine Einheit; die Testdaten des Datenraums lassen sie bei dimensionslosen Werten weg.
+datenraum-gültig	<urn:example:risk-cpa21-wor> shp:QuantityValueShape cspo:hasUnit		Meldung an gültigem Knoten			CSP-O strenger: Ein Indikatorwert ist eine Mengenangabe und braucht eine Einheit; die Testdaten des Datenraums lassen sie bei dimensionslosen Werten weg.

@@ -1,0 +1,393 @@
+###############################################################################
+#  CSP-O – SHACL-Shapes 1.0.0
+#
+#  Prüft, was unter OWA/OWL 2 DL nicht prüfbar ist: Pflichtangaben,
+#  Quelle ≠ Ziel, Zeitordnung, Kontinuität von Transportketten,
+#  Multi-/Intermodalität und Konsistenz zwischen den Ebenen
+#  (Ausführung ↔ Netzwerk ↔ Muster).
+#  Validierung mit Ontologie als ont_graph (Subklassen-Targets).
+###############################################################################
+
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix shp:  <https://w3id.org/csp-o/shapes#> .
+@prefix cspo:  <https://w3id.org/csp-o#> .
+@prefix iof:  <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+shp: a owl:Ontology ;
+    rdfs:label "CSP-O – SHACL-Shapes"@de , "CSP-O – SHACL shapes"@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    sh:declare [ sh:prefix "cspo" ; sh:namespace "https://w3id.org/csp-o#"^^xsd:anyURI ] ,
+               [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] ,
+               [ sh:prefix "iof" ; sh:namespace "https://spec.industrialontologies.org/ontology/construct/"^^xsd:anyURI ] .
+
+#################################################################
+#  Musterebene
+#################################################################
+
+shp:StageShape a sh:NodeShape ;
+    sh:targetClass cspo:StageSpecification ;
+    sh:property [ sh:path cspo:stageActivityType ; sh:minCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "Stufe ohne Tätigkeitstyp (Annotation cspo:stageActivityType)."@de ] ;
+    sh:sparql [
+        sh:message "Tätigkeitstyp {?t} ist keine Unterklasse von cspo:SupplyChainActivity."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?t WHERE {
+              $this cspo:stageActivityType ?t .
+              FILTER NOT EXISTS { ?t rdfs:subClassOf* cspo:SupplyChainActivity }
+            }""" ] ;
+    sh:sparql [
+        sh:message "Anlagentyp {?t} ist keine Unterklasse von iof:Facility."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?t WHERE {
+              $this cspo:stageFacilityType ?t .
+              FILTER NOT EXISTS { ?t rdfs:subClassOf* iof:Facility }
+            }""" ] ;
+    sh:sparql [
+        sh:message "Rollentyp {?t} ist keine Unterklasse von iof:AgentRole."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?t WHERE {
+              $this cspo:stageRoleType ?t .
+              FILTER NOT EXISTS { ?t rdfs:subClassOf* iof:AgentRole }
+            }""" ] .
+
+shp:StageTransitionShape a sh:NodeShape ;
+    sh:targetClass cspo:StageTransition ;
+    sh:property [ sh:path cspo:fromStage ; sh:minCount 1 ; sh:maxCount 1 ; sh:disjoint cspo:toStage ;
+                  sh:message "Übergang braucht genau eine Ausgangsstufe, verschieden von der Zielstufe."@de ] ;
+    sh:property [ sh:path cspo:toStage ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+#################################################################
+#  Netzwerkebene
+#################################################################
+
+shp:NodeShape a sh:NodeShape ;
+    sh:targetClass cspo:Node ;
+    sh:xone ( [ sh:path cspo:representsFacility ; sh:minCount 1 ]
+              [ sh:path cspo:representsArea ; sh:minCount 1 ] ) ;
+    sh:message "Knoten repräsentiert genau eine Anlage ODER ein Gebiet."@de ;
+    sh:sparql [
+        sh:message "Knoten entspricht Stufe {?stage}, die nicht zum Muster des Netzwerks gehört."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?stage WHERE {
+              ?net cspo:hasNode $this ; cspo:conformsToPattern ?p .
+              $this cspo:conformsToStage ?stage .
+              FILTER NOT EXISTS { ?p cspo:hasStage ?stage }
+            }""" ] .
+
+shp:LaneShape a sh:NodeShape ;
+    sh:targetClass cspo:Lane ;
+    sh:property [ sh:path cspo:fromNode ; sh:minCount 1 ; sh:maxCount 1 ; sh:disjoint cspo:toNode ;
+                  sh:message "Relation braucht genau einen Quellknoten, verschieden vom Zielknoten."@de ] ;
+    sh:property [ sh:path cspo:toNode ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cspo:hasTransportMode ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Relation braucht genau einen Verkehrsträger."@de ] ;
+    sh:sparql [
+        sh:message "Quell-/Zielknoten der Relation entsprechen nicht den Stufen des Übergangs {?t}."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?t WHERE {
+              $this cspo:conformsToTransition ?t ; cspo:fromNode ?a ; cspo:toNode ?b .
+              ?t cspo:fromStage ?sa ; cspo:toStage ?sb .
+              FILTER ( NOT EXISTS { ?a cspo:conformsToStage ?sa } || NOT EXISTS { ?b cspo:conformsToStage ?sb } )
+            }""" ] ;
+    sh:sparql [
+        sh:message "Verkehrsträger {?m} ist für Übergang {?t} nicht zulässig."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?t ?m WHERE {
+              $this cspo:conformsToTransition ?t ; cspo:hasTransportMode ?m .
+              ?t cspo:allowedTransportMode ?any .
+              FILTER NOT EXISTS { ?t cspo:allowedTransportMode ?m }
+            }""" ] ;
+    sh:sparql [
+        sh:message "Übergang {?t} ist standortintern und darf nicht durch eine Relation realisiert werden."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?t WHERE {
+              $this cspo:conformsToTransition ?t .
+              ?t cspo:requiresExternalTransport false .
+            }""" ] .
+
+#################################################################
+#  Stromebene
+#################################################################
+
+shp:FlowShape a sh:NodeShape ;
+    sh:targetClass cspo:Flow ;
+    sh:property [ sh:path cspo:ofCommodity ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cspo:flowRate ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ( cspo:flowRate cspo:perPeriod ) ; sh:minCount 1 ;
+                  sh:message "Ein Strom ist eine Rate: Bezugsperiode (cspo:perPeriod) fehlt."@de ] ;
+    sh:property [ sh:path cspo:hasFlowStatus ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cspo:fromNode ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cspo:toNode ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cspo:validFrom ; sh:lessThan cspo:validUntil ] ;
+    # Quelle = Ziel nur bei einem Zonenknoten: Er fasst viele Quellen und Senken eines Gebiets
+    # zusammen, Verkehr innerhalb des Gebiets ist ein echter Strom (amtliche Statistik).
+    sh:sparql [
+        sh:message "Quelle und Ziel des Stroms sind derselbe Knoten {?node}; das ist nur bei einem Zonenknoten zulässig."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?node WHERE {
+              $this cspo:fromNode ?node ; cspo:toNode ?node .
+              FILTER NOT EXISTS { ?node cspo:representsArea ?area }
+            }""" ] ;
+    sh:sparql [
+        sh:message "Quelle/Ziel des Stroms stimmen nicht mit der Relation {?lane} überein."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?lane WHERE {
+              $this cspo:viaLane ?lane ; cspo:fromNode ?a ; cspo:toNode ?b .
+              FILTER NOT EXISTS { ?lane cspo:fromNode ?a ; cspo:toNode ?b }
+            }""" ] .
+
+shp:ActualFlowShape a sh:NodeShape ;
+    sh:targetClass cspo:MaterialFlow ;
+    sh:sparql [
+        sh:message "Aggregierte Aktivität {?act} befährt eine andere Relation als der Strom."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?act WHERE {
+              $this cspo:viaLane ?lane ; cspo:summarizes ?act .
+              ?act cspo:executesLane ?other .
+              FILTER (?other != ?lane)
+            }""" ] .
+
+shp:QuantityValueShape a sh:NodeShape ;
+    sh:targetClass cspo:QuantityValue ;
+    sh:property [ sh:path cspo:numericValue ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ] ;
+    sh:property [ sh:path cspo:hasUnit ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+#################################################################
+#  Ausführungsebene
+#################################################################
+
+shp:ActivityTimeShape a sh:NodeShape ;
+    sh:targetClass cspo:SupplyChainActivity ;
+    sh:property [ sh:path cspo:startTime ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+                  sh:lessThan cspo:endTime ; sh:message "Beginn liegt nicht vor Ende."@de ] .
+
+shp:TransportLegShape a sh:NodeShape ;
+    sh:targetClass cspo:TransportLeg ;
+    sh:property [ sh:path cspo:departsFrom ; sh:minCount 1 ; sh:maxCount 1 ; sh:disjoint cspo:arrivesAt ;
+                  sh:message "Transportabschnitt braucht genau einen Abgangsort, verschieden vom Bestimmungsort."@de ] ;
+    sh:property [ sh:path cspo:arrivesAt ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cspo:hasTransportMode ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "Transportabschnitt braucht genau einen Verkehrsträger."@de ] ;
+    sh:sparql [
+        sh:message "Transportmittel {?means} verkehrt nicht auf dem Verkehrsträger {?mode} des Abschnitts."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT DISTINCT $this ?means ?mode WHERE {
+              $this cspo:usesTransportMeans ?means ; cspo:hasTransportMode ?mode .
+              ?means cspo:operatesInMode ?m2 .
+              FILTER NOT EXISTS { ?means cspo:operatesInMode ?mode }
+            }""" ] ;
+    sh:sparql [
+        sh:message "Verkehrsträger des Abschnitts weicht von dem der Relation {?lane} ab."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?lane WHERE {
+              $this cspo:executesLane ?lane ; cspo:hasTransportMode ?m .
+              FILTER NOT EXISTS { ?lane cspo:hasTransportMode ?m }
+            }""" ] ;
+    sh:sparql [
+        sh:message "Abgangs-/Bestimmungsort des Abschnitts passt nicht zu den Knoten der Relation {?lane}."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?lane WHERE {
+              $this cspo:executesLane ?lane ; cspo:departsFrom ?d ; cspo:arrivesAt ?a .
+              ?lane cspo:fromNode ?na ; cspo:toNode ?nb .
+              FILTER (
+                NOT EXISTS { { ?na cspo:representsFacility ?fd . ?d cspo:partOfFacility* ?fd }
+                             UNION { ?na cspo:representsArea ?ad . ?d cspo:partOfFacility*/cspo:locatedIn+ ?ad } }
+                ||
+                NOT EXISTS { { ?nb cspo:representsFacility ?fa . ?a cspo:partOfFacility* ?fa }
+                             UNION { ?nb cspo:representsArea ?aa . ?a cspo:partOfFacility*/cspo:locatedIn+ ?aa } }
+              )
+            }""" ] .
+
+shp:TransportChainShape a sh:NodeShape ;
+    sh:targetClass cspo:TransportChain ;
+    sh:property [ sh:path cspo:hasLeg ; sh:minCount 1 ;
+                  sh:message "Transportkette ohne Transportabschnitt."@de ] ;
+    sh:sparql [
+        sh:message "Abschnitt {?l2} folgt auf einen anderen Abschnitt, hat aber keinen Umschlag in der Kette."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT DISTINCT $this ?l2 WHERE {
+              $this cspo:hasLeg ?l1 , ?l2 .
+              ?l1 (cspo:nextStep|cspo:precedes)+ ?l2 .
+              FILTER NOT EXISTS { $this cspo:hasTransshipment ?ts . ?ts cspo:toLeg ?l2 }
+            }""" ] .
+
+shp:MultimodalChainShape a sh:NodeShape ;
+    sh:targetClass cspo:MultimodalTransportChain ;
+    sh:sparql [
+        sh:message "Als multimodal typisierte Transportkette nutzt weniger als zwei Verkehrsträger."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT DISTINCT $this WHERE {
+              $this cspo:hasLeg ?any .
+              FILTER NOT EXISTS {
+                $this cspo:hasLeg ?a , ?b .
+                ?a cspo:hasTransportMode ?ma . ?b cspo:hasTransportMode ?mb .
+                FILTER (?ma != ?mb)
+              }
+            }""" ] .
+
+shp:IntermodalChainShape a sh:NodeShape ;
+    sh:targetClass cspo:IntermodalTransportChain ;
+    sh:sparql [
+        sh:message "Intermodale Transportkette: kein Ladungsträger wird in allen Abschnitten genutzt."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT DISTINCT $this WHERE {
+              $this cspo:hasLeg ?any .
+              FILTER NOT EXISTS {
+                $this cspo:hasLeg ?l0 . ?l0 cspo:usesLoadCarrier ?lu .
+                FILTER NOT EXISTS {
+                  $this cspo:hasLeg ?lx .
+                  FILTER NOT EXISTS { ?lx cspo:usesLoadCarrier ?lu }
+                }
+              }
+            }""" ] .
+
+shp:TransshipmentShape a sh:NodeShape ;
+    sh:targetClass cspo:TransshipmentActivity ;
+    sh:property [ sh:path cspo:occursAtFacility ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:sparql [
+        sh:message "Abschnitt {?leg} endet bzw. beginnt nicht an der Anlage des Umschlags."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?leg WHERE {
+              $this cspo:occursAtFacility ?f .
+              { $this cspo:fromLeg ?leg . ?leg cspo:arrivesAt ?x }
+              UNION
+              { $this cspo:toLeg ?leg . ?leg cspo:departsFrom ?x }
+              FILTER NOT EXISTS { ?x cspo:partOfFacility* ?f }
+              FILTER NOT EXISTS { ?f cspo:partOfFacility* ?x }
+            }""" ] .
+
+shp:StationaryActivityShape a sh:NodeShape ;
+    sh:targetSubjectsOf cspo:executesNode ;
+    sh:sparql [
+        sh:message "Aktivität findet nicht an der Anlage des Knotens {?node} statt."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?node WHERE {
+              $this cspo:executesNode ?node ; cspo:occursAtFacility ?f .
+              ?node cspo:representsFacility ?nf .
+              FILTER NOT EXISTS { ?f cspo:partOfFacility* ?nf }
+            }""" ] .
+
+shp:TransformationShape a sh:NodeShape ;
+    sh:targetClass cspo:TransformationActivity ;
+    sh:property [ sh:path cspo:hasMaterialInput ; sh:minCount 1 ; sh:disjoint cspo:hasMaterialOutput ;
+                  sh:message "Transformation braucht Input, der nicht zugleich Output ist (Identitätswechsel)."@de ] ;
+    sh:property [ sh:path cspo:hasMaterialOutput ; sh:minCount 1 ] ;
+    sh:property [ sh:path cspo:inputsComplete ; sh:maxCount 1 ; sh:datatype xsd:boolean ] ;
+    sh:sparql [
+        sh:message "Eingänge als vollständig erklärt, aber ohne Endzeit: Abgeschlossen ist eine Transformation erst mit Endzeit (Regel R5)."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this cspo:inputsComplete true .
+              FILTER NOT EXISTS { $this cspo:endTime ?end }
+            }""" ] ;
+    # Zeitlich unvereinbarer Pfad in der Genealogie: Ein Eingang entsteht frühestens mit Beginn der
+    # Aktivität, die ihn erzeugt. Eine Transformation, die bis dahin schon endete, kann ihn nicht
+    # verarbeitet haben. Überlappung ist erlaubt (fortlaufende Fertigung). R2 und die Erklärungsabfrage
+    # prüfen die Zeit nur am ersten Ableitungsschritt und setzen für die folgenden validierte Daten voraus.
+    sh:sparql [
+        sh:message "Transformation endet, bevor die Aktivität begann, die ihren Eingang {?value} erzeugt (zeitlich unvereinbarer Pfad der Genealogie)."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this cspo:hasMaterialInput ?value ; cspo:endTime ?end .
+              ?prev cspo:hasMaterialOutput ?value ; cspo:startTime ?start .
+              FILTER (?prev != $this && ?end <= ?start)
+            }""" ] .
+
+shp:ConditioningShape a sh:NodeShape ;
+    sh:targetClass cspo:ConditioningActivity ;
+    sh:property [ sh:path cspo:affects ; sh:minCount 1 ] ;
+    sh:property [ sh:path cspo:hasMaterialOutput ; sh:maxCount 0 ;
+                  sh:message "Konditionierung erzeugt keine neue Charge; bei Identitätswechsel cspo:TransformationActivity verwenden."@de ] .
+
+shp:LotShape a sh:NodeShape ;
+    sh:targetClass cspo:MaterialLot ;
+    sh:property [ sh:path cspo:ofCommodity ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cspo:hasQuantity ; sh:maxCount 1 ] .
+
+# cspo:locatedIn ist transitiv und nur für zeitstabile Enthaltenseinsbeziehungen gedacht (Anlagen,
+# Orte). Güter und Ladungsträger wechseln den Ort; wo sie sind, folgt aus ihren Aktivitäten.
+shp:MovableNotLocatedInShape a sh:NodeShape ;
+    sh:targetClass cspo:Goods , cspo:LoadCarrier , iof:FreightContainer ;
+    sh:property [ sh:path cspo:locatedIn ; sh:maxCount 0 ;
+                  sh:message "Güter und Ladungsträger stehen nicht in cspo:locatedIn (transitiv, zeitstabil); ihren Ort beschreiben Aktivitäten."@de ] .
+
+shp:ExecutionShape a sh:NodeShape ;
+    sh:targetClass cspo:SupplyChainExecution ;
+    sh:property [ sh:path cspo:hasStep ; sh:minCount 1 ] ;
+    sh:property [ sh:path cspo:tracesGoods ; sh:minCount 1 ] .
+
+#################################################################
+#  Ereignisdatensätze (EPCIS-Anschluss)
+#################################################################
+
+shp:EventRecordShape a sh:NodeShape ;
+    sh:targetClass cspo:EventRecord ;
+    sh:sparql [
+        sh:message "Ereignisdatensatz ohne dokumentierte Aktivität und nicht als offen gekennzeichnet (cspo:leftUnattached)."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this WHERE {
+              FILTER NOT EXISTS { $this cspo:recordsActivity|cspo:recordsStartOf|cspo:recordsEndOf ?activity }
+              FILTER NOT EXISTS { $this cspo:leftUnattached true }
+            }""" ] ;
+    sh:property [ sh:path cspo:eventTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ] ;
+    sh:property [ sh:path cspo:hasBizStep ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:sparql [
+        sh:message "Erfassungsort {?rp} passt nicht zum Abgangsort des dokumentierten Abschnitts."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?rp WHERE {
+              $this cspo:recordsStartOf ?leg ; cspo:readPoint ?rp .
+              ?leg cspo:departsFrom ?d .
+              FILTER NOT EXISTS { ?rp cspo:partOfFacility* ?d }
+              FILTER NOT EXISTS { ?d cspo:partOfFacility* ?rp }
+            }""" ] ;
+    sh:sparql [
+        sh:message "Erfassungsort {?rp} passt nicht zum Bestimmungsort des dokumentierten Abschnitts."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?rp WHERE {
+              $this cspo:recordsEndOf ?leg ; cspo:readPoint ?rp .
+              ?leg cspo:arrivesAt ?a .
+              FILTER NOT EXISTS { ?rp cspo:partOfFacility* ?a }
+              FILTER NOT EXISTS { ?a cspo:partOfFacility* ?rp }
+            }""" ] .
+
+shp:EventRecordBizStepShape a sh:NodeShape ;
+    sh:targetClass cspo:EventRecord ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        sh:message "CBV-Geschäftsschritt {?bs} entspricht keinem für den Aktivitätstyp vorgesehenen BizStep (cspo:correspondingBizStep)."@de ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT DISTINCT $this ?bs WHERE {
+              $this cspo:hasBizStep ?bs ;
+                    (cspo:recordsActivity|cspo:recordsStartOf|cspo:recordsEndOf) ?act .
+              ?act a ?c .
+              ?c rdfs:subClassOf* ?any . ?any cspo:correspondingBizStep ?x .
+              FILTER NOT EXISTS { ?act a ?c2 . ?c2 rdfs:subClassOf* ?sc . ?sc cspo:correspondingBizStep ?bs }
+            }""" ] .

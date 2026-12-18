@@ -1,0 +1,12 @@
+# CQ11: Welche für einen Übergang zulässigen Verkehrsträger bietet keine Relation des Netzwerks an?
+# Nur Übergänge, die das Netzwerk überhaupt realisiert; unrealisierte Übergänge nennt CQ7/I1.
+# Parameter: keine
+PREFIX cspo: <https://w3id.org/csp-o#>
+SELECT ?net ?transition ?mode WHERE {
+  ?net cspo:conformsToPattern ?p .
+  ?p cspo:hasTransition ?transition .
+  ?transition cspo:allowedTransportMode ?mode .
+  FILTER EXISTS { ?net cspo:hasLane ?any . ?any cspo:conformsToTransition ?transition }
+  FILTER NOT EXISTS { ?net cspo:hasLane ?l . ?l cspo:conformsToTransition ?transition ; cspo:hasTransportMode ?mode }
+}
+ORDER BY ?net ?transition ?mode

@@ -1,0 +1,22 @@
+# F1 (Datenraum-CQ N1): Welche Güterströme beginnen oder enden in ⟨R⟩ im Jahr ⟨T⟩, mit welcher
+# Menge, je Verkehrsträger, Warenkategorie und Grundlage?
+# Grundlage: die Art der Methode des Stroms, amtliche Erhebung (cspo:StatisticalSurvey) oder
+# Schätzmodell (cspo:EstimationModel), solange die Werteliste der Grundlage offen ist (K3).
+# Ein Strom-Ende ist ein Knoten; in ⟨R⟩ liegt der Ort, den er darstellt.
+# Parameter: ?R (Region), ?year (xsd:integer)
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+SELECT ?mode ?basis ?goods (COUNT(?f) AS ?flows) (SUM(?t) AS ?tonnes) WHERE {
+  ?f a cspo:MaterialFlow ; cspo:flowMode ?mode ; cspo:referenceYear ?year ; cspo:accordingTo ?m .
+  ?m a ?basis .
+  FILTER (?basis IN (cspo:StatisticalSurvey, cspo:EstimationModel))
+  FILTER EXISTS { ?f cspo:fromNode|cspo:toNode ?n . ?n cspo:representsArea|cspo:representsFacility ?p .
+                  ?p cspo:locatedIn* ?R }
+  OPTIONAL { ?f cspo:flowRate ?q . ?q cspo:numericValue ?t ; cspo:hasUnit cspo:Tonne }
+  OPTIONAL { ?f cspo:ofCommodity ?goods }
+}
+GROUP BY ?mode ?basis ?goods
+ORDER BY ?mode ?goods

@@ -1,0 +1,27 @@
+# CQ4 (Kern-ID X5): Welche Chargen sind aus einer exponierten Charge potenziell abgeleitet und damit
+# potenziell exponiert (Genealogie vorwärts)?
+# Setzt Regel R2 voraus. Ausgangspunkt sind die Chargen, die an einer exponierten Aktivität beteiligt
+# waren (CQ3); die Genealogie folgt Input → Transformation → Output (die Kette hinter
+# cspo:directlyDerivedFrom), über eine oder mehrere Stufen. Wie in R2 zählt der erste
+# Ableitungsschritt aus der Ausgangscharge nur, wenn er nicht schon vor Beginn der Exposition endete
+# (Beginn = der spätere von Beginn der Aktivität und Beginn der Wirkung); spätere Schritte folgen ihm.
+# Geprüft wird je Paar aus Ausgangscharge und abgeleiteter Charge: Ein Erzeugnis, das schon vor der
+# Exposition aus der Charge entstand (im Beispiel das Röstmuster aus 4711 vom 08.09.), erscheint nicht
+# als aus ihr abgeleitet, auch wenn es später selbst exponiert war (Abwandlung im Test).
+# Parameter: keine
+PREFIX cspo: <https://w3id.org/csp-o#>
+SELECT DISTINCT ?event ?source ?lot WHERE {
+  ?imp cspo:impactOf ?event ; cspo:impactOn ?element ; cspo:validFrom ?vf .
+  OPTIONAL { ?imp cspo:validUntil ?vu }
+  ?activity cspo:exposedTo ?event ; cspo:executesLane|cspo:executesNode ?element ; cspo:startTime ?as ;
+            cspo:transportsGoods|cspo:handles|cspo:stores|cspo:hasMaterialInput|cspo:involvesGoods|cspo:affects ?g .
+  OPTIONAL { ?activity cspo:endTime ?ae }
+  FILTER ((!BOUND(?vu) || ?as < ?vu) && (!BOUND(?ae) || ?ae > ?vf))
+  ?g cspo:includesLot? ?source .
+  ?source a cspo:MaterialLot .
+  ?step cspo:hasMaterialInput ?source ; cspo:hasMaterialOutput ?first .
+  ?first (^cspo:hasMaterialInput/cspo:hasMaterialOutput)* ?lot .
+  OPTIONAL { ?step cspo:endTime ?se }
+  FILTER (!BOUND(?se) || (?se > ?as && ?se > ?vf))
+}
+ORDER BY ?event ?source ?lot

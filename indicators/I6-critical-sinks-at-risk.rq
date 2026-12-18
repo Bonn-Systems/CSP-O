@@ -1,0 +1,28 @@
+# I6 – Hoch kritisch eingestufte Senken mit nur einem Zulauf oder ohne
+# unbetroffenen Zulauf zum Zeitpunkt ?at (U1, U2)
+PREFIX cspo: <https://w3id.org/csp-o#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?net ?sink ?inflows ?unaffected
+WHERE {
+  ?rating cspo:ratesEntity ?sink ; cspo:hasCriticalityLevel cspo:CriticalityHigh .
+  {
+    SELECT ?net ?sink (COUNT(DISTINCT ?l) AS ?inflows)
+    WHERE { ?net cspo:hasLane ?l . ?l cspo:toNode ?sink . }
+    GROUP BY ?net ?sink
+  }
+  OPTIONAL {
+    SELECT ?net ?sink (COUNT(DISTINCT ?l2) AS ?u)
+    WHERE {
+      VALUES ?at { "2026-09-13T12:00:00+02:00"^^xsd:dateTime }   # Parameter
+      ?net cspo:hasLane ?l2 . ?l2 cspo:toNode ?sink .
+      FILTER NOT EXISTS {
+        ?imp cspo:impactOn ?l2 ; cspo:validFrom ?vf .
+        OPTIONAL { ?imp cspo:validUntil ?vu }
+        FILTER (?vf <= ?at && (!BOUND(?vu) || ?at < ?vu))
+      }
+    }
+    GROUP BY ?net ?sink
+  }
+  BIND (COALESCE(?u, 0) AS ?unaffected)
+  FILTER (?inflows = 1 || ?unaffected = 0)
+}

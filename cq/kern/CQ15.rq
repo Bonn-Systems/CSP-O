@@ -1,0 +1,15 @@
+# CQ15: Welche Ereignisdatensätze melden einen Geschäftsschritt, der nicht zur Art der dokumentierten
+# Aktivität passt?
+# Die Entsprechung steht als cspo:correspondingBizStep an den Aktivitätsklassen (csp-o-align.ttl);
+# geerbt über rdfs:subClassOf. Geprüft werden nur Aktivitäten, für deren Klassen überhaupt eine
+# Entsprechung angegeben ist.
+# Parameter: keine
+PREFIX cspo: <https://w3id.org/csp-o#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?record ?bizStep ?activity WHERE {
+  ?record cspo:recordsActivity|cspo:recordsStartOf|cspo:recordsEndOf ?activity ;
+          cspo:hasBizStep ?bizStep .
+  FILTER EXISTS { ?activity a/rdfs:subClassOf* ?c0 . ?c0 cspo:correspondingBizStep ?any }
+  FILTER NOT EXISTS { ?activity a/rdfs:subClassOf* ?c . ?c cspo:correspondingBizStep ?bizStep }
+}
+ORDER BY ?record

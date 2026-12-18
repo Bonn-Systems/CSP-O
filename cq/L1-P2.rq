@@ -1,0 +1,19 @@
+# L1 (Datenraum-CQ P2): Welche Werte wurden von Menschen gesetzt, korrigiert, annotiert oder
+# unterdrückt, von wem, wann und warum? (cspo:HumanAssertion und Unterklassen; nicht
+# nachrechenbar, belegt durch Bestätigung)
+# Parameter: keine
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+SELECT ?statement ?activity ?kind ?agent ?time ?reasonCode ?reasonText WHERE {
+  VALUES ?kind { cspo:HumanAssertion cspo:ManualCorrection cspo:ManualAnnotation cspo:ManualSuppression }
+  ?activity a ?kind .
+  ?statement prov:wasGeneratedBy ?activity .
+  OPTIONAL { ?activity prov:wasAssociatedWith ?agent }
+  OPTIONAL { ?activity prov:startedAtTime ?time }
+  OPTIONAL { ?activity cspo:reasonCode ?reasonCode }
+  OPTIONAL { ?activity cspo:reasonText ?reasonText }
+}
+ORDER BY ?statement

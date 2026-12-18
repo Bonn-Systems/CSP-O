@@ -1,0 +1,78 @@
+# O2 (Datenraum-CQ R5): Wo trifft eine Störung doppelt: nicht aufschiebbarer Bedarf (C4) und
+# zugleich Zufuhr über nur einen Verkehrsträger (V2) oder eine riskante Herkunft (X1, V5)?
+# Je Bedarfsort und Wirkstoff, der dort nicht aufschiebbar nachgefragt wird:
+#   Warenkategorie: die CPA-Abteilung, zu der der Wirkstoff über die Klassifikationsbrücken
+#     gehört (ATC ─ HS6 ─broader*─ HS ─ CPA; skos:closeMatch leitet rules/dependency-shortcuts.rq
+#     aus den Brücken ab)
+#   riskante Herkunft: Die CPA-Abteilung ist über ihre Einfuhrherkunft einer Gefährdungslage
+#     ausgesetzt (cspo:ImportOriginExposureRule), mit Ländern und größter Stärke.
+#   Verkehrsträger: amtliche Ströme (Methode cspo:StatisticalSurvey) mit dem NST-Code der
+#     spezifischsten Brücke der CPA-Abteilung (oder einer Untergruppe), die in der Region des
+#     Bedarfsorts ankommen; modes = 1 heißt: nur ein Verkehrsträger (0: keine solche Zufuhr in
+#     den Daten).
+# Gelistet, wenn eines von beiden zutrifft. Aufbau: Die Teile sind Unterabfragen,
+# damit rdflib jeden einmal auswertet und dann verbindet. Herkunft und Verkehrsträger werden je
+# für sich gruppiert und dann verbunden, weil rdflib und Oxigraph Aggregate über UNION-Zweige mit
+# ungebundenen Werten verschieden rechnen.
+# Parameter: keine
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+SELECT ?S ?substance ?cpa ?riskyOrigins ?maxLevel (COALESCE(?n, 0) AS ?modes) ?someMode WHERE {
+  {
+    # nicht aufschiebbarer Bedarf eines Bedarfsorts und die Region des Bedarfsorts
+    SELECT DISTINCT ?S ?substance ?region WHERE {
+      ?dep a cspo:Dependency ; cspo:hasDependencyType cspo:DemandDependency ; cspo:dependent ?S ;
+           cspo:dependee ?substance ; cspo:nonDeferrable true .
+      ?S cspo:locatedIn ?region .
+      ?region a cspo:AdministrativeRegion .
+    }
+  }
+  {
+    # die CPA-Abteilung eines Wirkstoffs über die Brücken
+    SELECT DISTINCT ?substance ?cpa WHERE {
+      ?substance cspo:inScheme cspo:ATC ; skos:broader* ?atcB .
+      ?atcB (skos:closeMatch|^skos:closeMatch) ?hs6 .
+      ?hs6 cspo:inScheme cspo:HS ; skos:broader* ?hs .
+      ?hs (skos:closeMatch|^skos:closeMatch) ?cpa .
+      ?cpa cspo:inScheme cspo:CPA21 .
+    }
+  }
+  OPTIONAL {
+    {
+    # riskante Herkunft: Expositionen einer CPA-Abteilung über ihre Einfuhrherkunft
+    SELECT ?cpa (GROUP_CONCAT(DISTINCT STR(?country); separator=" ") AS ?riskyOrigins)
+           (MAX(?level) AS ?maxLevel) WHERE {
+      ?e a cspo:Exposure ; cspo:exposedItem ?cpa ; cspo:exposureSource ?hz ; cspo:exposureLevel ?level ;
+         cspo:accordingTo cspo:ImportOriginExposureRule .
+      ?hz cspo:hazardIn ?country .
+    }
+    GROUP BY ?cpa
+    }
+    FILTER (BOUND(?cpa))   # rdflib gibt für eine leere Gruppe eine Zeile ohne Werte zurück
+  }
+  OPTIONAL {
+    {
+    # Verkehrsträger der amtlichen Ströme mit dem spezifischsten NST-Code einer CPA-Abteilung, je
+    # Region; einer davon (der erste nach IRI; MIN über IRIs gibt in rdflib eine Zeichenkette)
+    SELECT ?cpa ?region (COUNT(DISTINCT ?mode) AS ?n) (IRI(MIN(STR(?mode))) AS ?someMode) WHERE {
+      ?cpa cspo:inScheme cspo:CPA21 ; (skos:closeMatch|^skos:closeMatch) ?nst .
+      ?nst cspo:inScheme cspo:NST2007 .
+      FILTER NOT EXISTS { ?cpa (skos:closeMatch|^skos:closeMatch) ?finer .
+                          ?finer cspo:inScheme cspo:NST2007 ; skos:broader+ ?nst }
+      ?g skos:broader* ?nst .
+      ?f cspo:ofCommodity ?g ; a cspo:MaterialFlow ; cspo:accordingTo ?m ;
+         cspo:toNode ?dn ; cspo:flowMode ?mode .
+      ?m a cspo:StatisticalSurvey .
+      ?dn cspo:representsArea|cspo:representsFacility ?d .
+      ?d cspo:locatedIn* ?region .
+      ?region a cspo:AdministrativeRegion .
+    }
+    GROUP BY ?cpa ?region
+    }
+    FILTER (BOUND(?cpa))
+  }
+  FILTER (BOUND(?riskyOrigins) || COALESCE(?n, 0) = 1)
+}
+ORDER BY ?S ?substance

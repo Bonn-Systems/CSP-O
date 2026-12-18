@@ -1,0 +1,62 @@
+# Erklärung einer Exposition (U1, Belegfall im Paper): Warum ist das Gut ?target dem Ereignis
+# ausgesetzt? Setzt Regel R2 voraus und erklärt nur, was R2 als cspo:exposedTo abgeleitet hat.
+# Je Ereignis eine Zeile „1 exposure“: Wirkung mit Basis und Gültigkeit, betroffenes Element, die
+# Aktivität, die es in der Gültigkeit realisierte, und das an ihr beteiligte Gut. Dann je
+# Transformation auf dem Weg von diesem Gut zu ?target eine Zeile „2 derivation“ mit Ein- und
+# Ausgabe, sodass jeder Ableitungsschritt einzeln sichtbar ist. Wie R2 zählt ein erster Schritt
+# nur, wenn er nicht schon vor Beginn der Exposition endete.
+# Wie belastbar jeder Schritt ist, sagen zwei Spalten:
+# - ?overlap (Zeile „exposure“): „documented“, wenn Aktivität und Wirkung beide Grenzen haben und
+#   sich überlappen; „possible“, wenn eine Grenze fehlt und R2 sie als offen liest.
+# - ?derivation (Zeilen „derivation“): die Grundlage belegter Herkunft wie in Regel R5
+#   (cspo:DocumentedAssignment, cspo:CompleteMixing, cspo:SingleCompleteInput) oder „potential“.
+# Die Abfrage geht vom Ziel aus rückwärts zum beteiligten Gut und zur Aktivität; so bleibt sie auch
+# für ein nicht exponiertes Ziel schnell (E4). DISTINCT, weil ein Ableitungsschritt über mehrere
+# Aktivitäten desselben Ereignisses erreichbar sein kann.
+# Parameter: ?target (VALUES unten)
+PREFIX cspo: <https://w3id.org/csp-o#>
+PREFIX ex:   <https://w3id.org/csp-o/example#>
+SELECT DISTINCT ?step ?event ?impact ?basis ?from ?until ?element
+       (COALESCE(?tr, ?act) AS ?activity) (COALESCE(?ts, ?as) AS ?start) (COALESCE(?te, ?ae) AS ?end)
+       (COALESCE(?x, ?g1) AS ?input) (?y AS ?output) ?overlap ?derivation
+WHERE {
+  VALUES ?target { ex:LotRCPack }
+  ?target cspo:exposedTo ?event .
+  ?target (^cspo:hasMaterialOutput/cspo:hasMaterialInput)* ?g1 .
+  ?g0 cspo:includesLot? ?g1 .
+  ?act cspo:transportsGoods|cspo:handles|cspo:stores|cspo:hasMaterialInput|cspo:hasMaterialOutput|cspo:consumes|cspo:transfersOwnershipOf|cspo:involvesGoods|cspo:affects ?g0 .
+  ?impact cspo:impactOf ?event ; cspo:impactOn ?element ; cspo:validFrom ?from .
+  OPTIONAL { ?impact cspo:validUntil ?until }
+  OPTIONAL { ?impact cspo:impactBasis ?basis }
+  { ?act cspo:executesLane ?element } UNION { ?act cspo:executesNode ?element }
+  ?act cspo:startTime ?as .
+  OPTIONAL { ?act cspo:endTime ?ae }
+  FILTER ( (!BOUND(?until) || ?as < ?until) && (!BOUND(?ae) || ?ae > ?from) )
+  { BIND ("1 exposure" AS ?step) }
+  UNION
+  { ?tr cspo:hasMaterialInput ?x ; cspo:hasMaterialOutput ?y .
+    OPTIONAL { ?tr cspo:startTime ?ts }
+    OPTIONAL { ?tr cspo:endTime ?te }
+    ?g1 (^cspo:hasMaterialInput/cspo:hasMaterialOutput)* ?x .
+    ?y (^cspo:hasMaterialInput/cspo:hasMaterialOutput)* ?target .
+    BIND ("2 derivation" AS ?step) }
+  FILTER ( !BOUND(?tr) || ?x != ?g1 || !BOUND(?te) || (?te > ?as && ?te > ?from) )
+  # Der Weg vom beteiligten Gut zum Ziel (Zeile „exposure“) bzw. zur Eingabe des Schritts muss mit
+  # einem zählenden ersten Schritt beginnen, sonst erschiene ein Erzeugnis, das vor der Exposition aus
+  # dem Gut entstand, über dieses Gut als exponiert.
+  BIND (COALESCE(?x, ?target) AS ?reached)
+  FILTER ( ?reached = ?g1 || EXISTS {
+    ?s1 cspo:hasMaterialInput ?g1 ; cspo:hasMaterialOutput ?m1 .
+    ?m1 (^cspo:hasMaterialInput/cspo:hasMaterialOutput)* ?reached .
+    OPTIONAL { ?s1 cspo:endTime ?e1 }
+    FILTER (!BOUND(?e1) || (?e1 > ?as && ?e1 > ?from)) } )
+  BIND (IF(BOUND(?tr), ?none, IF(BOUND(?until) && BOUND(?ae), "documented", "possible")) AS ?overlap)
+  BIND (IF(!BOUND(?tr), ?none,
+        IF(EXISTS { ?asg cspo:assignmentOfTransformation ?tr ; cspo:assignmentBasis cspo:DocumentedAssignment ;
+                         cspo:assignsInput ?x ; cspo:assignsOutput ?y }, cspo:DocumentedAssignment,
+        IF(EXISTS { ?mix cspo:assignmentOfTransformation ?tr ; cspo:assignmentBasis cspo:CompleteMixing },
+           cspo:CompleteMixing,
+        IF(EXISTS { ?tr cspo:inputsComplete true } && NOT EXISTS { ?tr cspo:hasMaterialInput ?other . FILTER (?other != ?x) },
+           cspo:SingleCompleteInput, "potential")))) AS ?derivation)
+}
+ORDER BY ?step ?start

@@ -1,0 +1,13 @@
+# CQ3 (Kern-ID X4): Welche Chargen und Sendungen waren an diesen Aktivitäten beteiligt?
+# Setzt Regel R2 voraus (cspo:exposedTo an Aktivitäten). Beteiligt: befördert, umgeschlagen, gelagert,
+# eingesetzt, betroffen; eine Sendung auch mit ihren Chargen. Die Genealogie (aus einer exponierten
+# Charge abgeleitete Chargen) beantwortet CQ4.
+# Parameter: keine
+PREFIX cspo: <https://w3id.org/csp-o#>
+SELECT DISTINCT ?event ?activity ?goods ?kind WHERE {
+  ?activity cspo:exposedTo ?event ;
+            cspo:transportsGoods|cspo:handles|cspo:stores|cspo:hasMaterialInput|cspo:involvesGoods|cspo:affects ?g .
+  ?g cspo:includesLot? ?goods .
+  BIND (IF(EXISTS { ?goods a cspo:Consignment }, "consignment", "lot") AS ?kind)
+}
+ORDER BY ?event ?activity ?goods

@@ -1,0 +1,19 @@
+# CQ1 (Kern-ID X1, Teil aus CSP-O 0.2.0): Welche Knoten und Relationen betrifft ein Ereignis, in
+# welchem Intervall und mit welcher Restkapazität?
+# Eine Zeile je Wirkungsangabe (cspo:DisruptionImpact): betroffenes Element, Art des Elements und der
+# Wirkung, Gültigkeit [validFrom, validUntil) (ohne Ende andauernd), Restkapazität mit Einheit.
+# Parameter: ?event (VALUES unten; leer lassen für alle Ereignisse)
+PREFIX cspo: <https://w3id.org/csp-o#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?event ?element ?elementKind ?impactType ?from ?until ?remaining ?unit ?per WHERE {
+  ?imp cspo:impactOf ?event ; cspo:impactOn ?element ; cspo:validFrom ?from ; a ?impactType .
+  ?impactType rdfs:subClassOf* cspo:DisruptionImpact .
+  FILTER NOT EXISTS { ?imp a ?sub . ?sub rdfs:subClassOf+ ?impactType . FILTER (?sub != ?impactType) }
+  OPTIONAL { ?imp cspo:validUntil ?until }
+  OPTIONAL {
+    ?imp cspo:remainingCapacity ?q . ?q cspo:numericValue ?remaining ; cspo:hasUnit ?unit .
+    OPTIONAL { ?q cspo:perPeriod ?per }
+  }
+  BIND (IF(EXISTS { ?element a cspo:Lane }, "lane", "node") AS ?elementKind)
+}
+ORDER BY ?event ?element

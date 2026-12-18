@@ -1,0 +1,33 @@
+# Kurzformen von Abhängigkeiten und Klassifikationsbrücken.
+#   Vorleistungsabhängigkeit → abhängig cspo:requiresInput Bezug
+#   Bedarfsabhängigkeit      → abhängig cspo:demands Bezug
+#   Herkunftsabhängigkeit    → abhängig cspo:importsFrom Bezug
+#   jede Abhängigkeit        → abhängig cspo:dependsOn Bezug
+#   Klassifikationsbrücke    → fromCode skos:closeMatch toCode (wie skos:broader in den Warenlisten)
+# Stärke, Region, Zeitraum und Methode bleiben an der Abhängigkeit.
+
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX cspo: <https://w3id.org/csp-o#>
+
+CONSTRUCT {
+  ?a cspo:dependsOn ?b .
+  ?a ?shortcut ?b .
+  ?from skos:closeMatch ?to .
+}
+WHERE {
+  {
+    ?d a cspo:Dependency ; cspo:dependent ?a ; cspo:dependee ?b .
+    OPTIONAL {
+      ?d cspo:hasDependencyType ?type .
+      VALUES (?type ?shortcut) {
+        (cspo:InputDependency        cspo:requiresInput)
+        (cspo:DemandDependency       cspo:demands)
+        (cspo:ImportOriginDependency cspo:importsFrom)
+      }
+    }
+  }
+  UNION
+  {
+    ?c a cspo:CodeCorrespondence ; cspo:fromCode ?from ; cspo:toCode ?to .
+  }
+}
