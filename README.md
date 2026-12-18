@@ -100,8 +100,8 @@ CritSupPort data warehouse). `make daten` and `make skalierung` run on such a gr
 
 IRIs under `https://w3id.org/csp-o` redirect to the files in this repository: module, shape and
 example IRIs to the Turtle file on `main`, version IRIs (`…/1.0.0`) to the file of the release tag
-`v1.0.0`. Browsers get the file view on GitHub instead. `make w3id` writes the redirects to
-`w3id/.htaccess`.
+`v1.0.0`. Browsers get the repository page on GitHub instead. `make w3id` writes the redirects to
+`w3id/.htaccess`; `w3id/` is the identifier directory registered at w3id.org.
 
 ## Licence
 
