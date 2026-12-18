@@ -30,7 +30,7 @@ MODULES   := csp-o-core.ttl csp-o-align.ttl csp-o-reference.ttl csp-o-provenance
              csp-o-statistics.ttl csp-o-assessment.ttl csp-o-resilience.ttl csp-o-hazard.ttl
 TBOX      := build/csp-o-all-tbox-inferred.owl
 
-.PHONY: site datenstaende skalierung-wiederholt lotfaelle fruehindikation vergleich skalierung-ergaenzung check profile reason alignment shapes mutations rules indicators genealogy beleg e3 cq cqkern fehlerdaten fehlerklassen daten skalierung skalierung-chargen venv clean
+.PHONY: w3id datenstaende skalierung-wiederholt lotfaelle fruehindikation vergleich skalierung-ergaenzung check profile reason alignment shapes mutations rules indicators genealogy beleg e3 cq cqkern fehlerdaten fehlerklassen daten skalierung skalierung-chargen venv clean
 # Bricht ein Schritt ab, wird seine halb geschriebene Ausgabe gelöscht
 .DELETE_ON_ERROR:
 
@@ -126,9 +126,9 @@ lotfaelle:
 fehlerdaten: $(TBOX)
 	$(PYTHON) -I tests/test_fehlerdaten.py $(TBOX)
 
-# Release-Webseite (Turtle, RDF/XML, Startseite) in build/site und w3id/.htaccess
-site:
-	$(PYTHON) -I tools/build_site.py build/site --w3id
+# Weiterleitungen für https://w3id.org/csp-o auf die Dateien im GitHub-Repository (w3id/.htaccess)
+w3id:
+	$(PYTHON) -I tools/build_w3id.py
 
 daten: $(TBOX)
 	@test -n "$(DATA)" || { echo "make daten DATA=<Datengraph>"; exit 1; }

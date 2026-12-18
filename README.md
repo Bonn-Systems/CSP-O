@@ -96,13 +96,12 @@ make skalierung DATA=<graph.nt> # run times on 1–100 % subgraphs of a data gra
 Not included: graphs built from licensed or confidential sources (for example EM-DAT data in the
 CritSupPort data warehouse). `make daten` and `make skalierung` run on such a graph if you have one.
 
-## Release site and persistent IRIs
+## Persistent IRIs
 
-`make site` writes every module, shape file and example as Turtle and RDF/XML (current and under
-`1.0.0/`) to `build/site`, with an index page, and the redirects for `https://w3id.org/csp-o` to
-`w3id/.htaccess` (content negotiation: Turtle, RDF/XML, otherwise the entry on the index page). The workflow
-`.github/workflows/pages.yml` builds the same site and publishes it on GitHub Pages when a release
-is published.
+IRIs under `https://w3id.org/csp-o` redirect to the files in this repository: module, shape and
+example IRIs to the Turtle file on `main`, version IRIs (`…/1.0.0`) to the file of the release tag
+`v1.0.0`. Browsers get the file view on GitHub instead. `make w3id` writes the redirects to
+`w3id/.htaccess`.
 
 ## Licence
 
